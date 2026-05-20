@@ -1,0 +1,80 @@
+2026-05-11T08:09:40.799Z: 
+Invalid `prisma.user.findUnique()` invocation:
+
+
+URL_INVALID: The URL 'undefined' is not in a valid format
+PrismaClientKnownRequestError: 
+Invalid `prisma.user.findUnique()` invocation:
+
+
+URL_INVALID: The URL 'undefined' is not in a valid format
+    at zr.handleRequestError (D:\projek\smart-rt-nextjs\node_modules\@prisma\client\runtime\client.js:65:8286)
+    at zr.handleAndLogRequestError (D:\projek\smart-rt-nextjs\node_modules\@prisma\client\runtime\client.js:65:7581)
+    at zr.request (D:\projek\smart-rt-nextjs\node_modules\@prisma\client\runtime\client.js:65:7288)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async a (D:\projek\smart-rt-nextjs\node_modules\@prisma\client\runtime\client.js:75:6862)
+    at async Object.authorize (webpack-internal:///(rsc)/./src/lib/auth.ts:31:34)
+    at async Object.callback (webpack-internal:///(rsc)/./node_modules/next-auth/core/routes/callback.js:328:14)
+    at async AuthHandler (webpack-internal:///(rsc)/./node_modules/next-auth/core/index.js:269:28)
+    at async NextAuthRouteHandler (webpack-internal:///(rsc)/./node_modules/next-auth/next/index.js:57:28)
+    at async NextAuth._args$ (webpack-internal:///(rsc)/./node_modules/next-auth/next/index.js:89:16)
+    at async AppRouteRouteModule.do (D:\projek\smart-rt-nextjs\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:5:40115)
+    at async AppRouteRouteModule.handle (D:\projek\smart-rt-nextjs\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:5:47321)
+    at async responseGenerator (webpack-internal:///(rsc)/./node_modules/next/dist/build/webpack/loaders/next-app-loader/index.js?name=app%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute&page=%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute&appPaths=&allNormalizedAppPaths=&pagePath=private-next-app-dir%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute.ts&appDir=D%3A%5Cprojek%5Csmart-rt-nextjs%5Csrc%5Capp&pageExtensions=tsx&pageExtensions=ts&pageExtensions=jsx&pageExtensions=js&rootDir=D%3A%5Cprojek%5Csmart-rt-nextjs&isDev=true&tsconfigPath=&basePath=&assetPrefix=&nextConfigOutput=&preferredRegion=&middlewareConfig=e30%3D&isGlobalNotFoundEnabled=!:253:38)
+    at async AppRouteRouteModule.handleResponse (D:\projek\smart-rt-nextjs\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:1:227141)
+    at async handleResponse (webpack-internal:///(rsc)/./node_modules/next/dist/build/webpack/loaders/next-app-loader/index.js?name=app%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute&page=%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute&appPaths=&allNormalizedAppPaths=&pagePath=private-next-app-dir%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute.ts&appDir=D%3A%5Cprojek%5Csmart-rt-nextjs%5Csrc%5Capp&pageExtensions=tsx&pageExtensions=ts&pageExtensions=jsx&pageExtensions=js&rootDir=D%3A%5Cprojek%5Csmart-rt-nextjs&isDev=true&tsconfigPath=&basePath=&assetPrefix=&nextConfigOutput=&preferredRegion=&middlewareConfig=e30%3D&isGlobalNotFoundEnabled=!:316:32)
+    at async Module.handler (webpack-internal:///(rsc)/./node_modules/next/dist/build/webpack/loaders/next-app-loader/index.js?name=app%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute&page=%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute&appPaths=&allNormalizedAppPaths=&pagePath=private-next-app-dir%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute.ts&appDir=D%3A%5Cprojek%5Csmart-rt-nextjs%5Csrc%5Capp&pageExtensions=tsx&pageExtensions=ts&pageExtensions=jsx&pageExtensions=js&rootDir=D%3A%5Cprojek%5Csmart-rt-nextjs&isDev=true&tsconfigPath=&basePath=&assetPrefix=&nextConfigOutput=&preferredRegion=&middlewareConfig=e30%3D&isGlobalNotFoundEnabled=!:371:13)
+    at async DevServer.renderToResponseWithComponentsImpl (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\base-server.js:1454:9)
+    at async DevServer.renderPageComponent (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\base-server.js:1506:24)
+    at async DevServer.renderToResponseImpl (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\base-server.js:1556:32)
+    at async DevServer.pipeImpl (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\base-server.js:1043:25)
+    at async NextNodeServer.handleCatchallRenderRequest (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\next-server.js:338:17)
+    at async DevServer.handleRequestImpl (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\base-server.js:934:17)
+    at async D:\projek\smart-rt-nextjs\node_modules\next\dist\server\dev\next-dev-server.js:394:20
+    at async Span.traceAsyncFn (D:\projek\smart-rt-nextjs\node_modules\next\dist\trace\trace.js:164:20)
+    at async DevServer.handleRequest (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\dev\next-dev-server.js:390:24)
+    at async invokeRender (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\lib\router-server.js:266:21)
+    at async handleRequest (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\lib\router-server.js:465:24)
+    at async requestHandlerImpl (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\lib\router-server.js:514:13)
+    at async Server.requestListener (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\lib\start-server.js:225:13)
+
+2026-05-11T08:10:03.669Z: 
+Invalid `prisma.user.findUnique()` invocation:
+
+
+URL_INVALID: The URL 'undefined' is not in a valid format
+PrismaClientKnownRequestError: 
+Invalid `prisma.user.findUnique()` invocation:
+
+
+URL_INVALID: The URL 'undefined' is not in a valid format
+    at zr.handleRequestError (D:\projek\smart-rt-nextjs\node_modules\@prisma\client\runtime\client.js:65:8286)
+    at zr.handleAndLogRequestError (D:\projek\smart-rt-nextjs\node_modules\@prisma\client\runtime\client.js:65:7581)
+    at zr.request (D:\projek\smart-rt-nextjs\node_modules\@prisma\client\runtime\client.js:65:7288)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async a (D:\projek\smart-rt-nextjs\node_modules\@prisma\client\runtime\client.js:75:6862)
+    at async Object.authorize (webpack-internal:///(rsc)/./src/lib/auth.ts:31:34)
+    at async Object.callback (webpack-internal:///(rsc)/./node_modules/next-auth/core/routes/callback.js:328:14)
+    at async AuthHandler (webpack-internal:///(rsc)/./node_modules/next-auth/core/index.js:269:28)
+    at async NextAuthRouteHandler (webpack-internal:///(rsc)/./node_modules/next-auth/next/index.js:57:28)
+    at async NextAuth._args$ (webpack-internal:///(rsc)/./node_modules/next-auth/next/index.js:89:16)
+    at async AppRouteRouteModule.do (D:\projek\smart-rt-nextjs\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:5:40115)
+    at async AppRouteRouteModule.handle (D:\projek\smart-rt-nextjs\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:5:47321)
+    at async responseGenerator (webpack-internal:///(rsc)/./node_modules/next/dist/build/webpack/loaders/next-app-loader/index.js?name=app%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute&page=%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute&appPaths=&allNormalizedAppPaths=&pagePath=private-next-app-dir%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute.ts&appDir=D%3A%5Cprojek%5Csmart-rt-nextjs%5Csrc%5Capp&pageExtensions=tsx&pageExtensions=ts&pageExtensions=jsx&pageExtensions=js&rootDir=D%3A%5Cprojek%5Csmart-rt-nextjs&isDev=true&tsconfigPath=&basePath=&assetPrefix=&nextConfigOutput=&preferredRegion=&middlewareConfig=e30%3D&isGlobalNotFoundEnabled=!:253:38)
+    at async AppRouteRouteModule.handleResponse (D:\projek\smart-rt-nextjs\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:1:227141)
+    at async handleResponse (webpack-internal:///(rsc)/./node_modules/next/dist/build/webpack/loaders/next-app-loader/index.js?name=app%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute&page=%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute&appPaths=&allNormalizedAppPaths=&pagePath=private-next-app-dir%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute.ts&appDir=D%3A%5Cprojek%5Csmart-rt-nextjs%5Csrc%5Capp&pageExtensions=tsx&pageExtensions=ts&pageExtensions=jsx&pageExtensions=js&rootDir=D%3A%5Cprojek%5Csmart-rt-nextjs&isDev=true&tsconfigPath=&basePath=&assetPrefix=&nextConfigOutput=&preferredRegion=&middlewareConfig=e30%3D&isGlobalNotFoundEnabled=!:316:32)
+    at async Module.handler (webpack-internal:///(rsc)/./node_modules/next/dist/build/webpack/loaders/next-app-loader/index.js?name=app%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute&page=%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute&appPaths=&allNormalizedAppPaths=&pagePath=private-next-app-dir%2Fapi%2Fauth%2F%5B...nextauth%5D%2Froute.ts&appDir=D%3A%5Cprojek%5Csmart-rt-nextjs%5Csrc%5Capp&pageExtensions=tsx&pageExtensions=ts&pageExtensions=jsx&pageExtensions=js&rootDir=D%3A%5Cprojek%5Csmart-rt-nextjs&isDev=true&tsconfigPath=&basePath=&assetPrefix=&nextConfigOutput=&preferredRegion=&middlewareConfig=e30%3D&isGlobalNotFoundEnabled=!:371:13)
+    at async DevServer.renderToResponseWithComponentsImpl (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\base-server.js:1454:9)
+    at async DevServer.renderPageComponent (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\base-server.js:1506:24)
+    at async DevServer.renderToResponseImpl (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\base-server.js:1556:32)
+    at async DevServer.pipeImpl (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\base-server.js:1043:25)
+    at async NextNodeServer.handleCatchallRenderRequest (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\next-server.js:338:17)
+    at async DevServer.handleRequestImpl (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\base-server.js:934:17)
+    at async D:\projek\smart-rt-nextjs\node_modules\next\dist\server\dev\next-dev-server.js:394:20
+    at async Span.traceAsyncFn (D:\projek\smart-rt-nextjs\node_modules\next\dist\trace\trace.js:164:20)
+    at async DevServer.handleRequest (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\dev\next-dev-server.js:390:24)
+    at async invokeRender (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\lib\router-server.js:266:21)
+    at async handleRequest (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\lib\router-server.js:465:24)
+    at async requestHandlerImpl (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\lib\router-server.js:514:13)
+    at async Server.requestListener (D:\projek\smart-rt-nextjs\node_modules\next\dist\server\lib\start-server.js:225:13)
+

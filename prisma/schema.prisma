@@ -1,0 +1,128 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  name      String
+  role      String   @default("warga")
+  createdAt DateTime @default(now())
+}
+
+model KartuKeluarga {
+  id                 String   @id @default(cuid())
+  noKK               String   @unique
+  namaKepalaKeluarga String
+  alamat             String
+  rtRw               String
+  kodePos            String
+  desaKelurahan      String
+  kecamatan          String
+  kabupatenKota      String
+  provinsi           String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  members            Warga[]
+}
+
+model Warga {
+  id                String         @id @default(cuid())
+  nama              String
+  nik               String         @unique
+  jenisKelamin      String
+  tempatLahir       String
+  tanggalLahir      DateTime
+  agama             String
+  pendidikan        String
+  pekerjaan         String
+  golonganDarah     String
+  statusPerkawinan  String
+  tanggalPerkawinan DateTime?
+  statusHubungan    String
+  kewarganegaraan   String
+  ayah              String
+  ibu               String
+  alamat            String
+  noHp              String?
+  kartuKeluargaId   String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  kartuKeluarga     KartuKeluarga? @relation(fields: [kartuKeluargaId], references: [id])
+}
+
+model KasRT {
+  id         String   @id @default(cuid())
+  tanggal    DateTime
+  keterangan String
+  tipe       String
+  jumlah     Float
+  createdAt  DateTime @default(now())
+}
+
+model Laporan {
+  id         String   @id @default(cuid())
+  tanggal    DateTime @default(now())
+  pelapor    String
+  kategori   String
+  deskripsi  String
+  isiLaporan String   @default("")
+  buktiUrl   String   @default("[]")
+  status     String   @default("Baru")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Inventaris {
+  id        String   @id @default(cuid())
+  nama      String
+  jumlah    Int
+  fotoUrl   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SuratRequest {
+  id        String   @id @default(cuid())
+  noSurat   String   @default("")
+  type      String
+  status    String   @default("Sedang di Proses")
+  pemohon   String
+  userId    String   @default("unknown")
+  tanggal   String
+  waktu     String
+  formData  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model VotingCandidate {
+  id      String  @id @default(cuid())
+  noUrut  Int
+  nama    String
+  visi    String
+  misi    String
+  fotoUrl String?
+  votes   Int     @default(0)
+}
+
+model VotingVoter {
+  id       String  @id @default(cuid())
+  nama     String
+  nik      String  @unique
+  hasVoted Boolean @default(false)
+}
+
+model VotingLog {
+  id        String   @id @default(cuid())
+  timestamp String
+  message   String
+  createdAt DateTime @default(now())
+}

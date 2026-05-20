@@ -1,0 +1,22 @@
+{
+  "name": "SMART RT",
+  "short_name": "SmartRT",
+  "description": "Sistem Informasi Manajemen RT Digital",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/images/logo-rt.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/logo-rt.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

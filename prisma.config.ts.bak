@@ -1,0 +1,14 @@
+import "dotenv/config";
+import { defineConfig } from "prisma/config";
+
+// Prisma 7: datasource URL moved here from schema.prisma
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  migrations: {
+    path: "prisma/migrations",
+    seed: "npx tsx src/seed-users.ts",
+  },
+  datasource: {
+    url: process.env["DATABASE_URL"] ?? "file:./dev.db",
+  },
+});

@@ -1,0 +1,151 @@
+"use client";
+
+import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Session } from "next-auth";
+import { signOut } from "next-auth/react";
+import {
+  LayoutDashboard, Users, Wallet, MessageSquareWarning,
+  Package, FileText, Vote, ChevronDown, LogOut, X, Settings
+} from "lucide-react";
+
+interface MenuItem {
+  id: string;
+  label: string;
+  icon: React.ElementType;
+  href?: string;
+  submenus?: { id: string; label: string; href: string }[];
+  adminOnly?: boolean;
+}
+
+const menus: MenuItem[] = [
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
+  { id: "warga", label: "Data Warga", icon: Users, href: "/dashboard/warga" },
+  { id: "kas", label: "Kas RT", icon: Wallet, href: "/dashboard/kas" },
+  { id: "laporan", label: "Laporan", icon: MessageSquareWarning, href: "/dashboard/laporan" },
+  { id: "inventaris", label: "Inventaris", icon: Package, href: "/dashboard/inventaris" },
+  {
+    id: "surat",
+    label: "Layanan Surat",
+    icon: FileText,
+    submenus: [
+      { id: "surat-dokumentasi", label: "Dokumentasi Surat", href: "/dashboard/surat/dokumentasi" },
+      { id: "surat-pengantar", label: "Surat Pengantar RT/RW", href: "/dashboard/surat/pengantar" },
+      { id: "surat-domisili", label: "Surat Keterangan Domisili", href: "/dashboard/surat/domisili" },
+      { id: "surat-usaha", label: "Surat Keterangan Usaha", href: "/dashboard/surat/usaha" },
+      { id: "surat-pindah", label: "Surat Pindah Domisili", href: "/dashboard/surat/pindah" },
+      { id: "surat-kematian", label: "Surat Keterangan Kematian", href: "/dashboard/surat/kematian" },
+      { id: "surat-tidak-mampu", label: "Surat Keterangan Tidak Mampu", href: "/dashboard/surat/tidak-mampu" },
+      { id: "surat-nikah", label: "Surat Pengantar Nikah", href: "/dashboard/surat/nikah" },
+    ],
+  },
+  { id: "voting", label: "Voting", icon: Vote, href: "/dashboard/voting" },
+  { id: "pengaturan", label: "Pengaturan", icon: Settings, href: "/dashboard/pengaturan", adminOnly: true },
+];
+
+export default function Sidebar({
+  session,
+  onClose,
+}: {
+  session: Session;
+  onClose?: () => void;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [openDropdown, setOpenDropdown] = useState<string | null>("surat");
+
+  const isActive = (href?: string) => href ? pathname === href || pathname.startsWith(href + "/") : false;
+
+  return (
+    <div className="glass-panel border-y-0 border-l-0 rounded-none h-full flex flex-col w-64">
+      {/* Header */}
+      <div className="p-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-wider">
+            SMART<span className="text-blue-300">RT</span>
+          </h1>
+          <p className="text-xs text-white/60 mt-1">Citizen Management</p>
+        </div>
+        {onClose && (
+          <button onClick={onClose} className="md:hidden text-white/60 hover:text-white">
+            <X className="w-5 h-5" />
+          </button>
+        )}
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
+        {menus.filter(m => !m.adminOnly || (session.user as { role?: string })?.role === "admin").map((menu) => (
+          <div key={menu.id}>
+            <button
+              onClick={() => {
+                if (menu.submenus) {
+                  setOpenDropdown(openDropdown === menu.id ? null : menu.id);
+                } else if (menu.href) {
+                  router.push(menu.href);
+                  onClose?.();
+                }
+              }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 text-sm ${
+                isActive(menu.href) || (menu.submenus && menu.submenus.some(s => isActive(s.href)))
+                  ? "bg-white/20 shadow-inner"
+                  : "hover:bg-white/10"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <menu.icon className="w-4 h-4" />
+                <span className="font-medium">{menu.label}</span>
+              </div>
+              {menu.submenus && (
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-300 ${openDropdown === menu.id ? "rotate-180" : ""}`}
+                />
+              )}
+            </button>
+
+            {menu.submenus && openDropdown === menu.id && (
+              <div className="ml-4 mt-1 space-y-1 border-l border-white/10 pl-3">
+                {menu.submenus.map((sub) => (
+                  <button
+                    key={sub.id}
+                    onClick={() => { router.push(sub.href); onClose?.(); }}
+                    className={`w-full text-left text-xs px-3 py-2 rounded-lg transition-all duration-200 ${
+                      isActive(sub.href)
+                        ? "bg-white/15 text-white font-medium"
+                        : "text-white/70 hover:text-white hover:bg-white/10"
+                    }`}
+                  >
+                    {sub.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </nav>
+
+      {/* User info + Logout */}
+      <div className="p-4 border-t border-white/10">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold"
+            style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}>
+            {session.user?.name?.charAt(0).toUpperCase()}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium truncate">{session.user?.name}</p>
+            <p className="text-xs text-white/50 capitalize">
+              {(session.user as { role?: string })?.role || "warga"}
+            </p>
+          </div>
+        </div>
+        <button
+          onClick={() => signOut({ callbackUrl: "/login" })}
+          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-red-400 hover:bg-red-500/10 transition-colors"
+        >
+          <LogOut className="w-4 h-4" />
+          Keluar
+        </button>
+      </div>
+    </div>
+  );
+}
