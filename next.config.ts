@@ -9,7 +9,9 @@ const withPWA = withPWAInit({
 });
 
 const nextConfig: NextConfig = {
-  experimental: {},
+  experimental: {
+    turbopack: {}
+  },
   allowedDevOrigins: ["192.168.18.7", "localhost"],
   env: {
     MY_DB_URL: "file:D:\\projek\\smart-rt-nextjs\\prisma\\dev.db",
