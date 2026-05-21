@@ -40,7 +40,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   if (!surat) return NextResponse.json({ error: "Not Found" }, { status: 404 });
 
   // Only admin or owner can delete
-  if (role !== "admin" && surat.userId !== userId && surat.pemohon !== session.user.name) {
+  if (role !== "admin" && surat.userId !== userId && surat.pemohon !== (session.user as any).name) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

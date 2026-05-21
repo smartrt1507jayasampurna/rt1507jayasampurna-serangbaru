@@ -13,7 +13,7 @@ export async function GET() {
 
     const role = (session.user as any).role;
     const userId = (session.user as any).id;
-    const userName = session.user.name;
+    const userName = (session.user as any).name;
 
     let surats;
     if (role === "admin") {
@@ -23,7 +23,7 @@ export async function GET() {
         where: {
           OR: [
             { userId: userId },
-            { pemohon: { contains: userName || "", locale: "en" } }
+            { pemohon: { contains: userName || "" } }
           ]
         },
         orderBy: { createdAt: "desc" }
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
         type: body.type,
         status: "Sedang di Proses",
         pemohon: body.pemohon,
-        userId: (session.user as any).id || session.user.name,
+        userId: (session.user as any).id || (session.user as any).name,
         tanggal: body.tanggal || new Date().toLocaleDateString("id-ID"),
         waktu: body.waktu || new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
         formData: JSON.stringify(body.formData),

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@libsql/client";
 import path from "path";
+import { prisma } from "@/lib/prisma";
 
 const libsql = createClient({
   url: "file:" + path.resolve(process.cwd(), "prisma/dev.db"),

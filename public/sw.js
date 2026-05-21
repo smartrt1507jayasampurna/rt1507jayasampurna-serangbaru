@@ -1,1 +1,92 @@
-if(!self.define){let e,a={};const s=(s,i)=>(s=new URL(s+".js",i).href,a[s]||new Promise(a=>{if("document"in self){const e=document.createElement("script");e.src=s,e.onload=a,document.head.appendChild(e)}else e=s,importScripts(s),a()}).then(()=>{let e=a[s];if(!e)throw new Error(`Module ${s} didn’t register its module`);return e}));self.define=(i,n)=>{const t=e||("document"in self?document.currentScript.src:"")||location.href;if(a[t])return;let c={};const r=e=>s(e,t),o={module:{uri:t},exports:c,require:r};a[t]=Promise.all(i.map(e=>o[e]||r(e))).then(e=>(n(...e),c))}}define(["./workbox-f1770938"],function(e){"use strict";importScripts(),self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"/_next/static/chunks/1966.1560d0f43ac9a41a.js",revision:"1560d0f43ac9a41a"},{url:"/_next/static/chunks/2170a4aa-4f380baa45ea310e.js",revision:"4f380baa45ea310e"},{url:"/_next/static/chunks/2233-629dea886e9cf34d.js",revision:"629dea886e9cf34d"},{url:"/_next/static/chunks/2640-4fa9cdd013be1698.js",revision:"4fa9cdd013be1698"},{url:"/_next/static/chunks/3531-ee84b7ea9353877f.js",revision:"ee84b7ea9353877f"},{url:"/_next/static/chunks/3899.cf10152d8085e352.js",revision:"cf10152d8085e352"},{url:"/_next/static/chunks/4339-d72e6a9fd976e815.js",revision:"d72e6a9fd976e815"},{url:"/_next/static/chunks/4665-17094dea4e058eb8.js",revision:"17094dea4e058eb8"},{url:"/_next/static/chunks/4bd1b696-c2f6e0877b6c10aa.js",revision:"c2f6e0877b6c10aa"},{url:"/_next/static/chunks/6119-99835d467a1e5824.js",revision:"99835d467a1e5824"},{url:"/_next/static/chunks/74-9a07ae9b28b9edea.js",revision:"9a07ae9b28b9edea"},{url:"/_next/static/chunks/7882-eea909dbdb2306cd.js",revision:"eea909dbdb2306cd"},{url:"/_next/static/chunks/8928-5876f574758dc50c.js",revision:"5876f574758dc50c"},{url:"/_next/static/chunks/9541-ae944abbb652874f.js",revision:"ae944abbb652874f"},{url:"/_next/static/chunks/app/_global-error/page-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/_not-found/page-2224b6eb0bee237c.js",revision:"2224b6eb0bee237c"},{url:"/_next/static/chunks/app/api/auth/%5B...nextauth%5D/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/init/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/inventaris/%5Bid%5D/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/inventaris/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/kas/%5Bid%5D/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/kas/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/laporan/%5Bid%5D/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/laporan/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/setup/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/surat/%5Bid%5D/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/surat/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/upload/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/users/%5Bid%5D/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/users/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/voting/candidates/%5Bid%5D/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/voting/candidates/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/voting/config/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/voting/logs/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/voting/vote/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/voting/voters/%5Bid%5D/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/voting/voters/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/warga/%5Bid%5D/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/api/warga/route-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/app/dashboard/inventaris/page-4d42d8e585e3477f.js",revision:"4d42d8e585e3477f"},{url:"/_next/static/chunks/app/dashboard/kas/page-4152b5c213b420ad.js",revision:"4152b5c213b420ad"},{url:"/_next/static/chunks/app/dashboard/laporan/page-a4a34aa56e420e8b.js",revision:"a4a34aa56e420e8b"},{url:"/_next/static/chunks/app/dashboard/layout-47e876b3a3925add.js",revision:"47e876b3a3925add"},{url:"/_next/static/chunks/app/dashboard/page-91d23003812f9e84.js",revision:"91d23003812f9e84"},{url:"/_next/static/chunks/app/dashboard/pengaturan/page-0535ca2a802b8541.js",revision:"0535ca2a802b8541"},{url:"/_next/static/chunks/app/dashboard/surat/%5Btype%5D/page-13a8a56da76ef618.js",revision:"13a8a56da76ef618"},{url:"/_next/static/chunks/app/dashboard/surat/dokumentasi/page-d477c92dd00e0e45.js",revision:"d477c92dd00e0e45"},{url:"/_next/static/chunks/app/dashboard/surat/page-0cb94b5ecdb5e00d.js",revision:"0cb94b5ecdb5e00d"},{url:"/_next/static/chunks/app/dashboard/voting/page-742193710de461f0.js",revision:"742193710de461f0"},{url:"/_next/static/chunks/app/dashboard/warga/page-4bc3afa3ccd52d6d.js",revision:"4bc3afa3ccd52d6d"},{url:"/_next/static/chunks/app/layout-f6aa8919e023e393.js",revision:"f6aa8919e023e393"},{url:"/_next/static/chunks/app/login/page-246722cb5ff0e12b.js",revision:"246722cb5ff0e12b"},{url:"/_next/static/chunks/app/page-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/framework-d1de002210ddaaef.js",revision:"d1de002210ddaaef"},{url:"/_next/static/chunks/main-9a78a71b4b15d80e.js",revision:"9a78a71b4b15d80e"},{url:"/_next/static/chunks/main-app-053012932f84b36b.js",revision:"053012932f84b36b"},{url:"/_next/static/chunks/next/dist/client/components/builtin/app-error-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/next/dist/client/components/builtin/forbidden-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/next/dist/client/components/builtin/global-error-3928436910a74b23.js",revision:"3928436910a74b23"},{url:"/_next/static/chunks/next/dist/client/components/builtin/not-found-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/next/dist/client/components/builtin/unauthorized-966922b9a054c304.js",revision:"966922b9a054c304"},{url:"/_next/static/chunks/polyfills-42372ed130431b0a.js",revision:"846118c33b2c0e922d7b3a7676f81f6f"},{url:"/_next/static/chunks/webpack-53c8e1932989d89d.js",revision:"53c8e1932989d89d"},{url:"/_next/static/css/e2443363958c010f.css",revision:"e2443363958c010f"},{url:"/_next/static/media/19cfc7226ec3afaa-s.woff2",revision:"9dda5cfc9a46f256d0e131bb535e46f8"},{url:"/_next/static/media/21350d82a1f187e9-s.woff2",revision:"4e2553027f1d60eff32898367dd4d541"},{url:"/_next/static/media/8e9860b6e62d6359-s.woff2",revision:"01ba6c2a184b8cba08b0d57167664d75"},{url:"/_next/static/media/ba9851c3c22cd980-s.woff2",revision:"9e494903d6b0ffec1a1e14d34427d44d"},{url:"/_next/static/media/c5fe6dc8356a8c31-s.woff2",revision:"027a89e9ab733a145db70f09b8a18b42"},{url:"/_next/static/media/df0a9ae256c0569c-s.woff2",revision:"d54db44de5ccb18886ece2fda72bdfe0"},{url:"/_next/static/media/e4af272ccee01ff0-s.p.woff2",revision:"65850a373e258f1c897a2b3d75eb74de"},{url:"/_next/static/rucC_LpYR5acZOSUlbBag/_buildManifest.js",revision:"6b09bfa2c4ab6a24a1a1cb4802afa130"},{url:"/_next/static/rucC_LpYR5acZOSUlbBag/_ssgManifest.js",revision:"b6652df95db52feb4daf4eca35380933"},{url:"/file.svg",revision:"d09f95206c3fa0bb9bd9fefabfd0ea71"},{url:"/globe.svg",revision:"2aaafa6a49b6563925fe440891e32717"},{url:"/images/logo-kota-patriot.png.png",revision:"e76889ffe6c012e16fc8adf10b568021"},{url:"/images/logo-rt.png",revision:"1c4223c7340079c6ebdfb0aced002ef5"},{url:"/images/logo.png",revision:"b0ee9884754f8306ef7ee9a366f0e34a"},{url:"/logo-bekasi.png",revision:"6da33e655934e9ade9ca61ab1e373a32"},{url:"/logo-kota-patriot.png",revision:"e76889ffe6c012e16fc8adf10b568021"},{url:"/manifest.json",revision:"01126d4625fbcf12ef22fcb6f586d3ed"},{url:"/next.svg",revision:"8e061864f388b47f33a1c3780831193e"},{url:"/uploads/1777289863180-kursi.jpg",revision:"df39231dbc49e13e620877b727bde157"},{url:"/uploads/1777289937371-meja.jfif",revision:"7c428670cef22843529b16a1aff60f54"},{url:"/uploads/1777289988073-tikar.jfif",revision:"9776f0469b6c029cf9b56fe9396adca9"},{url:"/uploads/1777474636513.jpeg",revision:"946b69d40128e95d09ca73dedc36ed56"},{url:"/uploads/1778550913628-kursi.jpg",revision:"df39231dbc49e13e620877b727bde157"},{url:"/uploads/1778550924201-meja.jfif",revision:"7c428670cef22843529b16a1aff60f54"},{url:"/uploads/1778550935099-tikar.jfif",revision:"9776f0469b6c029cf9b56fe9396adca9"},{url:"/uploads/1778551081699.jpeg",revision:"946b69d40128e95d09ca73dedc36ed56"},{url:"/uploads/1778561154209.png",revision:"bd8549f1e1173a630c2afd2cd050b495"},{url:"/uploads/1778578359293-logo2.png",revision:"e76889ffe6c012e16fc8adf10b568021"},{url:"/uploads/1778578423029-Gemini_Generated_Image_v2dw4ov2dw4ov2dw.png",revision:"7b4a76ff055d765ad02d037ab3b61625"},{url:"/uploads/1778760327372.png",revision:"ae83bb338252b157c01c0d5dab22e6d4"},{url:"/uploads/1778939775598.png",revision:"b889f29bca69a5a198c4d5d57fc7d60e"},{url:"/uploads/1779093684097.png",revision:"ac3afa840dfb9932899481fa0038e859"},{url:"/uploads/1779093746181-Screenshot_(5).png",revision:"994165ce14c95087b060118d81a4100f"},{url:"/vercel.svg",revision:"c0af2f507b369b085b35ef4bbe3bcf1e"},{url:"/window.svg",revision:"a2760511c65806022ad20adf74370ff3"}],{ignoreURLParametersMatching:[/^utm_/,/^fbclid$/]}),e.cleanupOutdatedCaches(),e.registerRoute("/",new e.NetworkFirst({cacheName:"start-url",plugins:[{cacheWillUpdate:async({response:e})=>e&&"opaqueredirect"===e.type?new Response(e.body,{status:200,statusText:"OK",headers:e.headers}):e}]}),"GET"),e.registerRoute(/^https:\/\/fonts\.(?:gstatic)\.com\/.*/i,new e.CacheFirst({cacheName:"google-fonts-webfonts",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:31536e3})]}),"GET"),e.registerRoute(/^https:\/\/fonts\.(?:googleapis)\.com\/.*/i,new e.StaleWhileRevalidate({cacheName:"google-fonts-stylesheets",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:604800})]}),"GET"),e.registerRoute(/\.(?:eot|otf|ttc|ttf|woff|woff2|font.css)$/i,new e.StaleWhileRevalidate({cacheName:"static-font-assets",plugins:[new e.ExpirationPlugin({maxEntries:4,maxAgeSeconds:604800})]}),"GET"),e.registerRoute(/\.(?:jpg|jpeg|gif|png|svg|ico|webp)$/i,new e.StaleWhileRevalidate({cacheName:"static-image-assets",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:2592e3})]}),"GET"),e.registerRoute(/\/_next\/static.+\.js$/i,new e.CacheFirst({cacheName:"next-static-js-assets",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\/_next\/image\?url=.+$/i,new e.StaleWhileRevalidate({cacheName:"next-image",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:mp3|wav|ogg)$/i,new e.CacheFirst({cacheName:"static-audio-assets",plugins:[new e.RangeRequestsPlugin,new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:mp4|webm)$/i,new e.CacheFirst({cacheName:"static-video-assets",plugins:[new e.RangeRequestsPlugin,new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:js)$/i,new e.StaleWhileRevalidate({cacheName:"static-js-assets",plugins:[new e.ExpirationPlugin({maxEntries:48,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:css|less)$/i,new e.StaleWhileRevalidate({cacheName:"static-style-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\/_next\/data\/.+\/.+\.json$/i,new e.StaleWhileRevalidate({cacheName:"next-data",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(/\.(?:json|xml|csv)$/i,new e.NetworkFirst({cacheName:"static-data-assets",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(({sameOrigin:e,url:{pathname:a}})=>!(!e||a.startsWith("/api/auth/callback")||!a.startsWith("/api/")),new e.NetworkFirst({cacheName:"apis",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:16,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(({request:e,url:{pathname:a},sameOrigin:s})=>"1"===e.headers.get("RSC")&&"1"===e.headers.get("Next-Router-Prefetch")&&s&&!a.startsWith("/api/"),new e.NetworkFirst({cacheName:"pages-rsc-prefetch",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(({request:e,url:{pathname:a},sameOrigin:s})=>"1"===e.headers.get("RSC")&&s&&!a.startsWith("/api/"),new e.NetworkFirst({cacheName:"pages-rsc",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(({url:{pathname:e},sameOrigin:a})=>a&&!e.startsWith("/api/"),new e.NetworkFirst({cacheName:"pages",plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:86400})]}),"GET"),e.registerRoute(({sameOrigin:e})=>!e,new e.NetworkFirst({cacheName:"cross-origin",networkTimeoutSeconds:10,plugins:[new e.ExpirationPlugin({maxEntries:32,maxAgeSeconds:3600})]}),"GET")});
+/**
+ * Copyright 2018 Google Inc. All Rights Reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// If the loader is already loaded, just stop.
+if (!self.define) {
+  let registry = {};
+
+  // Used for `eval` and `importScripts` where we can't get script URL by other means.
+  // In both cases, it's safe to use a global var because those functions are synchronous.
+  let nextDefineUri;
+
+  const singleRequire = (uri, parentUri) => {
+    uri = new URL(uri + ".js", parentUri).href;
+    return registry[uri] || (
+      
+        new Promise(resolve => {
+          if ("document" in self) {
+            const script = document.createElement("script");
+            script.src = uri;
+            script.onload = resolve;
+            document.head.appendChild(script);
+          } else {
+            nextDefineUri = uri;
+            importScripts(uri);
+            resolve();
+          }
+        })
+      
+      .then(() => {
+        let promise = registry[uri];
+        if (!promise) {
+          throw new Error(`Module ${uri} didn’t register its module`);
+        }
+        return promise;
+      })
+    );
+  };
+
+  self.define = (depsNames, factory) => {
+    const uri = nextDefineUri || ("document" in self ? document.currentScript.src : "") || location.href;
+    if (registry[uri]) {
+      // Module is already loading or loaded.
+      return;
+    }
+    let exports = {};
+    const require = depUri => singleRequire(depUri, uri);
+    const specialDeps = {
+      module: { uri },
+      exports,
+      require
+    };
+    registry[uri] = Promise.all(depsNames.map(
+      depName => specialDeps[depName] || require(depName)
+    )).then(deps => {
+      factory(...deps);
+      return exports;
+    });
+  };
+}
+define(['./workbox-7144475a'], (function (workbox) { 'use strict';
+
+  importScripts();
+  self.skipWaiting();
+  workbox.clientsClaim();
+  workbox.registerRoute("/", new workbox.NetworkFirst({
+    "cacheName": "start-url",
+    plugins: [{
+      cacheWillUpdate: async ({
+        response: e
+      }) => e && "opaqueredirect" === e.type ? new Response(e.body, {
+        status: 200,
+        statusText: "OK",
+        headers: e.headers
+      }) : e
+    }]
+  }), 'GET');
+  workbox.registerRoute(/.*/i, new workbox.NetworkOnly({
+    "cacheName": "dev",
+    plugins: []
+  }), 'GET');
+
+}));

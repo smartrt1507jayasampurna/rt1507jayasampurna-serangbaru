@@ -291,7 +291,7 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  {session?.user?.role !== "warga" && (
+                  {(session?.user as any)?.role !== "warga" && (
                     <button 
                       onClick={() => {
                         const allFilled = selectedType.fields.every(f => form[f.key] && form[f.key].trim() !== "");

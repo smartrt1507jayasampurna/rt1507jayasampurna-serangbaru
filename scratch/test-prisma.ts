@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
-import { PrismaLibSql } from "@prisma/adapter-libsql";
+import { PrismaLibSQL } from "@prisma/adapter-libsql";
 import { createClient } from "@libsql/client";
 import path from "path";
 
@@ -9,7 +9,7 @@ async function main() {
   console.log("DB URL:", dbUrl);
   
   const libsql = createClient({ url: dbUrl });
-  const adapter = new PrismaLibSql(libsql);
+  const adapter = new PrismaLibSQL(libsql);
 
   // @ts-ignore
   const prisma = new PrismaClient({ 

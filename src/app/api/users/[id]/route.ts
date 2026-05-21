@@ -12,8 +12,8 @@ const libsql = createClient({
 const adapter = new PrismaLibSQL(libsql);
 const prisma = new PrismaClient({ adapter });
 
-export async function PUT(req: Request, context: any) {
-  const params = await context.params;
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   try {
     const session = await getServerSession(authOptions);
     if (!session || (session.user as any)?.role !== "admin") {
@@ -30,13 +30,13 @@ export async function PUT(req: Request, context: any) {
 
     if (username) {
         const existingUser = await prisma.user.findUnique({ where: { username } });
-        if (existingUser && existingUser.id !== params.id) {
+        if (existingUser && existingUser.id !== id) {
           return new NextResponse("Username sudah digunakan", { status: 400 });
         }
     }
 
     const user = await prisma.user.update({
-      where: { id: params.id },
+      where: { id },
       data: dataToUpdate,
     });
 
@@ -48,8 +48,8 @@ export async function PUT(req: Request, context: any) {
   }
 }
 
-export async function DELETE(req: Request, context: any) {
-  const params = await context.params;
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   try {
     const session = await getServerSession(authOptions);
     if (!session || (session.user as any)?.role !== "admin") {
@@ -61,7 +61,7 @@ export async function DELETE(req: Request, context: any) {
     // The exact check depends on session structure, but simple deletion logic is provided.
     
     await prisma.user.delete({
-      where: { id: params.id },
+      where: { id },
     });
 
     return new NextResponse("OK");

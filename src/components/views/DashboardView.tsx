@@ -60,7 +60,6 @@ export default function DashboardView({
   saldoKas, 
   totalPemasukan,
   totalPengeluaran,
-  cycle,
   inventarisCount, 
   recentKas,
   recentInventaris,

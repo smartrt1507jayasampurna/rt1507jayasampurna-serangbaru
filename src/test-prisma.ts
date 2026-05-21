@@ -10,7 +10,7 @@ async function main() {
       }
     });
     console.log("Success! Found", warga.length, "warga.");
-  } catch (err) {
+  } catch (err: any) {
     console.error("Prisma Error:", err.message);
   } finally {
     await prisma.$disconnect();
