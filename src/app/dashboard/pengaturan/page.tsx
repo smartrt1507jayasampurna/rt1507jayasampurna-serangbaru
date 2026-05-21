@@ -1,16 +1,8 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { PrismaClient } from "@prisma/client";
-import { PrismaLibSQL } from "@prisma/adapter-libsql";
-import { createClient } from "@libsql/client";
+import { prisma } from "@/lib/prisma";
 import PengaturanView from "@/components/views/PengaturanView";
-
-const libsql = createClient({
-  url: process.env.DATABASE_URL || "file:./prisma/dev.db",
-});
-const adapter = new PrismaLibSQL(libsql);
-const prisma = new PrismaClient({ adapter });
 
 export default async function PengaturanPage() {
   const session = await getServerSession(authOptions);

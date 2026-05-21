@@ -4,12 +4,12 @@ import bcrypt from "bcryptjs";
 import { createClient } from "@libsql/client";
 import path from "path";
 
-const dbPath = path.resolve(process.cwd(), "prisma/dev.db").replace(/\\/g, "/");
-const dbUrl = `file:///${dbPath}`;
+const dbUrl = process.env.TURSO_DATABASE_URL || `file:///${path.resolve(process.cwd(), "prisma/dev.db").replace(/\\/g, "/")}`;
 
 // Direct libSQL client for authentication to bypass Prisma issues
 const libsql = createClient({
   url: dbUrl,
+  authToken: process.env.TURSO_AUTH_TOKEN,
 });
 
 export const authOptions: NextAuthOptions = {
