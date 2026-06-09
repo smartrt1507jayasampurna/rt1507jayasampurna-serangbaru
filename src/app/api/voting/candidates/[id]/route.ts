@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { writeFile } from "fs/promises";
-import path from "path";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -15,13 +13,12 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const existingFotoUrl = formData.get("fotoUrl") as string | null;
 
     let fotoUrl = existingFotoUrl;
-    if (file) {
+    if (file && file.size > 0) {
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
-      const filename = `${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
-      const uploadPath = path.join(process.cwd(), "public/uploads", filename);
-      await writeFile(uploadPath, buffer);
-      fotoUrl = `/uploads/${filename}`;
+      const base64 = buffer.toString("base64");
+      const mimeType = file.type || "image/png";
+      fotoUrl = `data:${mimeType};base64,${base64}`;
     }
 
     const candidate = await prisma.votingCandidate.update({

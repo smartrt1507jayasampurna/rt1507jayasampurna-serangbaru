@@ -113,7 +113,7 @@ function RichTextEditor({ value, onChange }: { value: string; onChange: (v: stri
 }
 
 function MediaPreview({ url, onRemove }: { url: string; onRemove: () => void }) {
-  const isVideo = url.match(/\.(mp4|webm|ogg|mov)$/i);
+  const isVideo = url.startsWith("data:video/") || url.match(/\.(mp4|webm|ogg|mov)$/i);
   return (
     <div className="relative group rounded-xl overflow-hidden border border-white/10 bg-black/30">
       {isVideo ? (
@@ -205,7 +205,7 @@ function PreviewModal({ laporan, onClose }: { laporan: Laporan; onClose: () => v
             <p className="text-sm font-medium text-white/60 mb-2">Bukti Laporan ({files.length} file)</p>
             <div className="grid grid-cols-3 gap-2">
               {files.map((url, i) => {
-                const isVideo = url.match(/\.(mp4|webm|ogg|mov)$/i);
+                const isVideo = url.startsWith("data:video/") || url.match(/\.(mp4|webm|ogg|mov)$/i);
                 return isVideo ? (
                   <video key={i} src={url} controls className="w-full rounded-xl border border-white/10" />
                 ) : (
@@ -474,7 +474,7 @@ export default function LaporanView({ initialLaporan, userRole }: { initialLapor
                           <div className="flex items-center gap-1">
                             <div className="flex -space-x-2">
                               {files.slice(0, 3).map((url, i) => {
-                                const isVid = url.match(/\.(mp4|webm|ogg|mov)$/i);
+                                const isVid = url.startsWith("data:video/") || url.match(/\.(mp4|webm|ogg|mov)$/i);
                                 return (
                                   <div key={i} className="w-8 h-8 rounded-lg overflow-hidden border-2 border-slate-900 bg-black/30 flex items-center justify-center">
                                     {isVid ? <Video className="w-3 h-3 text-white/60" /> : <img src={url} className="w-full h-full object-cover" />}

@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
 
 export async function GET() {
   try {
@@ -28,17 +26,9 @@ export async function POST(req: NextRequest) {
     if (file && file.size > 0) {
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
-      const filename = `${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
-      const uploadDir = path.join(process.cwd(), "public/uploads");
-      
-      // Ensure directory exists
-      try {
-        await mkdir(uploadDir, { recursive: true });
-      } catch (e) {}
-
-      const uploadPath = path.join(uploadDir, filename);
-      await writeFile(uploadPath, buffer);
-      fotoUrl = `/uploads/${filename}`;
+      const base64 = buffer.toString("base64");
+      const mimeType = file.type || "image/png";
+      fotoUrl = `data:${mimeType};base64,${base64}`;
     }
 
     const candidate = await prisma.votingCandidate.create({
