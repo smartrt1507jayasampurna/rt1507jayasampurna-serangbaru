@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@libsql/client";
-import path from "path";
-
-const libsql = createClient({
-  url: "file:" + path.resolve(process.cwd(), "prisma/dev.db"),
-});
+import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
-    const res = await libsql.execute("SELECT * FROM VotingLog ORDER BY createdAt DESC");
-    return NextResponse.json(res.rows);
+    const logs = await prisma.votingLog.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+    return NextResponse.json(logs);
   } catch (error) {
     return NextResponse.json({ error: String(error) }, { status: 500 });
   }
