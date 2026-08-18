@@ -259,39 +259,40 @@ export default function WargaView({ initialWarga = [], userRole }: { initialWarg
       <GlassCard>
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-          <input className="glass-input w-full pl-12 pr-6 py-4 rounded-2xl text-base" placeholder="Cari nama, NIK, atau No KK..." value={search} onChange={e => setSearch(e.target.value)} />
+          <input className="glass-input w-full pl-12 pr-6 py-4 rounded-2xl text-base" placeholder={isAdmin ? "Cari nama, NIK, atau No KK..." : "Cari nama..."} value={search} onChange={e => setSearch(e.target.value)} />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="text-xs uppercase text-white/50 border-b border-white/10">
               <th className="text-left py-3 px-2">Nama</th>
-              <th className="text-left py-3 px-2">NIK</th>
-              <th className="text-left py-3 px-2 hidden lg:table-cell">No KK</th>
-              <th className="text-left py-3 px-2 hidden md:table-cell">Alamat</th>
-              <th className="text-right py-3 px-2">Aksi</th>
+              {isAdmin && (
+                <>
+                  <th className="text-left py-3 px-2">NIK</th>
+                  <th className="text-left py-3 px-2 hidden lg:table-cell">No KK</th>
+                  <th className="text-left py-3 px-2 hidden md:table-cell">Alamat</th>
+                  <th className="text-right py-3 px-2">Aksi</th>
+                </>
+              )}
             </tr></thead>
             <tbody>
               {filtered.length === 0 ? (
-                <tr><td colSpan={5} className="text-center py-8 text-white/40">Tidak ada data warga.</td></tr>
+                <tr><td colSpan={isAdmin ? 5 : 1} className="text-center py-8 text-white/40">Tidak ada data warga.</td></tr>
               ) : filtered.map(w => (
                 <tr key={w.id} className="border-b border-white/5 hover:bg-white/5 transition-colors">
                   <td className="py-3 px-2 font-medium">{w.nama}</td>
-                  <td className="py-3 px-2 text-white/60 font-mono text-xs">{w.nik}</td>
-                  <td className="py-3 px-2 text-white/60 font-mono text-xs hidden lg:table-cell">{w.kartuKeluarga?.noKK || "—"}</td>
-                  <td className="py-3 px-2 text-white/60 hidden md:table-cell max-w-[200px] truncate">{w.alamat}</td>
-                  <td className="py-3 px-2 text-right">
-                    <div className="flex gap-1 justify-end">
-                      {!isAdmin && (
-                        <button onClick={() => openView(w)} className="p-1.5 rounded-lg hover:bg-white/10 text-white/40 hover:text-white transition-colors" title="Lihat KK"><Eye className="w-4 h-4" /></button>
-                      )}
-                      {isAdmin && (
-                        <>
+                  {isAdmin && (
+                    <>
+                      <td className="py-3 px-2 text-white/60 font-mono text-xs">{w.nik}</td>
+                      <td className="py-3 px-2 text-white/60 font-mono text-xs hidden lg:table-cell">{w.kartuKeluarga?.noKK || "—"}</td>
+                      <td className="py-3 px-2 text-white/60 hidden md:table-cell max-w-[200px] truncate">{w.alamat}</td>
+                      <td className="py-3 px-2 text-right">
+                        <div className="flex gap-1 justify-end">
                           <button onClick={() => openEdit(w)} className="p-1.5 rounded-lg hover:bg-blue-500/20 text-blue-400 transition-colors"><Edit className="w-4 h-4" /></button>
                           <button onClick={() => handleDelete(w.id)} className="p-1.5 rounded-lg hover:bg-red-500/20 text-red-400 transition-colors"><Trash2 className="w-4 h-4" /></button>
-                        </>
-                      )}
-                    </div>
-                  </td>
+                        </div>
+                      </td>
+                    </>
+                  )}
                 </tr>
               ))}
             </tbody>
