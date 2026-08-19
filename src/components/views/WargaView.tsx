@@ -275,8 +275,8 @@ export default function WargaView({ initialWarga = [], userRole }: { initialWarg
               )}
             </tr></thead>
             <tbody>
-              {!isAdmin && search.trim() === "" ? (
-                <tr><td className="text-center py-8 text-white/40">Silakan gunakan kolom pencarian untuk mencari data warga.</td></tr>
+              {!isAdmin && search.trim().length < 3 ? (
+                <tr><td className="text-center py-8 text-white/40">Silakan gunakan kolom pencarian untuk mencari data warga (minimal 3 karakter).</td></tr>
               ) : filtered.length === 0 ? (
                 <tr><td colSpan={isAdmin ? 5 : 1} className="text-center py-8 text-white/40">Tidak ada data warga.</td></tr>
               ) : filtered.map(w => (
