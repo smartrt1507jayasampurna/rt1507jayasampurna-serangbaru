@@ -84,6 +84,12 @@ export default function DashboardView({
     return age;
   };
 
+  const maskNik = (nik: string) => {
+    if (!nik) return "";
+    if (nik.length <= 5) return nik;
+    return nik.slice(0, 5) + "*".repeat(nik.length - 5);
+  };
+
   const showWargaByAge = (group: string, label: string) => {
     let filtered: any[] = [];
     wargaList.forEach(w => {
@@ -409,7 +415,7 @@ export default function DashboardView({
                         </div>
                         <div>
                           <p className="font-bold text-sm">{w.nama}</p>
-                          <p className="text-[10px] text-white/40 font-mono tracking-wider">{w.nik}</p>
+                          <p className="text-[10px] text-white/40 font-mono tracking-wider">{maskNik(w.nik)}</p>
                         </div>
                       </div>
                       <div className="text-right">

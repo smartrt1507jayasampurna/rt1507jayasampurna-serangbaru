@@ -1,0 +1,5 @@
+eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3NzkzNTgxMjMsImlkIjoiMDE5ZTQ1YzgtOGUwMS03MGFjLTk2NmItMjk3ZTVlY2ZhZTI5IiwicmlkIjoiZDAwZDYwM2QtZWJhYi00MDg3LTliYzAtMTNhNjkyMTI4YThkIn0.mjWy9T1QCtGp92lXQCBoB8I_zkP1EH-qmdNXK5JJfKymXvT__GsswxR8xcnZJXwOvMTGzlf3ASdGjzJogG59DQ
+
+libsql://smart-rt-db-naureen.aws-ap-northeast-1.turso.io
+
+
