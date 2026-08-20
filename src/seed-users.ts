@@ -20,11 +20,14 @@ async function main() {
   console.log("Seeding warga...");
   await prisma.user.upsert({
     where: { username: "warga" },
-    update: { password: wargaPassword },
+    update: { 
+      password: wargaPassword,
+      name: "Warga RT 04"
+    },
     create: {
       username: "warga",
       password: wargaPassword,
-      name: "Warga Demo",
+      name: "Warga RT 04",
       role: "warga",
     },
   });

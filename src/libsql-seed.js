@@ -18,7 +18,7 @@ async function main() {
   console.log("Inserting warga...");
   await client.execute({
     sql: "INSERT OR REPLACE INTO User (id, username, password, name, role, createdAt) VALUES (?, ?, ?, ?, ?, ?)",
-    args: ["warga-id", "warga", wargaPassword, "Warga Demo", "warga", new Date().toISOString()],
+    args: ["warga-id", "warga", wargaPassword, "Warga RT 04", "warga", new Date().toISOString()],
   });
 
   console.log("Database seeded successfully via libSQL!");
