@@ -94,11 +94,11 @@ export default function DashboardView({
     let filtered: any[] = [];
     wargaList.forEach(w => {
       const age = getAge(w.tanggalLahir);
-      if (group === "balita" && age <= 5) filtered.push(w);
-      else if (group === "anak" && age > 5 && age <= 11) filtered.push(w);
-      else if (group === "remaja" && age > 11 && age <= 18) filtered.push(w);
-      else if (group === "dewasa" && age > 18 && age <= 59) filtered.push(w);
-      else if (group === "lansia" && age > 59) filtered.push(w);
+      if (group === "balita" && age <= 10) filtered.push(w);
+      else if (group === "anak" && age > 10 && age <= 20) filtered.push(w);
+      else if (group === "remaja" && age > 20 && age <= 30) filtered.push(w);
+      else if (group === "dewasa" && age > 30 && age <= 50) filtered.push(w);
+      else if (group === "lansia" && age > 50) filtered.push(w);
     });
     setSelectedWarga(filtered);
     setModalTitle(`Daftar Warga: ${label}`);
@@ -196,11 +196,11 @@ export default function DashboardView({
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {[
-              { key: "balita", label: "0-5 Thn", data: demographics.ageGroups.balita },
-              { key: "anak", label: "6-11 Thn", data: demographics.ageGroups.anak },
-              { key: "remaja", label: "12-18 Thn", data: demographics.ageGroups.remaja },
-              { key: "dewasa", label: "19-59 Thn", data: demographics.ageGroups.dewasa },
-              { key: "lansia", label: "> 60 Thn", data: demographics.ageGroups.lansia },
+              { key: "balita", label: "0-10 Thn", data: demographics.ageGroups.balita },
+              { key: "anak", label: "11-20 Thn", data: demographics.ageGroups.anak },
+              { key: "remaja", label: "21-30 Thn", data: demographics.ageGroups.remaja },
+              { key: "dewasa", label: "31-50 Thn", data: demographics.ageGroups.dewasa },
+              { key: "lansia", label: "> 50 Thn", data: demographics.ageGroups.lansia },
             ].map((group) => (
               <div 
                 key={group.label} 

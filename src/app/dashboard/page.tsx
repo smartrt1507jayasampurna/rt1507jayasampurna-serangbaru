@@ -45,11 +45,11 @@ export default async function DashboardPage() {
     totalLaki: warga.filter(w => w.jenisKelamin === "Laki-laki").length,
     totalPerempuan: warga.filter(w => w.jenisKelamin === "Perempuan").length,
     ageGroups: {
-      balita: { m: 0, f: 0, t: 0 }, // 0-5
-      anak: { m: 0, f: 0, t: 0 },   // 6-11
-      remaja: { m: 0, f: 0, t: 0 }, // 12-18
-      dewasa: { m: 0, f: 0, t: 0 }, // 19-59
-      lansia: { m: 0, f: 0, t: 0 }, // 60+
+      balita: { m: 0, f: 0, t: 0 }, // 0-10
+      anak: { m: 0, f: 0, t: 0 },   // 11-20
+      remaja: { m: 0, f: 0, t: 0 }, // 21-30
+      dewasa: { m: 0, f: 0, t: 0 }, // 31-50
+      lansia: { m: 0, f: 0, t: 0 }, // >50
     },
     bloodGroups: {} as Record<string, number>,
   };
@@ -58,10 +58,10 @@ export default async function DashboardPage() {
     const age = getAge(w.tanggalLahir);
     const gender = w.jenisKelamin === "Laki-laki" ? 'm' : 'f';
     
-    if (age <= 5) { demographicStats.ageGroups.balita[gender]++; demographicStats.ageGroups.balita.t++; }
-    else if (age <= 11) { demographicStats.ageGroups.anak[gender]++; demographicStats.ageGroups.anak.t++; }
-    else if (age <= 18) { demographicStats.ageGroups.remaja[gender]++; demographicStats.ageGroups.remaja.t++; }
-    else if (age <= 59) { demographicStats.ageGroups.dewasa[gender]++; demographicStats.ageGroups.dewasa.t++; }
+    if (age <= 10) { demographicStats.ageGroups.balita[gender]++; demographicStats.ageGroups.balita.t++; }
+    else if (age <= 20) { demographicStats.ageGroups.anak[gender]++; demographicStats.ageGroups.anak.t++; }
+    else if (age <= 30) { demographicStats.ageGroups.remaja[gender]++; demographicStats.ageGroups.remaja.t++; }
+    else if (age <= 50) { demographicStats.ageGroups.dewasa[gender]++; demographicStats.ageGroups.dewasa.t++; }
     else { demographicStats.ageGroups.lansia[gender]++; demographicStats.ageGroups.lansia.t++; }
 
     const bg = w.golonganDarah || "TIDAK TAHU";
