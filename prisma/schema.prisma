@@ -126,3 +126,23 @@ model VotingLog {
   message   String
   createdAt DateTime @default(now())
 }
+
+model GaleriFolder {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  photos    Galeri[]
+}
+
+model Galeri {
+  id          String        @id @default(cuid())
+  title       String
+  description String?
+  imageUrl    String
+  folderId    String?
+  folder      GaleriFolder? @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
