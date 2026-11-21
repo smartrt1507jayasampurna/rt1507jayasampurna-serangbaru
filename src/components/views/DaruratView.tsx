@@ -164,7 +164,9 @@ export default function DaruratView({
                   item.noHp,
                   `Halo ${item.namaPelapor}, kami dari Pengurus RT 04 telah merespons sinyal darurat Anda (${item.kategori}). Petugas sedang bergerak ke lokasi.`
                 )
-              : null;
+              : `https://wa.me/?text=${encodeURIComponent(
+                  `Halo ${item.namaPelapor}, kami dari Pengurus RT 04 merespons sinyal darurat Anda (${item.kategori}).`
+                )}`;
 
             return (
               <GlassCard
@@ -221,53 +223,56 @@ export default function DaruratView({
                     )}
                   </div>
 
-                  {/* Right Actions */}
-                  <div className="flex items-center gap-2 flex-wrap">
+                  {/* Kolom Aksi Tanggap Cepat: Hubungi WA, Sedang Ditangani, Selesai - SELALU TERLIHAT */}
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-wrap pt-2 border-t border-white/10 md:border-t-0 md:pt-0">
                     {item.gpsCoords && (
                       <a
                         href={`https://maps.google.com/?q=${item.gpsCoords}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500/40 text-xs font-semibold text-blue-300 transition-all"
+                        className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500/40 text-xs font-bold text-blue-300 transition-all shadow-md shrink-0"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         Peta GPS
                       </a>
                     )}
 
-                    {waUrl && (
-                      <a
-                        href={waUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-extrabold text-white transition-all shadow-md shadow-emerald-950/30"
-                      >
-                        <Send className="w-4 h-4" />
-                        Hubungi Pelapor (WA)
-                      </a>
-                    )}
+                    {/* 1. Kolom Hubungi WA */}
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-black text-white transition-all shadow-lg shadow-emerald-950/40 border border-emerald-400/40 shrink-0"
+                    >
+                      <Phone className="w-4 h-4" />
+                      Hubungi WA {item.noHp ? `(${item.noHp})` : ""}
+                    </a>
 
-                    {isAdmin && (
-                      <div className="flex items-center gap-2 pl-3 border-l border-white/10">
-                        {item.status !== "DITANGANI" && item.status !== "SELESAI" && (
-                          <button
-                            onClick={() => handleUpdateStatus(item.id, "DITANGANI")}
-                            className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-black transition-all shadow-md shadow-amber-950/30"
-                          >
-                            Sedang Ditangani
-                          </button>
-                        )}
-                        {item.status !== "SELESAI" && (
-                          <button
-                            onClick={() => handleUpdateStatus(item.id, "SELESAI")}
-                            className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-emerald-500/50 text-sm font-black transition-all shadow-md flex items-center gap-1.5"
-                          >
-                            <CheckCircle className="w-4 h-4 text-emerald-400" />
-                            Selesai
-                          </button>
-                        )}
-                      </div>
-                    )}
+                    {/* 2. Kolom Sedang Ditangani */}
+                    <button
+                      onClick={() => handleUpdateStatus(item.id, "DITANGANI")}
+                      className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-black transition-all shadow-md shrink-0 ${
+                        item.status === "DITANGANI"
+                          ? "bg-amber-400 text-slate-950 ring-2 ring-amber-300 shadow-amber-950/40"
+                          : "bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40"
+                      }`}
+                    >
+                      <Clock className="w-4 h-4" />
+                      {item.status === "DITANGANI" ? "Sedang Ditangani ✓" : "Sedang Ditangani"}
+                    </button>
+
+                    {/* 3. Kolom Selesai */}
+                    <button
+                      onClick={() => handleUpdateStatus(item.id, "SELESAI")}
+                      className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-black transition-all shadow-md shrink-0 ${
+                        item.status === "SELESAI"
+                          ? "bg-emerald-500 text-slate-950 ring-2 ring-emerald-300 shadow-emerald-950/40"
+                          : "bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-emerald-500/50"
+                      }`}
+                    >
+                      <CheckCircle className="w-4 h-4 text-emerald-400" />
+                      {item.status === "SELESAI" ? "Selesai ✓" : "Selesai"}
+                    </button>
                   </div>
                 </div>
               </GlassCard>

@@ -13,7 +13,9 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const activeOnly = searchParams.get("activeOnly") === "true";
 
-    const whereClause = activeOnly ? { status: "AKTIF" } : {};
+    const whereClause = activeOnly
+      ? { status: { in: ["AKTIF", "DITANGANI"] } }
+      : {};
 
     const alerts = await prisma.panicAlert.findMany({
       where: whereClause,
@@ -102,8 +104,8 @@ export async function POST(req: Request) {
 export async function PUT(req: Request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || (session.user as any)?.role !== "admin") {
-      return NextResponse.json({ error: "Hanya admin/pengurus yang dapat mengubah status" }, { status: 403 });
+    if (!session) {
+      return NextResponse.json({ error: "Silakan login terlebih dahulu untuk memperbarui status" }, { status: 401 });
     }
 
     const body = await req.json();
