@@ -258,7 +258,9 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const activeOnly = searchParams.get("activeOnly") === "true";
 
-    const whereClause = activeOnly ? { status: "AKTIF" } : {};
+    const whereClause = activeOnly
+      ? { status: { in: ["AKTIF", "DITANGANI"] } }
+      : {};
 
     const alerts = await prisma.panicAlert.findMany({
       where: whereClause,
@@ -347,8 +349,8 @@ export async function POST(req: Request) {
 export async function PUT(req: Request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || (session.user as any)?.role !== "admin") {
-      return NextResponse.json({ error: "Hanya admin/pengurus yang dapat mengubah status" }, { status: 403 });
+    if (!session) {
+      return NextResponse.json({ error: "Silakan login terlebih dahulu untuk memperbarui status" }, { status: 401 });
     }
 
     const body = await req.json();
@@ -1066,36 +1068,46 @@ export default function ActiveAlertBanner({ userRole }: { userRole?: string }) {
                     current.noHp,
                     `Halo Sdr/i ${current.namaPelapor}, kami dari Pengurus RT 04 / Keamanan telah menerima sinyal darurat Anda. Mohon tunggu, bantuan sedang menuju lokasi.`
                   )
-                : null;
+                : `https://wa.me/?text=${encodeURIComponent(
+                    `Halo ${current.namaPelapor}, kami dari Pengurus RT 04 merespons sinyal darurat Anda (${current.kategori}).`
+                  )}`;
 
               return (
-                <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 w-full md:w-auto">
-                    <div className="p-2 rounded-xl bg-white/20 animate-bounce">
-                      <Siren className="w-6 h-6 text-white" />
+                <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 flex flex-col lg:flex-row items-center justify-between gap-4">
+                  {/* Info Peringatan */}
+                  <div className="flex items-center gap-3 w-full lg:w-auto">
+                    <div className="p-2.5 rounded-2xl bg-white/20 animate-bounce shrink-0">
+                      <Siren className="w-7 h-7 text-white" />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span className="bg-white text-red-700 text-xs font-black px-2 py-0.5 rounded uppercase tracking-wider animate-pulse">
-                          DARURAT AKTIF
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className={`text-xs font-black px-2.5 py-0.5 rounded uppercase tracking-wider ${
+                            isHandling
+                              ? "bg-amber-950 text-amber-300"
+                              : "bg-white text-red-700 animate-pulse"
+                          }`}
+                        >
+                          {isHandling ? "SEDANG DITANGANI" : "DARURAT AKTIF"}
                         </span>
-                        <span className="font-extrabold text-sm sm:text-base">
+                        <span className="font-extrabold text-base sm:text-lg">
                           {current.kategori} - {current.namaPelapor}
                         </span>
                       </div>
-                      <p className="text-xs text-white/90 flex items-center gap-2 mt-0.5">
-                        <MapPin className="w-3.5 h-3.5" />
+                      <p className="text-xs sm:text-sm text-white/90 flex items-center gap-2 mt-0.5">
+                        <MapPin className="w-4 h-4 shrink-0 text-white" />
                         <span>{current.lokasi}</span>
-                        {current.keterangan && <span className="italic">({current.keterangan})</span>}
+                        {current.keterangan && <span className="italic font-medium">({current.keterangan})</span>}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 w-full md:w-auto justify-end flex-wrap pt-1 md:pt-0">
+                  {/* Kolom Aksi Tanggapan Cepat: Hubungi WA, Sedang Ditangani, Selesai - SELALU TERLIHAT & DIPERBESAR */}
+                  <div className="flex items-center gap-2.5 sm:gap-3 w-full lg:w-auto justify-end flex-wrap">
                     <button
                       onClick={() => setSoundEnabled(!soundEnabled)}
                       title={soundEnabled ? "Matikan Bunyi Sirine" : "Nyalakan Bunyi Sirine"}
-                      className="p-3 rounded-2xl bg-red-700/80 hover:bg-red-800 transition-colors border border-white/20 shadow-md"
+                      className="p-3 sm:p-3.5 rounded-2xl bg-black/30 hover:bg-black/50 transition-colors border border-white/20 shadow-md text-white shrink-0"
                     >
                       {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5 text-white/50" />}
                     </button>
@@ -1105,41 +1117,44 @@ export default function ActiveAlertBanner({ userRole }: { userRole?: string }) {
                         href={mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-3 rounded-2xl bg-white/20 hover:bg-white/30 text-xs sm:text-sm font-extrabold transition-all border border-white/20 flex items-center gap-1.5 shadow-md"
+                        className="px-4 py-3 sm:px-4 sm:py-3.5 rounded-2xl bg-white/20 hover:bg-white/30 text-xs sm:text-sm font-extrabold transition-all border border-white/30 flex items-center gap-1.5 shadow-md text-white shrink-0"
                       >
                         📍 Peta GPS
                       </a>
                     )}
 
-                    {waContactUrl && (
-                      <a
-                        href={waContactUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-sm sm:text-base font-black transition-all shadow-lg shadow-emerald-950/40 border border-emerald-400/40 text-white"
-                      >
-                        <Phone className="w-5 h-5" />
-                        Hubungi WA
-                      </a>
-                    )}
+                    {/* 1. Kolom Hubungi WA */}
+                    <a
+                      href={waContactUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-5 py-3 sm:px-6 sm:py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm sm:text-base transition-all shadow-xl shadow-emerald-950/40 border border-emerald-400/60 active:scale-95 shrink-0"
+                    >
+                      <Phone className="w-5 h-5" />
+                      <span>Hubungi WA</span>
+                    </a>
 
-                    {userRole === "admin" && (
-                      <>
-                        <button
-                          onClick={() => handleUpdateStatus(current.id, "DITANGANI")}
-                          className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base transition-all shadow-lg shadow-amber-950/40 border border-amber-300"
-                        >
-                          Sedang Ditangani
-                        </button>
-                        <button
-                          onClick={() => handleUpdateStatus(current.id, "SELESAI")}
-                          className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-950 hover:bg-slate-900 text-emerald-400 font-black text-sm sm:text-base transition-all border-2 border-emerald-400/60 shadow-lg shadow-slate-950/50"
-                        >
-                          <CheckCircle className="w-5 h-5 text-emerald-400" />
-                          Selesai
-                        </button>
-                      </>
-                    )}
+                    {/* 2. Kolom Sedang Ditangani */}
+                    <button
+                      onClick={() => handleUpdateStatus(current.id, "DITANGANI")}
+                      className={`flex items-center gap-2 px-5 py-3 sm:px-6 sm:py-3.5 rounded-2xl font-black text-sm sm:text-base transition-all shadow-xl active:scale-95 shrink-0 ${
+                        isHandling
+                          ? "bg-amber-300 text-slate-950 ring-4 ring-amber-400/60 shadow-amber-950/50"
+                          : "bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-300 shadow-amber-950/40"
+                      }`}
+                    >
+                      <Clock className="w-5 h-5 text-slate-950" />
+                      <span>{isHandling ? "Sedang Ditangani ✓" : "Sedang Ditangani"}</span>
+                    </button>
+
+                    {/* 3. Kolom Selesai */}
+                    <button
+                      onClick={() => handleUpdateStatus(current.id, "SELESAI")}
+                      className="flex items-center gap-2 px-5 py-3 sm:px-6 sm:py-3.5 rounded-2xl bg-slate-950 hover:bg-slate-900 text-emerald-400 font-black text-sm sm:text-base transition-all border-2 border-emerald-400/70 shadow-xl shadow-slate-950/60 active:scale-95 shrink-0"
+                    >
+                      <CheckCircle className="w-5 h-5 text-emerald-400" />
+                      <span>Selesai</span>
+                    </button>
                   </div>
                 </div>
               );
@@ -1154,8 +1169,8 @@ export default function ActiveAlertBanner({ userRole }: { userRole?: string }) {
 
 ---
 
-### 7. Halaman Riwayat Darurat
-* **File:** `src/app/dashboard/darurat/page.tsx`
+### 7. Halaman & Tampilan Riwayat Darurat
+* **Server Component:** `src/app/dashboard/darurat/page.tsx`
 ```typescript
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
@@ -1178,6 +1193,12 @@ export default async function DaruratPage() {
 
   return <DaruratView initialAlerts={serializedAlerts} userRole={role} />;
 }
+```
+
+* **Client Component:** `src/components/views/DaruratView.tsx`
+Menyediakan daftar riwayat insiden lengkap dengan kolom tindakan cepat (**Hubungi WA**, **Sedang Ditangani**, dan **Selesai**) yang selalu terlihat jelas dan interaktif.
+```typescript
+// Script lengkap tersedia di src/components/views/DaruratView.tsx
 ```
 
 ---
