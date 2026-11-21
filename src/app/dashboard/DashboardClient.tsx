@@ -5,6 +5,8 @@ import { useState } from "react";
 import { Session } from "next-auth";
 import Sidebar from "@/components/layout/Sidebar";
 import { Menu } from "lucide-react";
+import PanicButtonModal from "@/components/panic/PanicButtonModal";
+import ActiveAlertBanner from "@/components/panic/ActiveAlertBanner";
 
 export default function DashboardClient({
   children,
@@ -14,6 +16,8 @@ export default function DashboardClient({
   session: Session;
 }) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const userRole = (session?.user as any)?.role || "warga";
+  const userName = session?.user?.name || "Warga RT";
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -31,14 +35,21 @@ export default function DashboardClient({
       >
         <Sidebar session={session} onClose={() => setIsMobileOpen(false)} />
       </aside>
-      <main className="flex-1 overflow-y-auto">
-        <div className="md:hidden flex items-center gap-3 p-4 glass-panel border-b">
+      <main className="flex-1 flex flex-col overflow-y-auto relative">
+        {/* Banner Alert Darurat Aktif */}
+        <ActiveAlertBanner userRole={userRole} />
+
+        <div className="md:hidden flex items-center gap-3 p-4 glass-panel border-b shrink-0">
           <button onClick={() => setIsMobileOpen(true)}>
             <Menu className="w-6 h-6 text-white" />
           </button>
           <h1 className="text-lg font-bold">SMART<span className="text-blue-300">RT</span></h1>
         </div>
-        <div className="p-4 md:p-6">{children}</div>
+
+        <div className="p-4 md:p-6 flex-1">{children}</div>
+
+        {/* Floating Panic Button */}
+        <PanicButtonModal userName={userName} />
       </main>
     </div>
   );

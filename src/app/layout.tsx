@@ -26,8 +26,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
-      <body className={inter.className}>
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                const origError = console.error;
+                console.error = function(...args) {
+                  if (typeof args[0] === 'string' && (args[0].includes('hydrated') || args[0].includes('Hydration') || args[0].includes('hydration') || args[0].includes('bis_skin_checked'))) {
+                    return;
+                  }
+                  origError.apply(console, args);
+                };
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body className={inter.className} suppressHydrationWarning>
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Settings, Plus, Edit, Trash2, X, Search } from "lucide-react";
+import { Settings, Plus, Edit, Trash2, X, Search, MessageSquare, Users } from "lucide-react";
 import GlassCard from "@/components/ui/GlassCard";
+import WhatsAppSettingsCard from "./WhatsAppSettingsCard";
 
 interface UserRecord {
   id: string;
@@ -17,6 +18,7 @@ const emptyForm = { username: "", name: "", password: "", role: "warga" };
 
 export default function PengaturanView({ initialUsers }: { initialUsers: UserRecord[] }) {
   const [users, setUsers] = useState<UserRecord[]>(initialUsers);
+  const [activeTab, setActiveTab] = useState<"users" | "whatsapp">("users");
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -105,34 +107,65 @@ export default function PengaturanView({ initialUsers }: { initialUsers: UserRec
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold flex items-center gap-2">
-            <Settings className="w-6 h-6 text-blue-400" /> Pengaturan User
+            <Settings className="w-6 h-6 text-blue-400" /> Pengaturan Sistem
           </h2>
-          <p className="text-white/60 text-sm mt-1">Kelola akses pengguna sistem</p>
+          <p className="text-white/60 text-sm mt-1">Kelola pengguna sistem & integrasi WhatsApp</p>
         </div>
+        {activeTab === "users" && (
+          <button
+            onClick={openAdd}
+            className="flex items-center gap-3 px-6 py-3 rounded-2xl text-base font-bold text-white transition-all shadow-lg shadow-blue-500/30 self-start sm:self-auto"
+            style={{ background: "linear-gradient(135deg, #3b82f6, #2563eb)" }}
+          >
+            <Plus className="w-4 h-4" /> Tambah User
+          </button>
+        )}
+      </div>
+
+      {/* Tabs */}
+      <div className="flex items-center gap-2 border-b border-white/10 pb-3">
         <button
-          onClick={openAdd}
-          className="flex items-center gap-3 px-6 py-3 rounded-2xl text-base font-bold text-white transition-all shadow-lg shadow-blue-500/30"
-          style={{ background: "linear-gradient(135deg, #3b82f6, #2563eb)" }}
+          onClick={() => setActiveTab("users")}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+            activeTab === "users"
+              ? "bg-white/20 text-white shadow-inner"
+              : "text-white/60 hover:text-white hover:bg-white/10"
+          }`}
         >
-          <Plus className="w-4 h-4" /> Tambah User
+          <Users className="w-4 h-4" />
+          Manajemen User
+        </button>
+        <button
+          onClick={() => setActiveTab("whatsapp")}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+            activeTab === "whatsapp"
+              ? "bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 shadow-inner"
+              : "text-white/60 hover:text-white hover:bg-white/10"
+          }`}
+        >
+          <MessageSquare className="w-4 h-4" />
+          Integrasi WhatsApp & Kontak Darurat
         </button>
       </div>
 
-      <GlassCard>
-        <div className="relative mb-6">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-          <input
-            className="glass-input w-full pl-12 pr-6 py-4 rounded-2xl text-base"
-            placeholder="Cari nama atau username..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
-        </div>
+      {activeTab === "whatsapp" ? (
+        <WhatsAppSettingsCard />
+      ) : (
+        <GlassCard>
+          <div className="relative mb-6">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+            <input
+              className="glass-input w-full pl-12 pr-6 py-4 rounded-2xl text-base"
+              placeholder="Cari nama atau username..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </div>
 
-        <div className="overflow-x-auto">
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-xs uppercase text-white/50 border-b border-white/10">
@@ -188,6 +221,7 @@ export default function PengaturanView({ initialUsers }: { initialUsers: UserRec
           </table>
         </div>
       </GlassCard>
+      )}
 
       <AnimatePresence>
         {showModal && (

@@ -6,7 +6,8 @@ import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
 import {
   LayoutDashboard, Users, Wallet, MessageSquareWarning,
-  Package, FileText, Vote, ChevronDown, LogOut, X, Settings, Image as ImageIcon
+  Package, FileText, Vote, ChevronDown, LogOut, X, Settings, Image as ImageIcon,
+  Siren
 } from "lucide-react";
 
 interface MenuItem {
@@ -39,6 +40,7 @@ const menus: MenuItem[] = [
       { id: "surat-nikah", label: "Surat Pengantar Nikah", href: "/dashboard/surat/nikah" },
     ],
   },
+  { id: "darurat", label: "Pusat Darurat", icon: Siren, href: "/dashboard/darurat" },
   { id: "voting", label: "Voting", icon: Vote, href: "/dashboard/voting" },
   { id: "galeri", label: "Galeri Foto", icon: ImageIcon, href: "/dashboard/galeri" },
   { id: "pengaturan", label: "Pengaturan", icon: Settings, href: "/dashboard/pengaturan", adminOnly: true },

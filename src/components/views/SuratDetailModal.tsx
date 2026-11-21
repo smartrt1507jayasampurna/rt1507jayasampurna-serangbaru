@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, CheckCircle, Printer, FileText } from "lucide-react";
+import { X, CheckCircle, Printer, FileText, Send } from "lucide-react";
+import { formatSuratNotification, generateWhatsAppLink } from "@/lib/whatsapp";
 
 interface SuratRequest {
   id: string;
@@ -371,10 +372,28 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
               )}
 
               {surat.status === "Di Setujui" && (
-                <button onClick={handlePrint}
-                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-bold transition-all shadow-lg shadow-blue-500/20 flex items-center justify-center gap-3">
-                  <Printer size={18} /> Cetak Surat Resmi
-                </button>
+                <div className="space-y-2">
+                  <button onClick={handlePrint}
+                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-bold transition-all shadow-lg shadow-blue-500/20 flex items-center justify-center gap-3">
+                    <Printer size={18} /> Cetak Surat Resmi
+                  </button>
+                  <a
+                    href={generateWhatsAppLink(
+                      surat.formData?.noHp || surat.formData?.hp || surat.formData?.telepon || "",
+                      formatSuratNotification({
+                        type: surat.type,
+                        pemohon: surat.pemohon,
+                        status: surat.status,
+                        noSurat: noSurat || surat.noSurat,
+                      })
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3.5 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-400 font-bold transition-all flex items-center justify-center gap-2 text-sm"
+                  >
+                    <Send size={16} /> Kirim Update via WhatsApp
+                  </a>
+                </div>
               )}
             </div>
           </div>

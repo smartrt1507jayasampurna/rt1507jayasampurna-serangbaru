@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -9,9 +9,18 @@ import InstallPwaButton from "@/components/ui/InstallPwaButton";
 
 export default function LoginForm() {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
   const [form, setForm] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return null;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,9 +46,9 @@ export default function LoginForm() {
     <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-slate-950">
       {/* Aesthetic Background Logo (New) */}
       <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-[0.07] overflow-hidden">
-        <motion.img 
-          src="/images/logo-rt.png" 
-          alt="" 
+        <motion.img
+          src="/images/logo-rt.png"
+          alt=""
           initial={{ scale: 0.8, opacity: 0, rotate: -5 }}
           animate={{ scale: 1.5, opacity: 1, rotate: 5 }}
           transition={{ duration: 30, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
@@ -61,10 +70,10 @@ export default function LoginForm() {
             transition={{ type: "spring", delay: 0.2 }}
             className="inline-flex items-center justify-center w-32 h-32 mb-4 rounded-full bg-transparent border-2 border-white/10 shadow-[0_0_60px_rgba(255,255,255,0.15)] overflow-hidden"
           >
-            <img 
-              src="/images/logo-rt.png" 
-              alt="Logo RT 04" 
-              className="w-full h-full object-cover scale-110" 
+            <img
+              src="/images/logo-rt.png"
+              alt="Logo RT 04"
+              className="w-full h-full object-cover scale-110"
             />
           </motion.div>
           <h1 className="text-4xl font-black tracking-[0.2em] uppercase">
@@ -120,7 +129,7 @@ export default function LoginForm() {
               type="submit"
               disabled={loading}
               className="w-full flex items-center justify-center gap-3 py-4 px-8 rounded-xl font-bold text-lg transition-all duration-300 disabled:opacity-60"
-              style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}
+              style={{ background: "-gradient(135deg, #6366f1, #8b5cf6)" }}
             >
               <LogIn className="w-4 h-4" />
               {loading ? "Memproses..." : "Masuk"}
@@ -128,7 +137,7 @@ export default function LoginForm() {
           </form>
 
           <InstallPwaButton />
-        </div>
+        </div>linear
       </motion.div>
     </div>
   );
