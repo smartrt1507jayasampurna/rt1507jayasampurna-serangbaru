@@ -64,6 +64,7 @@ model KasRT {
   keterangan String
   tipe       String
   jumlah     Float
+  buktiFoto  String?
   createdAt  DateTime @default(now())
 }
 

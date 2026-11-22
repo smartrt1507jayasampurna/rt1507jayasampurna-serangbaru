@@ -2,16 +2,26 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Wallet, Plus, TrendingUp, TrendingDown, X, Search, Edit, Trash2, Download } from "lucide-react";
+import { Wallet, Plus, TrendingUp, TrendingDown, X, Search, Edit, Trash2, Download, Camera, Receipt, Eye } from "lucide-react";
 import * as XLSX from "xlsx";
 import GlassCard from "@/components/ui/GlassCard";
+import ScanStrukModal from "@/components/kas/ScanStrukModal";
 
-interface KasRecord { id: string; tanggal: string; keterangan: string; tipe: string; jumlah: number; }
+interface KasRecord {
+  id: string;
+  tanggal: string;
+  keterangan: string;
+  tipe: string;
+  jumlah: number;
+  buktiFoto?: string | null;
+}
 const emptyForm = { tanggal: new Date().toISOString().split("T")[0], keterangan: "", tipe: "pemasukan", jumlah: "" };
 
 export default function KasView({ initialKas, userRole }: { initialKas: KasRecord[]; userRole: string }) {
   const [kasList, setKasList] = useState<KasRecord[]>(initialKas);
   const [showModal, setShowModal] = useState(false);
+  const [showScanModal, setShowScanModal] = useState(false);
+  const [previewNota, setPreviewNota] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [search, setSearch] = useState("");
@@ -186,14 +196,22 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
           <h2 className="text-2xl font-bold flex items-center gap-2"><Wallet className="w-6 h-6 text-green-400" /> Kas RT</h2>
           <p className="text-white/60 text-sm mt-1">{kasList.length} transaksi tercatat</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <button onClick={handleExportExcel} className="flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-bold text-white transition-all bg-white/10 hover:bg-white/20 border border-white/20">
             <Download className="w-4 h-4" /> Export Excel
           </button>
           {isAdmin && (
-            <button onClick={openAdd} className="flex items-center gap-3 px-6 py-3 rounded-2xl text-base font-bold text-white transition-all shadow-lg shadow-emerald-500/30" style={{ background: "linear-gradient(135deg, #10b981, #059669)" }}>
-              <Plus className="w-4 h-4" /> Tambah Transaksi
-            </button>
+            <>
+              <button
+                onClick={() => setShowScanModal(true)}
+                className="flex items-center gap-2 px-5 py-3 rounded-2xl text-sm sm:text-base font-extrabold text-white transition-all shadow-lg shadow-violet-600/30 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 active:scale-95"
+              >
+                <Camera className="w-4 h-4" /> Scan / Foto Struk
+              </button>
+              <button onClick={openAdd} className="flex items-center gap-2.5 px-5 py-3 rounded-2xl text-sm sm:text-base font-bold text-white transition-all shadow-lg shadow-emerald-500/30" style={{ background: "linear-gradient(135deg, #10b981, #059669)" }}>
+                <Plus className="w-4 h-4" /> Tambah Transaksi
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -242,7 +260,21 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
                       return isNaN(d.getTime()) ? "—" : d.toLocaleDateString("id-ID");
                     })() : "..."}
                   </td>
-                  <td className="py-3 px-2 font-medium">{k.keterangan}</td>
+                  <td className="py-3 px-2 font-medium">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span>{k.keterangan}</span>
+                      {k.buktiFoto && (
+                        <button
+                          onClick={() => setPreviewNota(k.buktiFoto || null)}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-500/20 hover:bg-violet-500/30 text-violet-300 text-[11px] font-bold border border-violet-500/30 transition-all cursor-pointer"
+                          title="Klik untuk melihat foto struk"
+                        >
+                          <Receipt className="w-3 h-3" />
+                          <span>Lihat Nota</span>
+                        </button>
+                      )}
+                    </div>
+                  </td>
                   <td className="py-3 px-2">
                     <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${k.tipe === "pemasukan" ? "bg-green-500/20 text-green-300" : "bg-red-500/20 text-red-300"}`}>
                       {k.tipe === "pemasukan" ? "Pemasukan" : "Pengeluaran"}
@@ -301,6 +333,56 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
                 <button onClick={handleSave} disabled={loading} className="flex-1 py-4 rounded-2xl text-base font-bold text-white transition-all shadow-lg shadow-emerald-500/30 disabled:opacity-60" style={{ background: "linear-gradient(135deg, #10b981, #059669)" }}>
                   {loading ? "Menyimpan..." : "Simpan"}
                 </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Modal Scan / Foto Struk Pembelian Otomatis */}
+      <ScanStrukModal
+        isOpen={showScanModal}
+        onClose={() => setShowScanModal(false)}
+        onSuccess={(newRecord) => {
+          setKasList([newRecord, ...kasList]);
+        }}
+      />
+
+      {/* Modal Preview Foto Nota / Struk Pembelian */}
+      <AnimatePresence>
+        {previewNota && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+            onClick={() => setPreviewNota(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.9 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.9 }}
+              className="relative max-w-lg w-full bg-slate-900 border border-white/20 rounded-3xl p-4 overflow-hidden shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-3">
+                <span className="text-sm font-bold flex items-center gap-2">
+                  <Receipt className="w-4 h-4 text-violet-400" />
+                  Bukti Nota / Struk Pembelian
+                </span>
+                <button
+                  onClick={() => setPreviewNota(null)}
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+                >
+                  <X className="w-4 h-4 text-white" />
+                </button>
+              </div>
+              <div className="rounded-2xl overflow-hidden max-h-[70vh] bg-black flex items-center justify-center">
+                <img
+                  src={previewNota}
+                  alt="Bukti Struk"
+                  className="max-h-[70vh] w-auto object-contain rounded-xl"
+                />
               </div>
             </motion.div>
           </motion.div>

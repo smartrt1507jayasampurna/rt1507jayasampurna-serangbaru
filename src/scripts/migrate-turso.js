@@ -55,6 +55,13 @@ async function main() {
     );
   `);
 
+  try {
+    await client.execute(`ALTER TABLE KasRT ADD COLUMN buktiFoto TEXT;`);
+    console.log("Added buktiFoto column to KasRT");
+  } catch (e) {
+    console.log("buktiFoto column might already exist in KasRT:", e.message);
+  }
+
   console.log("Turso tables PanicAlert and AppSetting verified/created successfully!");
 }
 
