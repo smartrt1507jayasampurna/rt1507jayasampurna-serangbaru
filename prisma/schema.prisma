@@ -169,3 +169,16 @@ model AppSetting {
   updatedAt DateTime @updatedAt
 }
 
+model CCTVCamera {
+  id          String   @id @default(cuid())
+  name        String
+  location    String
+  streamUrl   String
+  type        String   @default("hls")
+  status      String   @default("ONLINE")
+  isDemo      Boolean  @default(false)
+  orderIndex  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+

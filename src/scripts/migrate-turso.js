@@ -55,6 +55,21 @@ async function main() {
     );
   `);
 
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS CCTVCamera (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      location TEXT NOT NULL,
+      streamUrl TEXT NOT NULL,
+      type TEXT NOT NULL DEFAULT 'hls',
+      status TEXT NOT NULL DEFAULT 'ONLINE',
+      isDemo INTEGER NOT NULL DEFAULT 0,
+      orderIndex INTEGER NOT NULL DEFAULT 0,
+      createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
   try {
     await client.execute(`ALTER TABLE KasRT ADD COLUMN buktiFoto TEXT;`);
     console.log("Added buktiFoto column to KasRT");
@@ -62,7 +77,7 @@ async function main() {
     console.log("buktiFoto column might already exist in KasRT:", e.message);
   }
 
-  console.log("Turso tables PanicAlert and AppSetting verified/created successfully!");
+  console.log("Turso tables PanicAlert, AppSetting, and CCTVCamera verified/created successfully!");
 }
 
 main().catch(console.error);

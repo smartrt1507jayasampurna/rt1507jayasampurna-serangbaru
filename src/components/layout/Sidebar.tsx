@@ -7,7 +7,7 @@ import { signOut } from "next-auth/react";
 import {
   LayoutDashboard, Users, Wallet, MessageSquareWarning,
   Package, FileText, Vote, ChevronDown, LogOut, X, Settings, Image as ImageIcon,
-  Siren
+  Siren, Video
 } from "lucide-react";
 
 interface MenuItem {
@@ -41,6 +41,7 @@ const menus: MenuItem[] = [
     ],
   },
   { id: "darurat", label: "Pusat Darurat", icon: Siren, href: "/dashboard/darurat" },
+  { id: "cctv", label: "CCTV Lingkungan", icon: Video, href: "/dashboard/cctv" },
   { id: "voting", label: "Voting", icon: Vote, href: "/dashboard/voting" },
   { id: "galeri", label: "Galeri Foto", icon: ImageIcon, href: "/dashboard/galeri" },
   { id: "pengaturan", label: "Pengaturan", icon: Settings, href: "/dashboard/pengaturan", adminOnly: true },
