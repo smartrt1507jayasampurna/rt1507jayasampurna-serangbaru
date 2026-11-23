@@ -5,7 +5,9 @@ import { authOptions } from "@/lib/auth";
 
 export async function PUT(req: NextRequest, { params }: { params: any }) {
   const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || (session.user as any)?.role !== "admin") {
+    return NextResponse.json({ error: "Forbidden: Hanya admin yang dapat mengubah barang inventaris" }, { status: 403 });
+  }
   const { id } = await params;
 
   const formData = await req.formData();
@@ -30,7 +32,9 @@ export async function PUT(req: NextRequest, { params }: { params: any }) {
 
 export async function DELETE(_req: NextRequest, { params }: { params: any }) {
   const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || (session.user as any)?.role !== "admin") {
+    return NextResponse.json({ error: "Forbidden: Hanya admin yang dapat menghapus barang inventaris" }, { status: 403 });
+  }
   const { id } = await params;
   await prisma.inventaris.delete({ where: { id } });
   return NextResponse.json({ ok: true });

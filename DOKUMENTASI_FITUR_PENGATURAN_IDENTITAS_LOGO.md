@@ -172,3 +172,4 @@ Pada layar `/login`, data identitas diambil secara asinkronus saat komponen dimu
 ## 7. Sinkronisasi Header Sidebar (`src/components/layout/Sidebar.tsx`)
 
 Header menu navigasi samping otomatis menampilkan logo bundar RT, judul aplikasi, dan nama RT/RW secara dinamis.
+

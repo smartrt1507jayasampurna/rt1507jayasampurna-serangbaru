@@ -11,8 +11,30 @@ const nextConfig: NextConfig = {
   turbopack: {},
   experimental: {},
   allowedDevOrigins: ["192.168.18.7", "localhost"],
-  env: {
-    MY_DB_URL: "file:D:\\projek\\smart-rt-nextjs\\prisma\\dev.db",
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(self), microphone=(), geolocation=(self)",
+          },
+        ],
+      },
+    ];
   },
 };
 

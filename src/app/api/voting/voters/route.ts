@@ -19,10 +19,16 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || (session.user as any)?.role !== "admin") {
+    return NextResponse.json({ error: "Forbidden: Akses admin diperlukan untuk mendaftarkan pemilih" }, { status: 403 });
+  }
 
   try {
     const body = await req.json();
+    if (!body.nama || !body.nik) {
+      return NextResponse.json({ error: "Nama dan NIK wajib diisi" }, { status: 400 });
+    }
+
     const voter = await prisma.votingVoter.create({
       data: {
         nama: body.nama,

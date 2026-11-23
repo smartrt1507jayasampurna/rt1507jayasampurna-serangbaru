@@ -13,7 +13,7 @@ export async function GET() {
   try {
     const data = await fs.readFile(configPath, "utf-8");
     return NextResponse.json(JSON.parse(data));
-  } catch (error) {
+  } catch {
     // Return empty if file doesn't exist
     return NextResponse.json({ electionDate: "" });
   }
@@ -21,7 +21,9 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || (session.user as any)?.role !== "admin") {
+    return NextResponse.json({ error: "Forbidden: Akses admin diperlukan untuk mengatur jadwal pemilihan" }, { status: 403 });
+  }
 
   try {
     const body = await req.json();
