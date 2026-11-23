@@ -406,3 +406,4 @@ Ditambahkan item navigasi baru:
 { id: "cctv", label: "CCTV Lingkungan", icon: Video, href: "/dashboard/cctv" },
 ```
 Tampil secara konsisten di desktop maupun mobile sidebar.
+

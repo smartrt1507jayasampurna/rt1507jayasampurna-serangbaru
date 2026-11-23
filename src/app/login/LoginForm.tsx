@@ -13,9 +13,30 @@ export default function LoginForm() {
   const [form, setForm] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [identity, setIdentity] = useState({
+    rt_name: "RT 04",
+    rw_name: "RW 016",
+    wilayah_name: "MARGAHAYU",
+    app_title: "SMART RT",
+    logo_url: "/images/logo-rt.png",
+  });
 
   useEffect(() => {
     setMounted(true);
+    fetch("/api/settings/identity")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.logo_url) {
+          setIdentity({
+            rt_name: data.rt_name || "RT 04",
+            rw_name: data.rw_name || "RW 016",
+            wilayah_name: data.wilayah_name || "MARGAHAYU",
+            app_title: data.app_title || "SMART RT",
+            logo_url: data.logo_url || "/images/logo-rt.png",
+          });
+        }
+      })
+      .catch(() => {});
   }, []);
 
   if (!mounted) {
@@ -44,10 +65,10 @@ export default function LoginForm() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-slate-950">
-      {/* Aesthetic Background Logo (New) */}
+      {/* Aesthetic Background Logo (Dynamic) */}
       <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-[0.07] overflow-hidden">
         <motion.img
-          src="/images/logo-rt.png"
+          src={identity.logo_url}
           alt=""
           initial={{ scale: 0.8, opacity: 0, rotate: -5 }}
           animate={{ scale: 1.5, opacity: 1, rotate: 5 }}
@@ -62,24 +83,27 @@ export default function LoginForm() {
         transition={{ duration: 0.5 }}
         className="w-full max-w-md relative z-10"
       >
-        {/* Logo/Header with the New Logo */}
+        {/* Logo/Header with Dynamic Logo & RT/RW Name */}
         <div className="text-center mb-10">
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", delay: 0.2 }}
-            className="inline-flex items-center justify-center w-32 h-32 mb-4 rounded-full bg-transparent border-2 border-white/10 shadow-[0_0_60px_rgba(255,255,255,0.15)] overflow-hidden"
+            className="inline-flex items-center justify-center w-32 h-32 mb-4 rounded-full bg-slate-900/60 border-2 border-white/10 shadow-[0_0_60px_rgba(255,255,255,0.15)] overflow-hidden"
           >
             <img
-              src="/images/logo-rt.png"
-              alt="Logo RT 04"
-              className="w-full h-full object-cover scale-110"
+              src={identity.logo_url}
+              alt="Logo RT"
+              className="w-full h-full object-cover rounded-full"
             />
           </motion.div>
           <h1 className="text-4xl font-black tracking-[0.2em] uppercase">
-            SMART<span className="text-blue-400">RT</span>
+            {identity.app_title.slice(0, 5)}
+            <span className="text-blue-400">{identity.app_title.slice(5) || "RT"}</span>
           </h1>
-          <p className="text-white/40 text-xs font-bold tracking-widest mt-2 uppercase">RT 04 RW 016 MARGAHAYU</p>
+          <p className="text-white/50 text-xs font-bold tracking-widest mt-2 uppercase">
+            {identity.rt_name} {identity.rw_name} {identity.wilayah_name}
+          </p>
         </div>
 
         {/* Login Card */}

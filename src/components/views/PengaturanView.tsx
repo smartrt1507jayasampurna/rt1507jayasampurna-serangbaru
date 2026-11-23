@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Settings, Plus, Edit, Trash2, X, Search, MessageSquare, Users } from "lucide-react";
+import { Settings, Plus, Edit, Trash2, X, Search, MessageSquare, Users, Building2 } from "lucide-react";
 import GlassCard from "@/components/ui/GlassCard";
 import WhatsAppSettingsCard from "./WhatsAppSettingsCard";
+import IdentitySettingsCard from "./IdentitySettingsCard";
 
 interface UserRecord {
   id: string;
@@ -18,7 +19,7 @@ const emptyForm = { username: "", name: "", password: "", role: "warga" };
 
 export default function PengaturanView({ initialUsers }: { initialUsers: UserRecord[] }) {
   const [users, setUsers] = useState<UserRecord[]>(initialUsers);
-  const [activeTab, setActiveTab] = useState<"users" | "whatsapp">("users");
+  const [activeTab, setActiveTab] = useState<"identity" | "whatsapp" | "users">("identity");
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -126,17 +127,17 @@ export default function PengaturanView({ initialUsers }: { initialUsers: UserRec
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-white/10 pb-3">
+      <div className="flex items-center gap-2 border-b border-white/10 pb-3 flex-wrap">
         <button
-          onClick={() => setActiveTab("users")}
+          onClick={() => setActiveTab("identity")}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${
-            activeTab === "users"
-              ? "bg-white/20 text-white shadow-inner"
+            activeTab === "identity"
+              ? "bg-blue-600/30 text-blue-300 border border-blue-500/40 shadow-inner"
               : "text-white/60 hover:text-white hover:bg-white/10"
           }`}
         >
-          <Users className="w-4 h-4" />
-          Manajemen User
+          <Building2 className="w-4 h-4" />
+          Identitas RT/RW & Logo
         </button>
         <button
           onClick={() => setActiveTab("whatsapp")}
@@ -149,9 +150,22 @@ export default function PengaturanView({ initialUsers }: { initialUsers: UserRec
           <MessageSquare className="w-4 h-4" />
           Integrasi WhatsApp & Kontak Darurat
         </button>
+        <button
+          onClick={() => setActiveTab("users")}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+            activeTab === "users"
+              ? "bg-white/20 text-white shadow-inner"
+              : "text-white/60 hover:text-white hover:bg-white/10"
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          Manajemen User
+        </button>
       </div>
 
-      {activeTab === "whatsapp" ? (
+      {activeTab === "identity" ? (
+        <IdentitySettingsCard />
+      ) : activeTab === "whatsapp" ? (
         <WhatsAppSettingsCard />
       ) : (
         <GlassCard>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
@@ -57,21 +57,51 @@ export default function Sidebar({
   const pathname = usePathname();
   const router = useRouter();
   const [openDropdown, setOpenDropdown] = useState<string | null>("surat");
+  const [identity, setIdentity] = useState({
+    rt_name: "RT 04",
+    rw_name: "RW 016",
+    app_title: "SMART RT",
+    logo_url: "/images/logo-rt.png",
+  });
+
+  useEffect(() => {
+    fetch("/api/settings/identity")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.logo_url) {
+          setIdentity({
+            rt_name: data.rt_name || "RT 04",
+            rw_name: data.rw_name || "RW 016",
+            app_title: data.app_title || "SMART RT",
+            logo_url: data.logo_url || "/images/logo-rt.png",
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const isActive = (href?: string) => href ? pathname === href || pathname.startsWith(href + "/") : false;
 
   return (
     <div className="glass-panel border-y-0 border-l-0 rounded-none h-full flex flex-col w-64">
       {/* Header */}
-      <div className="p-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-wider">
-            SMART<span className="text-blue-300">RT</span>
-          </h1>
-          <p className="text-xs text-white/60 mt-1">Citizen Management</p>
+      <div className="p-5 flex items-center justify-between border-b border-white/10">
+        <div className="flex items-center gap-3 overflow-hidden">
+          <div className="w-9 h-9 rounded-full border border-white/20 overflow-hidden bg-black/40 shrink-0 shadow-md">
+            <img src={identity.logo_url} alt="Logo" className="w-full h-full object-cover" />
+          </div>
+          <div className="truncate">
+            <h1 className="text-base font-black tracking-wider uppercase truncate">
+              {identity.app_title.slice(0, 5)}
+              <span className="text-blue-300">{identity.app_title.slice(5) || "RT"}</span>
+            </h1>
+            <p className="text-[10px] text-white/60 font-bold uppercase tracking-wider truncate">
+              {identity.rt_name} {identity.rw_name}
+            </p>
+          </div>
         </div>
         {onClose && (
-          <button onClick={onClose} className="md:hidden text-white/60 hover:text-white">
+          <button onClick={onClose} className="md:hidden text-white/60 hover:text-white p-1">
             <X className="w-5 h-5" />
           </button>
         )}
