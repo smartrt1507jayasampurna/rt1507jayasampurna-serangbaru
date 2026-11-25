@@ -1,7 +1,16 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/prisma";
+import { createClient } from "@libsql/client";
+import path from "path";
+
+const dbUrl = process.env.TURSO_DATABASE_URL || `file:///${path.resolve(process.cwd(), "prisma/dev.db").replace(/\\/g, "/")}`;
+
+// Direct libSQL client for authentication to bypass Prisma issues
+const libsql = createClient({
+  url: dbUrl,
+  authToken: process.env.TURSO_AUTH_TOKEN,
+});
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -12,68 +21,39 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.username || !credentials?.password) return null;
-
-        const rawUsername = credentials.username.trim();
-        const rawPassword = credentials.password;
-
         try {
-          // Cari user secara case-insensitive
-          let user = await prisma.user.findFirst({
-            where: {
-              username: {
-                equals: rawUsername,
-                mode: "insensitive",
-              },
-            },
+          if (!credentials?.username || !credentials?.password) return null;
+
+          const res = await libsql.execute({
+            sql: "SELECT * FROM User WHERE LOWER(username) = LOWER(?)",
+            args: [credentials.username.trim()],
           });
 
-          // Jika user belum ada dan mencoba login sebagai admin / warga, otomatis buat akun
-          if (!user && rawUsername.toLowerCase() === "admin") {
-            const hashedPassword = await bcrypt.hash("admin123", 10);
-            user = await prisma.user.create({
-              data: {
-                username: "admin",
-                password: hashedPassword,
-                name: "Administrator",
-                role: "admin",
-              },
-            });
-          } else if (!user && rawUsername.toLowerCase() === "warga") {
-            const hashedPassword = await bcrypt.hash("warga123", 10);
-            user = await prisma.user.create({
-              data: {
-                username: "warga",
-                password: hashedPassword,
-                name: "Warga RT 04",
-                role: "warga",
-              },
-            });
-          }
-
+          const user = res.rows[0];
+          
           if (!user) {
-            console.log("User not found:", rawUsername);
+            console.log("User not found:", credentials.username);
             return null;
           }
 
           const passwordMatch = await bcrypt.compare(
-            rawPassword,
-            user.password
+            credentials.password,
+            user.password as string
           );
 
           if (!passwordMatch) {
-            console.log("Password mismatch for:", rawUsername);
+            console.log("Password mismatch for:", credentials.username);
             return null;
           }
 
           return {
-            id: user.id,
-            name: user.name,
-            email: user.username,
-            role: user.role,
+            id: user.id as string,
+            name: user.name as string,
+            email: user.username as string,
+            role: user.role as string,
           };
         } catch (error: any) {
-          console.error("Auth DB Error:", error);
+          console.error("Auth error:", error.message);
           return null;
         }
       },
