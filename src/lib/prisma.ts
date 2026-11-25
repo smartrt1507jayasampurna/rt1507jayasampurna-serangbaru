@@ -1,9 +1,17 @@
 import { PrismaClient } from "@prisma/client";
 
-// Clean env variables from accidental surrounding quotes or spaces
+// Clean env variables from accidental surrounding quotes, spaces, and ensure pgbouncer=true
 if (process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = process.env.DATABASE_URL.trim().replace(/^["']|["']$/g, "");
+  let url = process.env.DATABASE_URL.trim().replace(/^["']|["']$/g, "");
+  if (url.includes("pooler.supabase.com") || url.includes(":6543")) {
+    if (!url.includes("pgbouncer=true")) {
+      const sep = url.includes("?") ? "&" : "?";
+      url = `${url}${sep}pgbouncer=true&connection_limit=1`;
+    }
+  }
+  process.env.DATABASE_URL = url;
 }
+
 if (process.env.DIRECT_URL) {
   process.env.DIRECT_URL = process.env.DIRECT_URL.trim().replace(/^["']|["']$/g, "");
 }
