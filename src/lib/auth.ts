@@ -19,8 +19,12 @@ export const authOptions: NextAuthOptions = {
         const rawPassword = credentials.password;
 
         try {
-          // Otomatis pastikan semua tabel sudah terbentuk di Supabase
-          await ensureTablesExist();
+          // Otomatis pastikan semua tabel sudah terbentuk di Supabase jika belum ada
+          try {
+            await ensureTablesExist();
+          } catch (migrateErr) {
+            console.error("Auto-migration during auth warning:", migrateErr);
+          }
 
           // Cari user secara case-insensitive
           let user = await prisma.user.findFirst({
@@ -78,7 +82,7 @@ export const authOptions: NextAuthOptions = {
           };
         } catch (error: any) {
           console.error("Auth DB Error:", error);
-          throw new Error(error?.message || "Koneksi database gagal");
+          return null;
         }
       },
     }),
@@ -105,5 +109,5 @@ export const authOptions: NextAuthOptions = {
   session: {
     strategy: "jwt",
   },
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET || "smart-rt-super-secret-key-2024",
 };
