@@ -10,24 +10,41 @@ export default async function DashboardPage() {
   const userRole = (session?.user as any)?.role || "warga";
   const currentUserId = (session?.user as any)?.id || session?.user?.name || "";
 
-  const [warga, kkCount, suratRequests, kasRecords, inventaris, recentLaporan] = await Promise.all([
-    prisma.warga.findMany(),
-    prisma.kartuKeluarga.count(),
-    userRole === "admin"
-      ? prisma.suratRequest.findMany({ orderBy: { createdAt: "desc" } })
-      : prisma.suratRequest.findMany({
-          where: {
-            OR: [{ userId: currentUserId }, { pemohon: session?.user?.name || "" }]
-          },
-          orderBy: { createdAt: "desc" }
-        }),
-    prisma.kasRT.findMany({ orderBy: { tanggal: "desc" } }),
-    prisma.inventaris.findMany({ orderBy: { createdAt: "desc" } }),
-    prisma.laporan.findMany({
-      orderBy: { tanggal: "desc" },
-      take: 5
-    }),
-  ]);
+  let warga: any[] = [];
+  let kkCount = 0;
+  let suratRequests: any[] = [];
+  let kasRecords: any[] = [];
+  let inventaris: any[] = [];
+  let recentLaporan: any[] = [];
+
+  try {
+    const results = await Promise.all([
+      prisma.warga.findMany(),
+      prisma.kartuKeluarga.count(),
+      userRole === "admin"
+        ? prisma.suratRequest.findMany({ orderBy: { createdAt: "desc" } })
+        : prisma.suratRequest.findMany({
+            where: {
+              OR: [{ userId: currentUserId }, { pemohon: session?.user?.name || "" }]
+            },
+            orderBy: { createdAt: "desc" }
+          }),
+      prisma.kasRT.findMany({ orderBy: { tanggal: "desc" } }),
+      prisma.inventaris.findMany({ orderBy: { createdAt: "desc" } }),
+      prisma.laporan.findMany({
+        orderBy: { tanggal: "desc" },
+        take: 5
+      }),
+    ]);
+    warga = results[0];
+    kkCount = results[1];
+    suratRequests = results[2];
+    kasRecords = results[3];
+    inventaris = results[4];
+    recentLaporan = results[5];
+  } catch (error) {
+    console.error("Dashboard data fetch error (tables may not exist yet):", error);
+  }
 
   // --- Demographic Statistics ---
   const now = new Date();
