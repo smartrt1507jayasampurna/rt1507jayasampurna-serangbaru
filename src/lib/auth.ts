@@ -2,7 +2,6 @@ import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { ensureTablesExist } from "@/lib/auto-migrate";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -19,13 +18,6 @@ export const authOptions: NextAuthOptions = {
         const rawPassword = credentials.password;
 
         try {
-          // Otomatis pastikan semua tabel sudah terbentuk di Supabase jika belum ada
-          try {
-            await ensureTablesExist();
-          } catch (migrateErr) {
-            console.error("Auto-migration during auth warning:", migrateErr);
-          }
-
           // Cari user secara case-insensitive
           let user = await prisma.user.findFirst({
             where: {

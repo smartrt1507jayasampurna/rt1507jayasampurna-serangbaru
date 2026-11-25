@@ -1,14 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ensureTablesExist } from "@/lib/auto-migrate";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    // Otomatis pastikan semua tabel sudah terbentuk di Supabase
-    await ensureTablesExist();
-
     const allUsers = await prisma.user.findMany({
       select: { id: true, username: true, role: true, name: true },
     });
@@ -16,7 +12,7 @@ export async function GET() {
     return NextResponse.json({
       status: "connected",
       database: "Supabase PostgreSQL",
-      message: "Tabel dan akun default siap digunakan!",
+      message: "Koneksi database sukses dan tabel User sudah siap!",
       usersCount: allUsers.length,
       users: allUsers,
       defaultLogin: {
@@ -28,9 +24,9 @@ export async function GET() {
     console.error("Check DB Error:", error);
     return NextResponse.json(
       {
-        status: "error",
+        status: "table_not_found_or_error",
         message: error.message,
-        code: error.code,
+        tip: "Silakan salin skrip SQL dan jalankan di SQL Editor Supabase sekali saja.",
       },
       { status: 500 }
     );
