@@ -3,10 +3,6 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
 export async function GET() {
-  if (process.env.NODE_ENV !== "development") {
-    return NextResponse.json({ error: "Forbidden in production" }, { status: 403 });
-  }
-
   try {
     // Only create accounts if they do not exist; never reset passwords of existing accounts
     const existingAdmin = await prisma.user.findUnique({ where: { username: "admin" } });
@@ -37,6 +33,7 @@ export async function GET() {
 
     return NextResponse.json({
       message: "Database initialized safely (existing accounts preserved).",
+      ok: true,
     });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

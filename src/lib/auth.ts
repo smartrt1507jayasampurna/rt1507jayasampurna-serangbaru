@@ -1,16 +1,7 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
-import { createClient } from "@libsql/client";
-import path from "path";
-
-const dbUrl = process.env.TURSO_DATABASE_URL || `file:///${path.resolve(process.cwd(), "prisma/dev.db").replace(/\\/g, "/")}`;
-
-// Direct libSQL client for authentication to bypass Prisma issues
-const libsql = createClient({
-  url: dbUrl,
-  authToken: process.env.TURSO_AUTH_TOKEN,
-});
+import { prisma } from "@/lib/prisma";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -24,13 +15,33 @@ export const authOptions: NextAuthOptions = {
         try {
           if (!credentials?.username || !credentials?.password) return null;
 
-          const res = await libsql.execute({
-            sql: "SELECT * FROM User WHERE username = ?",
-            args: [credentials.username],
+          // Auto-seed default accounts on brand new database
+          const count = await prisma.user.count();
+          if (count === 0) {
+            const adminPassword = await bcrypt.hash("admin123", 10);
+            const wargaPassword = await bcrypt.hash("warga123", 10);
+            await prisma.user.createMany({
+              data: [
+                {
+                  username: "admin",
+                  password: adminPassword,
+                  name: "Administrator",
+                  role: "admin",
+                },
+                {
+                  username: "warga",
+                  password: wargaPassword,
+                  name: "Warga",
+                  role: "warga",
+                },
+              ],
+            });
+          }
+
+          const user = await prisma.user.findUnique({
+            where: { username: credentials.username },
           });
 
-          const user = res.rows[0];
-          
           if (!user) {
             console.log("User not found:", credentials.username);
             return null;
@@ -38,7 +49,7 @@ export const authOptions: NextAuthOptions = {
 
           const passwordMatch = await bcrypt.compare(
             credentials.password,
-            user.password as string
+            user.password
           );
 
           if (!passwordMatch) {
@@ -47,10 +58,10 @@ export const authOptions: NextAuthOptions = {
           }
 
           return {
-            id: user.id as string,
-            name: user.name as string,
-            email: user.username as string,
-            role: user.role as string,
+            id: user.id,
+            name: user.name,
+            email: user.username,
+            role: user.role,
           };
         } catch (error: any) {
           console.error("Auth error:", error.message);
