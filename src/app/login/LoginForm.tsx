@@ -49,13 +49,17 @@ export default function LoginForm() {
     setError("");
 
     const result = await signIn("credentials", {
-      username: form.username,
+      username: form.username.trim(),
       password: form.password,
       redirect: false,
     });
 
     if (result?.error) {
-      setError("Username atau password salah!");
+      if (result.error !== "CredentialsSignin") {
+        setError(result.error);
+      } else {
+        setError("Username atau password salah!");
+      }
       setLoading(false);
     } else {
       router.push("/dashboard");

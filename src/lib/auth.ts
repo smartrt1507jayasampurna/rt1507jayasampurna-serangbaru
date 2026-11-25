@@ -12,48 +12,57 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        try {
-          if (!credentials?.username || !credentials?.password) return null;
+        if (!credentials?.username || !credentials?.password) return null;
 
-          // Auto-seed default accounts on brand new database
-          const count = await prisma.user.count();
-          if (count === 0) {
-            const adminPassword = await bcrypt.hash("admin123", 10);
-            const wargaPassword = await bcrypt.hash("warga123", 10);
-            await prisma.user.createMany({
-              data: [
-                {
-                  username: "admin",
-                  password: adminPassword,
-                  name: "Administrator",
-                  role: "admin",
-                },
-                {
-                  username: "warga",
-                  password: wargaPassword,
-                  name: "Warga",
-                  role: "warga",
-                },
-              ],
+        const rawUsername = credentials.username.trim();
+        const rawPassword = credentials.password;
+
+        try {
+          // Cari user secara case-insensitive
+          let user = await prisma.user.findFirst({
+            where: {
+              username: {
+                equals: rawUsername,
+                mode: "insensitive",
+              },
+            },
+          });
+
+          // Jika user belum ada dan mencoba login sebagai admin / warga, otomatis buat akun
+          if (!user && rawUsername.toLowerCase() === "admin") {
+            const hashedPassword = await bcrypt.hash("admin123", 10);
+            user = await prisma.user.create({
+              data: {
+                username: "admin",
+                password: hashedPassword,
+                name: "Administrator",
+                role: "admin",
+              },
+            });
+          } else if (!user && rawUsername.toLowerCase() === "warga") {
+            const hashedPassword = await bcrypt.hash("warga123", 10);
+            user = await prisma.user.create({
+              data: {
+                username: "warga",
+                password: hashedPassword,
+                name: "Warga RT 04",
+                role: "warga",
+              },
             });
           }
 
-          const user = await prisma.user.findUnique({
-            where: { username: credentials.username },
-          });
-
           if (!user) {
-            console.log("User not found:", credentials.username);
+            console.log("User not found:", rawUsername);
             return null;
           }
 
           const passwordMatch = await bcrypt.compare(
-            credentials.password,
+            rawPassword,
             user.password
           );
 
           if (!passwordMatch) {
-            console.log("Password mismatch for:", credentials.username);
+            console.log("Password mismatch for:", rawUsername);
             return null;
           }
 
@@ -64,8 +73,8 @@ export const authOptions: NextAuthOptions = {
             role: user.role,
           };
         } catch (error: any) {
-          console.error("Auth error:", error.message);
-          return null;
+          console.error("Auth DB Error:", error);
+          throw new Error(error?.message || "Koneksi database gagal");
         }
       },
     }),
