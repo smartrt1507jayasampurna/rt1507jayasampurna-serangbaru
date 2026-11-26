@@ -57,11 +57,17 @@ export default function Sidebar({
   const pathname = usePathname();
   const router = useRouter();
   const [openDropdown, setOpenDropdown] = useState<string | null>("surat");
+  const isClientRt11 = typeof window !== "undefined" && (
+    window.location.href.includes("11") ||
+    window.location.hostname.includes("11") ||
+    window.location.href.toLowerCase().includes("rt11")
+  );
+
   const [identity, setIdentity] = useState({
-    rt_name: "RT 04",
-    rw_name: "RW 016",
+    rt_name: isClientRt11 ? "RT 11" : "RT 04",
+    rw_name: isClientRt11 ? "RW 16" : "RW 016",
     app_title: "SMART RT",
-    logo_url: "/images/logo-rt.png",
+    logo_url: isClientRt11 ? "/images/logo-rt11.jpg" : "/images/logo-rt.png",
   });
 
   useEffect(() => {
@@ -69,9 +75,18 @@ export default function Sidebar({
       const cachedIdentity = localStorage.getItem("app_identity");
       const cachedLogo = localStorage.getItem("app_logo_url");
       if (cachedIdentity) {
-        setIdentity(JSON.parse(cachedIdentity));
+        const parsed = JSON.parse(cachedIdentity);
+        if (isClientRt11 && (parsed.logo_url?.includes("logo-rt.png") || parsed.logo_url?.includes("logo.png"))) {
+          parsed.logo_url = "/images/logo-rt11.jpg";
+          parsed.rt_name = "RT 11";
+          parsed.rw_name = "RW 16";
+        }
+        setIdentity(parsed);
       } else if (cachedLogo) {
-        setIdentity((prev) => ({ ...prev, logo_url: cachedLogo }));
+        const logo = isClientRt11 && (cachedLogo.includes("logo-rt.png") || cachedLogo.includes("logo.png"))
+          ? "/images/logo-rt11.jpg"
+          : cachedLogo;
+        setIdentity((prev) => ({ ...prev, logo_url: logo }));
       }
     } catch { }
 
@@ -81,11 +96,15 @@ export default function Sidebar({
         if (res.ok) {
           const data = await res.json();
           if (data && data.logo_url) {
+            let finalLogo = data.logo_url;
+            if (isClientRt11 && (finalLogo.includes("logo-rt.png") || finalLogo.includes("logo.png"))) {
+              finalLogo = "/images/logo-rt11.jpg";
+            }
             const resolved = {
-              rt_name: data.rt_name || "RT 04",
-              rw_name: data.rw_name || "RW 016",
+              rt_name: data.rt_name || (isClientRt11 ? "RT 11" : "RT 04"),
+              rw_name: data.rw_name || (isClientRt11 ? "RW 16" : "RW 016"),
               app_title: data.app_title || "SMART RT",
-              logo_url: data.logo_url || "/images/logo-rt.png",
+              logo_url: finalLogo,
             };
             setIdentity(resolved);
             try {

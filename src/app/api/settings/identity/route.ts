@@ -5,14 +5,20 @@ import { authOptions } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-function getDefaultConfig() {
+function getDefaultConfig(req?: Request) {
+  const host = req?.headers.get("host") || "";
+  const referer = req?.headers.get("referer") || "";
+
   const isRt11 =
     (process.env.NEXT_PUBLIC_RT_NAME && process.env.NEXT_PUBLIC_RT_NAME.includes("11")) ||
     (process.env.NEXT_PUBLIC_LOGO_URL && process.env.NEXT_PUBLIC_LOGO_URL.includes("11")) ||
     (process.env.VERCEL_PROJECT_NAME && process.env.VERCEL_PROJECT_NAME.includes("11")) ||
     (process.env.NEXTAUTH_URL && process.env.NEXTAUTH_URL.includes("11")) ||
     (process.env.VERCEL_URL && process.env.VERCEL_URL.includes("11")) ||
-    (process.env.DATABASE_URL && (process.env.DATABASE_URL.includes("supabase") || process.env.DATABASE_URL.includes("postgres")));
+    (process.env.DATABASE_URL && (process.env.DATABASE_URL.includes("supabase") || process.env.DATABASE_URL.includes("postgres"))) ||
+    (process.env.DIRECT_URL && process.env.DIRECT_URL.includes("supabase")) ||
+    host.includes("11") ||
+    referer.includes("11");
 
   return {
     rt_name: process.env.NEXT_PUBLIC_RT_NAME || (isRt11 ? "RT 11" : "RT 04"),
@@ -23,8 +29,8 @@ function getDefaultConfig() {
   };
 }
 
-export async function GET() {
-  const defaultConfig = getDefaultConfig();
+export async function GET(req: Request) {
+  const defaultConfig = getDefaultConfig(req);
   try {
     const settings = await prisma.appSetting.findMany({
       where: {

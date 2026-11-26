@@ -145,31 +145,52 @@ export default function DashboardView({
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
 
+  const isClientRt11 = typeof window !== "undefined" && (
+    window.location.href.includes("11") ||
+    window.location.hostname.includes("11") ||
+    window.location.href.toLowerCase().includes("rt11")
+  );
+  const fallbackLogo = isClientRt11 ? "/images/logo-rt11.jpg" : "/images/logo-rt.png";
+
   const [greeting, setGreeting] = useState("");
   const [dateStr, setDateStr] = useState("");
   const [logoUrl, setLogoUrl] = useState(() => {
     if (typeof window !== "undefined") {
       const cached = localStorage.getItem("app_logo_url");
-      if (cached) return cached;
+      if (cached) {
+        // If on RT 11 site and cached logo is old RT 04, purge stale cache
+        if (isClientRt11 && (cached.includes("logo-rt.png") || cached.includes("logo.png"))) {
+          return "/images/logo-rt11.jpg";
+        }
+        return cached;
+      }
     }
-    return initialLogoUrl || "/images/logo-rt.png";
+    return initialLogoUrl || fallbackLogo;
   });
 
   useEffect(() => {
     if (initialLogoUrl) {
-      setLogoUrl(initialLogoUrl);
+      let resolved = initialLogoUrl;
+      if (isClientRt11 && (resolved.includes("logo-rt.png") || resolved.includes("logo.png"))) {
+        resolved = "/images/logo-rt11.jpg";
+      }
+      setLogoUrl(resolved);
       try {
-        localStorage.setItem("app_logo_url", initialLogoUrl);
+        localStorage.setItem("app_logo_url", resolved);
       } catch {}
     }
-  }, [initialLogoUrl]);
+  }, [initialLogoUrl, isClientRt11]);
 
   useEffect(() => {
     const updateLogo = (newUrl: string) => {
       if (newUrl) {
-        setLogoUrl(newUrl);
+        let resolved = newUrl;
+        if (isClientRt11 && (resolved.includes("logo-rt.png") || resolved.includes("logo.png"))) {
+          resolved = "/images/logo-rt11.jpg";
+        }
+        setLogoUrl(resolved);
         try {
-          localStorage.setItem("app_logo_url", newUrl);
+          localStorage.setItem("app_logo_url", resolved);
         } catch {}
       }
     };

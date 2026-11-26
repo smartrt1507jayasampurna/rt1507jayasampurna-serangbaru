@@ -170,3 +170,12 @@ Jika Anda tidak ingin menyetel Environment Variable di Vercel:
    👉 **`Pilih Logo RT 11 RW 16`**
 4. Klik tombol **"Simpan Identitas & Logo"**.
 5. Logo RT 11 akan langsung tersimpan di database dan tampil di Dashboard.
+
+---
+
+## 7. RESOLUSI PENYELARASAN MENYELURUH (ZERO-CONFIG DETECTION)
+Agar Website Kedua 100% otomatis menampilkan Logo RT 11 tanpa wajib menyetel variabel manual:
+1. **Multi-Domain Host/Referer Header Detection:** Endpoint API mendeteksi header HTTP `Host` dan `Referer` (`route.ts`). Jika domain mengandung kata "11", sistem langsung otomatis menyajikan preset RT 11.
+2. **Client-Side Host Verification & Stale Cache Purging:** Komponen client (`DashboardView`, `LoginForm`, `Sidebar`) mendeteksi `window.location.hostname` dan `window.location.href`. Jika terdeteksi di lingkungan RT 11, cache lokal lawas (`logo-rt.png`) akan otomatis dibersihkan dan dialihkan ke `/images/logo-rt11.jpg`.
+3. **Penyediaan Lengkap Berkas Aset Fisik:** Seluruh berkas gambar (`logo-rt11.jpg`, `logo-rt.jpg`, `logo-rt.png`, `logo.png`) dipastikan ada secara fisik dan terlacak dalam repositori Git untuk mencegah galat 404.
+4. **Desain Wadah Bulat:** Mengadopsi styling `rounded-full` dengan `object-cover` identik dengan tampilan login.
