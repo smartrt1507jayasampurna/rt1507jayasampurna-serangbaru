@@ -49,6 +49,7 @@ interface Props {
     bloodGroups: Record<string, number>;
   };
   wargaList: any[];
+  logoUrl?: string;
 }
 
 export default function DashboardView({ 
@@ -65,7 +66,8 @@ export default function DashboardView({
   recentInventaris,
   recentLaporan: initialLaporan,
   demographics,
-  wargaList
+  wargaList,
+  logoUrl: initialLogoUrl,
 }: Props) {
   const [suratRequests, setSuratRequests] = useState<SuratRequest[]>(initialSurats);
   const [recentLaporan, setRecentLaporan] = useState<Laporan[]>(initialLaporan);
@@ -145,10 +147,16 @@ export default function DashboardView({
 
   const [greeting, setGreeting] = useState("");
   const [dateStr, setDateStr] = useState("");
-  const [logoUrl, setLogoUrl] = useState("/images/logo-rt.png");
+  const [logoUrl, setLogoUrl] = useState(initialLogoUrl || "/images/logo-rt.png");
 
   useEffect(() => {
-    fetch("/api/settings/identity")
+    if (initialLogoUrl) {
+      setLogoUrl(initialLogoUrl);
+    }
+  }, [initialLogoUrl]);
+
+  useEffect(() => {
+    fetch("/api/settings/identity", { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         if (data && data.logo_url) {

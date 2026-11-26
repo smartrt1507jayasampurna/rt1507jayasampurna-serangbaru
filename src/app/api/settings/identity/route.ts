@@ -5,7 +5,25 @@ import { authOptions } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
+function getDefaultConfig() {
+  const isRt11 =
+    (process.env.NEXT_PUBLIC_RT_NAME && process.env.NEXT_PUBLIC_RT_NAME.includes("11")) ||
+    (process.env.NEXT_PUBLIC_LOGO_URL && process.env.NEXT_PUBLIC_LOGO_URL.includes("11")) ||
+    (process.env.VERCEL_PROJECT_NAME && process.env.VERCEL_PROJECT_NAME.includes("11")) ||
+    (process.env.NEXTAUTH_URL && process.env.NEXTAUTH_URL.includes("11")) ||
+    (process.env.VERCEL_URL && process.env.VERCEL_URL.includes("11"));
+
+  return {
+    rt_name: process.env.NEXT_PUBLIC_RT_NAME || (isRt11 ? "RT 11" : "RT 04"),
+    rw_name: process.env.NEXT_PUBLIC_RW_NAME || (isRt11 ? "RW 16" : "RW 016"),
+    wilayah_name: process.env.NEXT_PUBLIC_WILAYAH_NAME || (isRt11 ? "Margahayu Bekasi" : "MARGAHAYU"),
+    app_title: process.env.NEXT_PUBLIC_APP_TITLE || "SMART RT",
+    logo_url: process.env.NEXT_PUBLIC_LOGO_URL || (isRt11 ? "/images/logo-rt11.jpg" : "/images/logo-rt.png"),
+  };
+}
+
 export async function GET() {
+  const defaultConfig = getDefaultConfig();
   try {
     const settings = await prisma.appSetting.findMany({
       where: {
@@ -15,31 +33,25 @@ export async function GET() {
       },
     });
 
-    const config: Record<string, string> = {
-      rt_name: "RT 04",
-      rw_name: "RW 016",
-      wilayah_name: "MARGAHAYU",
-      app_title: "SMART RT",
-      logo_url: "/images/logo-rt.png",
-    };
+    const config: Record<string, string> = { ...defaultConfig };
 
     settings.forEach((s) => {
       if (s.value) config[s.key] = s.value;
     });
 
-    return NextResponse.json(config);
+    return NextResponse.json(config, {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+      },
+    });
   } catch (error: any) {
     console.error("Gagal mengambil identitas RT/RW:", error);
-    return NextResponse.json(
-      {
-        rt_name: "RT 04",
-        rw_name: "RW 016",
-        wilayah_name: "MARGAHAYU",
-        app_title: "SMART RT",
-        logo_url: "/images/logo-rt.png",
+    return NextResponse.json(defaultConfig, {
+      status: 200,
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
       },
-      { status: 200 }
-    );
+    });
   }
 }
 
@@ -78,4 +90,3 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
-

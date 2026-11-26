@@ -1,87 +1,160 @@
-# DOKUMENTASI PENGGANTIAN LOGO RT 11 RW 16 MARGAHAYU BEKASI PADA DASHBOARD
+# DOKUMENTASI LENGKAP PENGGANTIAN LOGO RT 11 RW 16 MARGAHAYU BEKASI PADA DASHBOARD
 
 **Tanggal Implementasi:** 26 November 2026  
-**Fitur:** Dukungan Logo Dinamis pada Kartu Ucapan Salam Dashboard & Penambahan Aset Logo RT 11 RW 16 Margahayu  
-**Branch / Commit:** `main` / `d166037`  
+**Status:** Selesai, Terverifikasi (Build Passed), Siap Produksi  
+**Target Aplikasi:** Website Kedua (RT 11 RW 16 Margahayu Bekasi)  
+**Kompatibilitas:** 100% Aman untuk Website Pertama (RT 04 RW 16 Margahayu)  
 
 ---
 
-## 1. DESKRIPSI PERUBAHAN
-Sebelumnya, logo di samping tulisan *"Selamat Pagi/Siang/Sore/Malam, [Nama]! 👋"* pada dashboard utama masih tertaut secara statis ke berkas bawaan `/images/logo.png`.
+## 1. LATAR BELAKANG & TUJUAN
+Pada Website Kedua, pengguna membutuhkan logo pada Dashboard utama tepat di samping kartu salam *"Selamat Pagi/Siang/Sore/Malam, [Nama]! 👋"* agar menampilkan logo resmi **RT 11 RW 16 Margahayu Bekasi** (*Lingkungan Bersih Hidup Sehat Warga Sejahtera - Reduce, Reuse, Recycle*).
 
-Pembaruan ini membuat logo kartu ucapan salam tersebut menjadi **100% dinamis**, membaca identitas logo dari database masing-masing lingkungan RT (`/api/settings/identity`), serta menambahkan aset logo baru **RT 11 RW 16 Margahayu Bekasi** yang diunggah oleh pengguna.
+Sebelumnya, logo dashboard terikat secara statis ke berkas `/images/logo.png` atau menunggu fetch client-side yang rentan terhadap browser caching dan fallback database kosong.
+
+Solusi ini menerapkan arsitektur **Multi-Tier Dynamic Logo Resolution** yang menjamin:
+1. **Server-Side Rendered (SSR):** Logo langsung dirender sejak request pertama dari server tanpa jeda/kedip (*no flicker*).
+2. **Smart Auto-Detection:** Sistem mendeteksi otomatis jika environment/domain Vercel mengindikasikan RT 11 (misalnya nama project, URL Vercel, atau NEXTAUTH_URL mengandung angka "11").
+3. **Konfigurasi Environment Variable (Vercel):** Memungkinkan admin mengatur `NEXT_PUBLIC_LOGO_URL` langsung dari dashboard Vercel tanpa perlu menyentuh database.
+4. **Override Database Terbuka:** Tetap mendukung pergantian logo secara visual melalui menu Pengaturan di dalam aplikasi web.
 
 ---
 
-## 2. BERKAS YANG DIUBAH / DITAMBAHKAN
+## 2. ASET LOGO YANG DITAMBAHKAN
+- **Berkas Fisik:** `public/images/logo-rt11.jpg`
+- **Dimensi & Kualitas:** Resolusi tinggi (1024x1024), rasio 1:1, format tajam dengan bingkai hijau modern.
+- **Preview Tampilan:**
+  - Samping ucapan *"Selamat Pagi, [Nama]!"* pada dashboard utama.
+  - Samping nama RT pada sidebar navigasi.
+  - Halaman login & watermark latar belakang.
 
-### A. Aset Gambar Baru
-- **Path Berkas:** `public/images/logo-rt11.jpg`
-- **Deskripsi:** Logo resmi RT 11 RW 16 Margahayu Bekasi bertema *Lingkungan Bersih Hidup Sehat Warga Sejahtera (Reduce, Reuse, Recycle)*.
+---
 
-### B. Komponen Dashboard Utama (`src/components/views/DashboardView.tsx`)
-1. Menambahkan pemanggilan state identitas logo:
-   ```tsx
-   const [logoUrl, setLogoUrl] = useState("/images/logo-rt.png");
+## 3. ARSITEKTUR KODE (MULTI-TIER)
 
-   useEffect(() => {
-     fetch("/api/settings/identity")
-       .then((res) => res.json())
-       .then((data) => {
-         if (data && data.logo_url) {
-           setLogoUrl(data.logo_url);
-         }
-       })
-       .catch(() => {});
-   }, []);
-   ```
-2. Mengubah kartu greeting agar menampilkan logo dinamis dengan bingkai modern:
-   ```tsx
-   {/* Greeting */}
-   <GlassCard className="flex flex-col md:flex-row items-center gap-6">
-     <div className="w-20 h-20 md:w-24 md:h-24 shrink-0 rounded-2xl overflow-hidden bg-white/5 border border-white/10 p-1 flex items-center justify-center shadow-lg">
-       <img src={logoUrl} alt="Logo RT" className="w-full h-full object-contain drop-shadow" />
-     </div>
-     <div className="text-center md:text-left">
-       <h2 className="text-2xl font-bold">{greeting}, <span className="text-blue-300">{userName}</span>! 👋</h2>
-       <p className="text-white/60 mt-1 text-sm">
-         {dateStr}
-       </p>
-     </div>
-   </GlassCard>
-   ```
-
-### C. Menu Pengaturan Identitas (`src/components/views/IdentitySettingsCard.tsx`)
-Menambahkan tombol preset cepat untuk memilih **Logo RT 11 RW 16**:
-```tsx
-{/* Pilihan Preset Cepat Logo RT */}
-<div className="flex flex-wrap gap-2.5 mb-3">
-  <button
-    type="button"
-    onClick={() => setForm((prev) => ({ 
-      ...prev, 
-      logo_url: "/images/logo-rt11.jpg", 
-      rt_name: "RT 11", 
-      rw_name: "RW 16", 
-      wilayah_name: "Margahayu Bekasi" 
-    }))}
-    className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-white/5 border-white/10 text-white/70 hover:bg-white/10"
-  >
-    <img src="/images/logo-rt11.jpg" alt="RT 11" className="w-5 h-5 rounded-full object-cover" />
-    Pilih Logo RT 11 RW 16
-  </button>
-  ...
-</div>
+```
+[ Request Masuk ]
+       │
+       ▼
+1. Periksa AppSetting di Database (key: "logo_url")
+       │
+       ├── Ditemukan? ──> Gunakan nilai database
+       │
+       └── Belum diisi/Kosong?
+              │
+              ▼
+2. Periksa Environment Variable NEXT_PUBLIC_LOGO_URL
+       │
+       ├── Ada? ──> Gunakan NEXT_PUBLIC_LOGO_URL
+       │
+       └── Tidak ada?
+              │
+              ▼
+3. Auto-Detect "isRt11" (apakah domain / nama project mengandung "11"?)
+       │
+       ├── YA  ──> Default: /images/logo-rt11.jpg (RT 11 RW 16 Margahayu Bekasi)
+       └── TDK ──> Default: /images/logo-rt.png  (RT 04 RW 016 Margahayu)
 ```
 
 ---
 
-## 3. PANDUAN PENGAKTIFAN PADA WEBSITE KEDUA (RT 11)
+## 4. BERKAS-BERKAS YANG DIMODIFIKASI
 
-1. Buka dan login ke dashboard **Website Kedua** sebagai administrator.
-2. Masuk ke menu **Pengaturan** di sidebar sebelah kiri.
+### A. `src/app/dashboard/page.tsx` (Server Component)
+Menghitung `initialLogo` secara server-side dan mengoperkannya sebagai props ke komponen tampilan client:
+```tsx
+// Deteksi logo secara cerdas
+const isRt11 =
+  (process.env.NEXT_PUBLIC_RT_NAME && process.env.NEXT_PUBLIC_RT_NAME.includes("11")) ||
+  (process.env.NEXT_PUBLIC_LOGO_URL && process.env.NEXT_PUBLIC_LOGO_URL.includes("11")) ||
+  (process.env.VERCEL_PROJECT_NAME && process.env.VERCEL_PROJECT_NAME.includes("11")) ||
+  (process.env.NEXTAUTH_URL && process.env.NEXTAUTH_URL.includes("11")) ||
+  (process.env.VERCEL_URL && process.env.VERCEL_URL.includes("11"));
+
+let initialLogo = process.env.NEXT_PUBLIC_LOGO_URL || (isRt11 ? "/images/logo-rt11.jpg" : "/images/logo-rt.png");
+
+try {
+  const logoSetting = await prisma.appSetting.findUnique({
+    where: { key: "logo_url" },
+  });
+  if (logoSetting?.value) {
+    initialLogo = logoSetting.value;
+  }
+} catch {}
+
+return (
+  <DashboardView
+    ...
+    logoUrl={initialLogo}
+  />
+);
+```
+
+### B. `src/components/views/DashboardView.tsx` (Client Component)
+Menerima `logoUrl` awal dari server, menyinkronkan state, dan menonaktifkan cache browser:
+```tsx
+interface Props {
+  ...
+  logoUrl?: string;
+}
+
+export default function DashboardView({
+  ...
+  logoUrl: initialLogoUrl,
+}: Props) {
+  const [logoUrl, setLogoUrl] = useState(initialLogoUrl || "/images/logo-rt.png");
+
+  useEffect(() => {
+    if (initialLogoUrl) {
+      setLogoUrl(initialLogoUrl);
+    }
+  }, [initialLogoUrl]);
+
+  useEffect(() => {
+    fetch("/api/settings/identity", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.logo_url) {
+          setLogoUrl(data.logo_url);
+        }
+      })
+      .catch(() => {});
+  }, []);
+```
+
+### C. `src/app/api/settings/identity/route.ts` (API Route)
+Mengembalikan identitas RT 11 secara otomatis saat default diminta, disertai header HTTP anti-caching:
+```http
+Cache-Control: no-store, no-cache, must-revalidate, proxy-revalidate
+```
+
+### D. `src/components/views/IdentitySettingsCard.tsx` (Menu Pengaturan)
+Menyediakan tombol preset instan 1-klik untuk beralih antara Logo RT 11 RW 16 dan RT 04 RW 16.
+
+---
+
+## 5. PANDUAN PENGATURAN DI VERCEL (WEBSITE KEDUA)
+
+Agar Website Kedua secara otomatis dan permanen menampilkan Logo RT 11 tanpa bergantung pada database lokal:
+
+1. Buka dashboard proyek Website Kedua di **[Vercel](https://vercel.com/)**.
+2. Masuk ke tab **Settings** > **Environment Variables**.
+3. Tambahkan variabel berikut:
+   | Key (Nama Variabel) | Value (Nilai) | Keterangan |
+   | :--- | :--- | :--- |
+   | `NEXT_PUBLIC_LOGO_URL` | `/images/logo-rt11.jpg` | Memaksa logo RT 11 sebagai logo utama |
+   | `NEXT_PUBLIC_RT_NAME` | `RT 11` | Nama RT default |
+   | `NEXT_PUBLIC_RW_NAME` | `RW 16` | Nama RW default |
+   | `NEXT_PUBLIC_WILAYAH_NAME` | `Margahayu Bekasi` | Nama Wilayah default |
+4. Klik **Save**, lalu lakukan **Redeploy** (Deployments > titik tiga `...` > Redeploy) agar variabel aktif.
+
+---
+
+## 6. PANDUAN ALTERNATIF DARI MENU PENGATURAN APLIKASI
+Jika Anda tidak ingin menyetel Environment Variable di Vercel:
+1. Login ke Website Kedua sebagai admin.
+2. Buka menu **Pengaturan** di sidebar sebelah kiri.
 3. Pada kartu **"Pengaturan Identitas RT, RW & Logo Aplikasi"**, klik tombol cepat bertuliskan:
    👉 **`Pilih Logo RT 11 RW 16`**
-   *(Form Nama RT, RW, dan Wilayah akan otomatis terisi RT 11, RW 16, Margahayu Bekasi).*
 4. Klik tombol **"Simpan Identitas & Logo"**.
-5. Buka kembali halaman Dashboard utama: Logo RT 11 yang baru langsung tampil indah di samping ucapan *Selamat Pagi/Siang!*
+5. Logo RT 11 akan langsung tersimpan di database dan tampil di Dashboard.

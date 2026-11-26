@@ -126,6 +126,25 @@ export default async function DashboardPage() {
     golonganDarah: w.golonganDarah
   }));
 
+  // Deteksi logo secara cerdas
+  const isRt11 =
+    (process.env.NEXT_PUBLIC_RT_NAME && process.env.NEXT_PUBLIC_RT_NAME.includes("11")) ||
+    (process.env.NEXT_PUBLIC_LOGO_URL && process.env.NEXT_PUBLIC_LOGO_URL.includes("11")) ||
+    (process.env.VERCEL_PROJECT_NAME && process.env.VERCEL_PROJECT_NAME.includes("11")) ||
+    (process.env.NEXTAUTH_URL && process.env.NEXTAUTH_URL.includes("11")) ||
+    (process.env.VERCEL_URL && process.env.VERCEL_URL.includes("11"));
+
+  let initialLogo = process.env.NEXT_PUBLIC_LOGO_URL || (isRt11 ? "/images/logo-rt11.jpg" : "/images/logo-rt.png");
+
+  try {
+    const logoSetting = await prisma.appSetting.findUnique({
+      where: { key: "logo_url" },
+    });
+    if (logoSetting?.value) {
+      initialLogo = logoSetting.value;
+    }
+  } catch {}
+
   return (
     <DashboardView
       userName={session?.user?.name || ""}
@@ -142,6 +161,7 @@ export default async function DashboardPage() {
       recentLaporan={serializedLaporan as any}
       demographics={demographicStats}
       wargaList={serializedWarga}
+      logoUrl={initialLogo}
     />
   );
 }
