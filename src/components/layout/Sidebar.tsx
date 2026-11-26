@@ -65,19 +65,66 @@ export default function Sidebar({
   });
 
   useEffect(() => {
-    fetch("/api/settings/identity")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && data.logo_url) {
-          setIdentity({
-            rt_name: data.rt_name || "RT 04",
-            rw_name: data.rw_name || "RW 016",
-            app_title: data.app_title || "SMART RT",
-            logo_url: data.logo_url || "/images/logo-rt.png",
-          });
+    try {
+      const cachedIdentity = localStorage.getItem("app_identity");
+      const cachedLogo = localStorage.getItem("app_logo_url");
+      if (cachedIdentity) {
+        setIdentity(JSON.parse(cachedIdentity));
+      } else if (cachedLogo) {
+        setIdentity((prev) => ({ ...prev, logo_url: cachedLogo }));
+      }
+    } catch { }
+
+    const fetchIdentity = async () => {
+      try {
+        const res = await fetch(`/api/settings/identity?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.logo_url) {
+            const resolved = {
+              rt_name: data.rt_name || "RT 04",
+              rw_name: data.rw_name || "RW 016",
+              app_title: data.app_title || "SMART RT",
+              logo_url: data.logo_url || "/images/logo-rt.png",
+            };
+            setIdentity(resolved);
+            try {
+              localStorage.setItem("app_logo_url", resolved.logo_url);
+              localStorage.setItem("app_identity", JSON.stringify({ ...resolved, wilayah_name: data.wilayah_name || "MARGAHAYU" }));
+            } catch { }
+          }
         }
-      })
-      .catch(() => {});
+      } catch { }
+    };
+
+    fetchIdentity();
+
+    const handleCustomChange = (e: any) => {
+      if (e?.detail?.logo_url) {
+        setIdentity((prev) => ({ ...prev, logo_url: e.detail.logo_url }));
+      } else {
+        fetchIdentity();
+      }
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === "app_logo_url" && e.newValue) {
+        setIdentity((prev) => ({ ...prev, logo_url: e.newValue! }));
+      }
+    };
+    window.addEventListener("app_logo_changed", handleCustomChange);
+    window.addEventListener("app_identity_changed", handleCustomChange);
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("focus", fetchIdentity);
+
+    const pollInterval = setInterval(fetchIdentity, 5000);
+
+    return () => {
+      window.removeEventListener("app_logo_changed", handleCustomChange);
+      window.removeEventListener("app_identity_changed", handleCustomChange);
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("focus", fetchIdentity);
+      clearInterval(pollInterval);
+    };
   }, []);
 
   const isActive = (href?: string) => href ? pathname === href || pathname.startsWith(href + "/") : false;
@@ -120,11 +167,10 @@ export default function Sidebar({
                   onClose?.();
                 }
               }}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 text-sm ${
-                isActive(menu.href) || (menu.submenus && menu.submenus.some(s => isActive(s.href)))
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 text-sm ${isActive(menu.href) || (menu.submenus && menu.submenus.some(s => isActive(s.href)))
                   ? "bg-white/20 shadow-inner"
                   : "hover:bg-white/10"
-              }`}
+                }`}
             >
               <div className="flex items-center gap-3">
                 <menu.icon className="w-4 h-4" />
@@ -143,11 +189,10 @@ export default function Sidebar({
                   <button
                     key={sub.id}
                     onClick={() => { router.push(sub.href); onClose?.(); }}
-                    className={`w-full text-left text-xs px-3 py-2 rounded-lg transition-all duration-200 ${
-                      isActive(sub.href)
+                    className={`w-full text-left text-xs px-3 py-2 rounded-lg transition-all duration-200 ${isActive(sub.href)
                         ? "bg-white/15 text-white font-medium"
                         : "text-white/70 hover:text-white hover:bg-white/10"
-                    }`}
+                      }`}
                   >
                     {sub.label}
                   </button>

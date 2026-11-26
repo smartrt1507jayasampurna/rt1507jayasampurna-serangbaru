@@ -23,20 +23,40 @@ export default function LoginForm() {
 
   useEffect(() => {
     setMounted(true);
-    fetch("/api/settings/identity")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && data.logo_url) {
-          setIdentity({
-            rt_name: data.rt_name || "RT 04",
-            rw_name: data.rw_name || "RW 016",
-            wilayah_name: data.wilayah_name || "MARGAHAYU",
-            app_title: data.app_title || "SMART RT",
-            logo_url: data.logo_url || "/images/logo-rt.png",
-          });
+    try {
+      const cachedIdentity = localStorage.getItem("app_identity");
+      const cachedLogo = localStorage.getItem("app_logo_url");
+      if (cachedIdentity) {
+        setIdentity(JSON.parse(cachedIdentity));
+      } else if (cachedLogo) {
+        setIdentity((prev) => ({ ...prev, logo_url: cachedLogo }));
+      }
+    } catch {}
+
+    const fetchIdentity = async () => {
+      try {
+        const res = await fetch(`/api/settings/identity?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.logo_url) {
+            const resolved = {
+              rt_name: data.rt_name || "RT 04",
+              rw_name: data.rw_name || "RW 016",
+              wilayah_name: data.wilayah_name || "MARGAHAYU",
+              app_title: data.app_title || "SMART RT",
+              logo_url: data.logo_url || "/images/logo-rt.png",
+            };
+            setIdentity(resolved);
+            try {
+              localStorage.setItem("app_logo_url", resolved.logo_url);
+              localStorage.setItem("app_identity", JSON.stringify(resolved));
+            } catch {}
+          }
         }
-      })
-      .catch(() => {});
+      } catch {}
+    };
+
+    fetchIdentity();
   }, []);
 
   if (!mounted) {

@@ -64,13 +64,14 @@ export async function POST(req: Request) {
 
     const body = await req.json();
     const { rt_name, rw_name, wilayah_name, app_title, logo_url } = body;
+    const defaultConfig = getDefaultConfig();
 
     const entries = [
-      { key: "rt_name", value: rt_name || "RT 04" },
-      { key: "rw_name", value: rw_name || "RW 016" },
-      { key: "wilayah_name", value: wilayah_name || "MARGAHAYU" },
-      { key: "app_title", value: app_title || "SMART RT" },
-      { key: "logo_url", value: logo_url || "/images/logo-rt.png" },
+      { key: "rt_name", value: rt_name || defaultConfig.rt_name },
+      { key: "rw_name", value: rw_name || defaultConfig.rw_name },
+      { key: "wilayah_name", value: wilayah_name || defaultConfig.wilayah_name },
+      { key: "app_title", value: app_title || defaultConfig.app_title },
+      { key: "logo_url", value: logo_url || defaultConfig.logo_url },
     ];
 
     for (const entry of entries) {
@@ -81,9 +82,17 @@ export async function POST(req: Request) {
       });
     }
 
+    const savedConfig: Record<string, string> = {};
+    entries.forEach((e) => { savedConfig[e.key] = e.value; });
+
     return NextResponse.json({
       success: true,
       message: "Identitas RT, RW, dan Logo berhasil diperbarui!",
+      data: savedConfig,
+    }, {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+      },
     });
   } catch (error: any) {
     console.error("Gagal menyimpan identitas RT/RW:", error);

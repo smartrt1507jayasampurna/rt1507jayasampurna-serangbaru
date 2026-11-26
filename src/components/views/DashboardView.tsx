@@ -147,23 +147,78 @@ export default function DashboardView({
 
   const [greeting, setGreeting] = useState("");
   const [dateStr, setDateStr] = useState("");
-  const [logoUrl, setLogoUrl] = useState(initialLogoUrl || "/images/logo-rt.png");
+  const [logoUrl, setLogoUrl] = useState(() => {
+    if (typeof window !== "undefined") {
+      const cached = localStorage.getItem("app_logo_url");
+      if (cached) return cached;
+    }
+    return initialLogoUrl || "/images/logo-rt.png";
+  });
 
   useEffect(() => {
     if (initialLogoUrl) {
       setLogoUrl(initialLogoUrl);
+      try {
+        localStorage.setItem("app_logo_url", initialLogoUrl);
+      } catch {}
     }
   }, [initialLogoUrl]);
 
   useEffect(() => {
-    fetch("/api/settings/identity", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && data.logo_url) {
-          setLogoUrl(data.logo_url);
+    const updateLogo = (newUrl: string) => {
+      if (newUrl) {
+        setLogoUrl(newUrl);
+        try {
+          localStorage.setItem("app_logo_url", newUrl);
+        } catch {}
+      }
+    };
+
+    const fetchLatestIdentity = async () => {
+      try {
+        const res = await fetch(`/api/settings/identity?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.logo_url) {
+            updateLogo(data.logo_url);
+          }
         }
-      })
-      .catch(() => {});
+      } catch {}
+    };
+
+    fetchLatestIdentity();
+
+    const handleCustomChange = (e: any) => {
+      if (e?.detail?.logo_url) {
+        updateLogo(e.detail.logo_url);
+      } else if (typeof e?.detail === "string") {
+        updateLogo(e.detail);
+      } else {
+        fetchLatestIdentity();
+      }
+    };
+
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "app_logo_url" && e.newValue) {
+        setLogoUrl(e.newValue);
+      }
+    };
+
+    window.addEventListener("app_logo_changed", handleCustomChange);
+    window.addEventListener("app_identity_changed", handleCustomChange);
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("focus", fetchLatestIdentity);
+
+    // Polling setiap 5 detik agar setiap perubahan logo di sistem/database langsung diikuti
+    const pollInterval = setInterval(fetchLatestIdentity, 5000);
+
+    return () => {
+      window.removeEventListener("app_logo_changed", handleCustomChange);
+      window.removeEventListener("app_identity_changed", handleCustomChange);
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("focus", fetchLatestIdentity);
+      clearInterval(pollInterval);
+    };
   }, []);
 
   useEffect(() => {
