@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import DashboardView from "@/components/views/DashboardView";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
@@ -132,7 +133,8 @@ export default async function DashboardPage() {
     (process.env.NEXT_PUBLIC_LOGO_URL && process.env.NEXT_PUBLIC_LOGO_URL.includes("11")) ||
     (process.env.VERCEL_PROJECT_NAME && process.env.VERCEL_PROJECT_NAME.includes("11")) ||
     (process.env.NEXTAUTH_URL && process.env.NEXTAUTH_URL.includes("11")) ||
-    (process.env.VERCEL_URL && process.env.VERCEL_URL.includes("11"));
+    (process.env.VERCEL_URL && process.env.VERCEL_URL.includes("11")) ||
+    (process.env.DATABASE_URL && (process.env.DATABASE_URL.includes("supabase") || process.env.DATABASE_URL.includes("postgres")));
 
   let initialLogo = process.env.NEXT_PUBLIC_LOGO_URL || (isRt11 ? "/images/logo-rt11.jpg" : "/images/logo-rt.png");
 

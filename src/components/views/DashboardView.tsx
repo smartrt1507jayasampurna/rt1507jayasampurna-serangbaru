@@ -209,8 +209,8 @@ export default function DashboardView({
     window.addEventListener("storage", handleStorageChange);
     window.addEventListener("focus", fetchLatestIdentity);
 
-    // Polling setiap 5 detik agar setiap perubahan logo di sistem/database langsung diikuti
-    const pollInterval = setInterval(fetchLatestIdentity, 5000);
+    // Polling setiap 3 detik agar setiap perubahan logo di sistem/database langsung diikuti
+    const pollInterval = setInterval(fetchLatestIdentity, 3000);
 
     return () => {
       window.removeEventListener("app_logo_changed", handleCustomChange);
@@ -252,8 +252,8 @@ export default function DashboardView({
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6 pb-10">
       {/* Greeting */}
       <GlassCard className="flex flex-col md:flex-row items-center gap-6">
-        <div className="w-20 h-20 md:w-24 md:h-24 shrink-0 rounded-2xl overflow-hidden bg-white/5 border border-white/10 p-1 flex items-center justify-center shadow-lg">
-          <img src={logoUrl} alt="Logo RT" className="w-full h-full object-contain drop-shadow" />
+        <div className="w-20 h-20 md:w-24 md:h-24 shrink-0 rounded-full overflow-hidden bg-slate-900/60 border-2 border-white/15 shadow-[0_0_30px_rgba(255,255,255,0.15)] flex items-center justify-center p-0.5">
+          <img src={logoUrl} alt="Logo RT" className="w-full h-full object-cover rounded-full" />
         </div>
         <div className="text-center md:text-left">
           <h2 className="text-2xl font-bold">{greeting}, <span className="text-blue-300">{userName}</span>! 👋</h2>

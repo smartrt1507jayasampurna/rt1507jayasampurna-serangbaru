@@ -38,9 +38,10 @@ Solusi ini menerapkan arsitektur **Multi-Tier Dynamic Logo Resolution** yang men
                                       ▼
 [ Dashboard Greeting ] <── Baca langsung "app_logo_url" dari localStorage (Frame 0)
          │
-         ├── Polling berkala (5 detik) ke /api/settings/identity?t=[timestamp]
+         ├── Polling berkala (3 detik) ke /api/settings/identity?t=[timestamp]
          ├── Listener Event: "app_logo_changed" & "storage" (antar tab/halaman)
-         └── Listener Event: "focus" (saat kembali dari tab pengaturan)
+         ├── Listener Event: "focus" (saat kembali dari tab pengaturan)
+         └── Tampilan: Badge lingkaran bulat ("rounded-full") identik dengan Layar Login
 ```
 
 ```
