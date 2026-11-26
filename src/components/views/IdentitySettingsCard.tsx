@@ -229,6 +229,35 @@ export default function IdentitySettingsCard() {
               )}
             </label>
 
+            {/* Pilihan Preset Cepat Logo RT */}
+            <div className="flex flex-wrap gap-2.5 mb-3">
+              <button
+                type="button"
+                onClick={() => setForm((prev) => ({ ...prev, logo_url: "/images/logo-rt11.jpg", rt_name: "RT 11", rw_name: "RW 16", wilayah_name: "Margahayu Bekasi" }))}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                  form.logo_url === "/images/logo-rt11.jpg"
+                    ? "bg-emerald-600/30 border-emerald-500/60 text-emerald-300 shadow-sm"
+                    : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10"
+                }`}
+              >
+                <img src="/images/logo-rt11.jpg" alt="RT 11" className="w-5 h-5 rounded-full object-cover" />
+                Pilih Logo RT 11 RW 16
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setForm((prev) => ({ ...prev, logo_url: "/images/logo-rt.png", rt_name: "RT 04", rw_name: "RW 016", wilayah_name: "MARGAHAYU" }))}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                  form.logo_url === "/images/logo-rt.png"
+                    ? "bg-blue-600/30 border-blue-500/60 text-blue-300 shadow-sm"
+                    : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10"
+                }`}
+              >
+                <img src="/images/logo-rt.png" alt="RT 04" className="w-5 h-5 rounded-full object-cover" />
+                Pilih Logo RT 04 RW 16
+              </button>
+            </div>
+
             <div className="flex items-center gap-3">
               <button
                 type="button"

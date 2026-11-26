@@ -145,6 +145,18 @@ export default function DashboardView({
 
   const [greeting, setGreeting] = useState("");
   const [dateStr, setDateStr] = useState("");
+  const [logoUrl, setLogoUrl] = useState("/images/logo-rt.png");
+
+  useEffect(() => {
+    fetch("/api/settings/identity")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.logo_url) {
+          setLogoUrl(data.logo_url);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (mounted) {
@@ -177,8 +189,8 @@ export default function DashboardView({
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6 pb-10">
       {/* Greeting */}
       <GlassCard className="flex flex-col md:flex-row items-center gap-6">
-        <div className="w-20 h-20 md:w-24 md:h-24 shrink-0">
-          <img src="/images/logo.png" alt="Logo" className="w-full h-full object-contain" />
+        <div className="w-20 h-20 md:w-24 md:h-24 shrink-0 rounded-2xl overflow-hidden bg-white/5 border border-white/10 p-1 flex items-center justify-center shadow-lg">
+          <img src={logoUrl} alt="Logo RT" className="w-full h-full object-contain drop-shadow" />
         </div>
         <div className="text-center md:text-left">
           <h2 className="text-2xl font-bold">{greeting}, <span className="text-blue-300">{userName}</span>! 👋</h2>
