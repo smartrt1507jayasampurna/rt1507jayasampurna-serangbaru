@@ -13,70 +13,30 @@ export default function LoginForm() {
   const [form, setForm] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const isClientRt11 = typeof window !== "undefined" && (
-    window.location.href.includes("11") ||
-    window.location.hostname.includes("11") ||
-    window.location.href.toLowerCase().includes("rt11")
-  );
-
   const [identity, setIdentity] = useState({
-    rt_name: isClientRt11 ? "RT 11" : "RT 04",
-    rw_name: isClientRt11 ? "RW 16" : "RW 016",
-    wilayah_name: isClientRt11 ? "Margahayu Bekasi" : "MARGAHAYU",
+    rt_name: "RT 04",
+    rw_name: "RW 016",
+    wilayah_name: "MARGAHAYU",
     app_title: "SMART RT",
-    logo_url: isClientRt11 ? "/images/logo-rt11.jpg" : "/images/logo-rt.png",
+    logo_url: "/images/logo-rt.png",
   });
 
   useEffect(() => {
     setMounted(true);
-    try {
-      const cachedIdentity = localStorage.getItem("app_identity");
-      const cachedLogo = localStorage.getItem("app_logo_url");
-      if (cachedIdentity) {
-        const parsed = JSON.parse(cachedIdentity);
-        if (isClientRt11 && (parsed.logo_url?.includes("logo-rt.png") || parsed.logo_url?.includes("logo.png"))) {
-          parsed.logo_url = "/images/logo-rt11.jpg";
-          parsed.rt_name = "RT 11";
-          parsed.rw_name = "RW 16";
-          parsed.wilayah_name = "Margahayu Bekasi";
+    fetch(`/api/settings/identity?t=${Date.now()}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.logo_url) {
+          setIdentity({
+            rt_name: data.rt_name || "RT 04",
+            rw_name: data.rw_name || "RW 016",
+            wilayah_name: data.wilayah_name || "MARGAHAYU",
+            app_title: data.app_title || "SMART RT",
+            logo_url: data.logo_url || "/images/logo-rt.png",
+          });
         }
-        setIdentity(parsed);
-      } else if (cachedLogo) {
-        const logo = isClientRt11 && (cachedLogo.includes("logo-rt.png") || cachedLogo.includes("logo.png"))
-          ? "/images/logo-rt11.jpg"
-          : cachedLogo;
-        setIdentity((prev) => ({ ...prev, logo_url: logo }));
-      }
-    } catch { }
-
-    const fetchIdentity = async () => {
-      try {
-        const res = await fetch(`/api/settings/identity?t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.logo_url) {
-            let finalLogo = data.logo_url;
-            if (isClientRt11 && (finalLogo.includes("logo-rt.png") || finalLogo.includes("logo.png"))) {
-              finalLogo = "/images/logo-rt11.jpg";
-            }
-            const resolved = {
-              rt_name: data.rt_name || (isClientRt11 ? "RT 11" : "RT 04"),
-              rw_name: data.rw_name || (isClientRt11 ? "RW 16" : "RW 016"),
-              wilayah_name: data.wilayah_name || (isClientRt11 ? "Margahayu Bekasi" : "MARGAHAYU"),
-              app_title: data.app_title || "SMART RT",
-              logo_url: finalLogo,
-            };
-            setIdentity(resolved);
-            try {
-              localStorage.setItem("app_logo_url", resolved.logo_url);
-              localStorage.setItem("app_identity", JSON.stringify(resolved));
-            } catch { }
-          }
-        }
-      } catch { }
-    };
-
-    fetchIdentity();
+      })
+      .catch(() => { });
   }, []);
 
   if (!mounted) {

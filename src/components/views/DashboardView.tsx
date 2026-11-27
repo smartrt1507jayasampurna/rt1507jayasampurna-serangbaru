@@ -145,100 +145,34 @@ export default function DashboardView({
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
 
-  const isClientRt11 = typeof window !== "undefined" && (
-    window.location.href.includes("11") ||
-    window.location.hostname.includes("11") ||
-    window.location.href.toLowerCase().includes("rt11")
-  );
-  const fallbackLogo = isClientRt11 ? "/images/logo-rt11.jpg" : "/images/logo-rt.png";
-
   const [greeting, setGreeting] = useState("");
   const [dateStr, setDateStr] = useState("");
-  const [logoUrl, setLogoUrl] = useState(() => {
-    if (typeof window !== "undefined") {
-      const cached = localStorage.getItem("app_logo_url");
-      if (cached) {
-        // If on RT 11 site and cached logo is old RT 04, purge stale cache
-        if (isClientRt11 && (cached.includes("logo-rt.png") || cached.includes("logo.png"))) {
-          return "/images/logo-rt11.jpg";
-        }
-        return cached;
-      }
-    }
-    return initialLogoUrl || fallbackLogo;
-  });
+  const [logoUrl, setLogoUrl] = useState(initialLogoUrl || "/images/logo-rt.png");
 
   useEffect(() => {
     if (initialLogoUrl) {
-      let resolved = initialLogoUrl;
-      if (isClientRt11 && (resolved.includes("logo-rt.png") || resolved.includes("logo.png"))) {
-        resolved = "/images/logo-rt11.jpg";
-      }
-      setLogoUrl(resolved);
-      try {
-        localStorage.setItem("app_logo_url", resolved);
-      } catch {}
+      setLogoUrl(initialLogoUrl);
     }
-  }, [initialLogoUrl, isClientRt11]);
+  }, [initialLogoUrl]);
 
   useEffect(() => {
-    const updateLogo = (newUrl: string) => {
-      if (newUrl) {
-        let resolved = newUrl;
-        if (isClientRt11 && (resolved.includes("logo-rt.png") || resolved.includes("logo.png"))) {
-          resolved = "/images/logo-rt11.jpg";
-        }
-        setLogoUrl(resolved);
-        try {
-          localStorage.setItem("app_logo_url", resolved);
-        } catch {}
-      }
-    };
-
-    const fetchLatestIdentity = async () => {
-      try {
-        const res = await fetch(`/api/settings/identity?t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
+    const fetchIdentityLogo = () => {
+      fetch(`/api/settings/identity?t=${Date.now()}`, { cache: "no-store" })
+        .then((res) => res.json())
+        .then((data) => {
           if (data && data.logo_url) {
-            updateLogo(data.logo_url);
+            setLogoUrl(data.logo_url);
           }
-        }
-      } catch {}
+        })
+        .catch(() => {});
     };
 
-    fetchLatestIdentity();
-
-    const handleCustomChange = (e: any) => {
-      if (e?.detail?.logo_url) {
-        updateLogo(e.detail.logo_url);
-      } else if (typeof e?.detail === "string") {
-        updateLogo(e.detail);
-      } else {
-        fetchLatestIdentity();
-      }
-    };
-
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === "app_logo_url" && e.newValue) {
-        setLogoUrl(e.newValue);
-      }
-    };
-
-    window.addEventListener("app_logo_changed", handleCustomChange);
-    window.addEventListener("app_identity_changed", handleCustomChange);
-    window.addEventListener("storage", handleStorageChange);
-    window.addEventListener("focus", fetchLatestIdentity);
-
-    // Polling setiap 3 detik agar setiap perubahan logo di sistem/database langsung diikuti
-    const pollInterval = setInterval(fetchLatestIdentity, 3000);
-
+    fetchIdentityLogo();
+    window.addEventListener("identity-updated", fetchIdentityLogo);
+    window.addEventListener("focus", fetchIdentityLogo);
     return () => {
-      window.removeEventListener("app_logo_changed", handleCustomChange);
-      window.removeEventListener("app_identity_changed", handleCustomChange);
-      window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener("focus", fetchLatestIdentity);
-      clearInterval(pollInterval);
+      window.removeEventListener("identity-updated", fetchIdentityLogo);
+      window.removeEventListener("focus", fetchIdentityLogo);
     };
   }, []);
 
@@ -272,8 +206,11 @@ export default function DashboardView({
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6 pb-10">
       {/* Greeting */}
-      <GlassCard>
-        <div>
+      <GlassCard className="flex flex-col md:flex-row items-center gap-6">
+        <div className="w-20 h-20 md:w-24 md:h-24 shrink-0 rounded-2xl overflow-hidden bg-white/5 border border-white/10 p-1 flex items-center justify-center shadow-lg">
+          <img src={logoUrl} alt="Logo RT" className="w-full h-full object-contain drop-shadow" />
+        </div>
+        <div className="text-center md:text-left">
           <h2 className="text-2xl font-bold">{greeting}, <span className="text-blue-300">{userName}</span>! 👋</h2>
           <p className="text-white/60 mt-1 text-sm">
             {dateStr}

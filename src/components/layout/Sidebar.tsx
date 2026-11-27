@@ -57,92 +57,36 @@ export default function Sidebar({
   const pathname = usePathname();
   const router = useRouter();
   const [openDropdown, setOpenDropdown] = useState<string | null>("surat");
-  const isClientRt11 = typeof window !== "undefined" && (
-    window.location.href.includes("11") ||
-    window.location.hostname.includes("11") ||
-    window.location.href.toLowerCase().includes("rt11")
-  );
-
   const [identity, setIdentity] = useState({
-    rt_name: isClientRt11 ? "RT 11" : "RT 04",
-    rw_name: isClientRt11 ? "RW 16" : "RW 016",
+    rt_name: "RT 04",
+    rw_name: "RW 016",
     app_title: "SMART RT",
-    logo_url: isClientRt11 ? "/images/logo-rt11.jpg" : "/images/logo-rt.png",
+    logo_url: "/images/logo-rt.png",
   });
 
   useEffect(() => {
-    try {
-      const cachedIdentity = localStorage.getItem("app_identity");
-      const cachedLogo = localStorage.getItem("app_logo_url");
-      if (cachedIdentity) {
-        const parsed = JSON.parse(cachedIdentity);
-        if (isClientRt11 && (parsed.logo_url?.includes("logo-rt.png") || parsed.logo_url?.includes("logo.png"))) {
-          parsed.logo_url = "/images/logo-rt11.jpg";
-          parsed.rt_name = "RT 11";
-          parsed.rw_name = "RW 16";
-        }
-        setIdentity(parsed);
-      } else if (cachedLogo) {
-        const logo = isClientRt11 && (cachedLogo.includes("logo-rt.png") || cachedLogo.includes("logo.png"))
-          ? "/images/logo-rt11.jpg"
-          : cachedLogo;
-        setIdentity((prev) => ({ ...prev, logo_url: logo }));
-      }
-    } catch { }
-
-    const fetchIdentity = async () => {
-      try {
-        const res = await fetch(`/api/settings/identity?t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
+    const fetchIdentity = () => {
+      fetch(`/api/settings/identity?t=${Date.now()}`, { cache: "no-store" })
+        .then((res) => res.json())
+        .then((data) => {
           if (data && data.logo_url) {
-            let finalLogo = data.logo_url;
-            if (isClientRt11 && (finalLogo.includes("logo-rt.png") || finalLogo.includes("logo.png"))) {
-              finalLogo = "/images/logo-rt11.jpg";
-            }
-            const resolved = {
-              rt_name: data.rt_name || (isClientRt11 ? "RT 11" : "RT 04"),
-              rw_name: data.rw_name || (isClientRt11 ? "RW 16" : "RW 016"),
+            setIdentity({
+              rt_name: data.rt_name || "RT 04",
+              rw_name: data.rw_name || "RW 016",
               app_title: data.app_title || "SMART RT",
-              logo_url: finalLogo,
-            };
-            setIdentity(resolved);
-            try {
-              localStorage.setItem("app_logo_url", resolved.logo_url);
-              localStorage.setItem("app_identity", JSON.stringify({ ...resolved, wilayah_name: data.wilayah_name || "MARGAHAYU" }));
-            } catch { }
+              logo_url: data.logo_url || "/images/logo-rt.png",
+            });
           }
-        }
-      } catch { }
+        })
+        .catch(() => { });
     };
 
     fetchIdentity();
-
-    const handleCustomChange = (e: any) => {
-      if (e?.detail?.logo_url) {
-        setIdentity((prev) => ({ ...prev, logo_url: e.detail.logo_url }));
-      } else {
-        fetchIdentity();
-      }
-    };
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key === "app_logo_url" && e.newValue) {
-        setIdentity((prev) => ({ ...prev, logo_url: e.newValue! }));
-      }
-    };
-    window.addEventListener("app_logo_changed", handleCustomChange);
-    window.addEventListener("app_identity_changed", handleCustomChange);
-    window.addEventListener("storage", handleStorage);
+    window.addEventListener("identity-updated", fetchIdentity);
     window.addEventListener("focus", fetchIdentity);
-
-    const pollInterval = setInterval(fetchIdentity, 5000);
-
     return () => {
-      window.removeEventListener("app_logo_changed", handleCustomChange);
-      window.removeEventListener("app_identity_changed", handleCustomChange);
-      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("identity-updated", fetchIdentity);
       window.removeEventListener("focus", fetchIdentity);
-      clearInterval(pollInterval);
     };
   }, []);
 
@@ -187,8 +131,8 @@ export default function Sidebar({
                 }
               }}
               className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 text-sm ${isActive(menu.href) || (menu.submenus && menu.submenus.some(s => isActive(s.href)))
-                ? "bg-white/20 shadow-inner"
-                : "hover:bg-white/10"
+                  ? "bg-white/20 shadow-inner"
+                  : "hover:bg-white/10"
                 }`}
             >
               <div className="flex items-center gap-3">
@@ -209,8 +153,8 @@ export default function Sidebar({
                     key={sub.id}
                     onClick={() => { router.push(sub.href); onClose?.(); }}
                     className={`w-full text-left text-xs px-3 py-2 rounded-lg transition-all duration-200 ${isActive(sub.href)
-                      ? "bg-white/15 text-white font-medium"
-                      : "text-white/70 hover:text-white hover:bg-white/10"
+                        ? "bg-white/15 text-white font-medium"
+                        : "text-white/70 hover:text-white hover:bg-white/10"
                       }`}
                   >
                     {sub.label}
