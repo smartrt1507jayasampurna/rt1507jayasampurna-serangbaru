@@ -19,7 +19,15 @@ function safeGetAge(birth: any): number {
 }
 
 export default async function DashboardPage() {
-  const session = await getServerSession(authOptions);
+  let session: any = null;
+  try {
+    session = await getServerSession(authOptions);
+  } catch (err: any) {
+    if (err?.digest?.startsWith?.("DYNAMIC_SERVER_USAGE") || err?.message === "NEXT_REDIRECT") {
+      throw err;
+    }
+    console.error("DashboardPage session error:", err);
+  }
   const userRole = (session?.user as any)?.role || "warga";
   const currentUserId = (session?.user as any)?.id || session?.user?.name || "";
   const userName = session?.user?.name || "";

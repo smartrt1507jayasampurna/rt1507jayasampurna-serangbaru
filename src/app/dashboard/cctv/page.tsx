@@ -2,6 +2,9 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import CCTVView from "@/components/views/CCTVView";
+import { safeIsoDate } from "@/lib/date";
+
+export const dynamic = "force-dynamic";
 
 const DEFAULT_CAMERAS = [
   {
@@ -43,32 +46,51 @@ const DEFAULT_CAMERAS = [
 ];
 
 export default async function CCTVPage() {
-  const session = await getServerSession(authOptions);
-  const role = (session?.user as { role?: string })?.role || "warga";
+  let session: any = null;
+  let serializedCameras: any[] = [];
+  let satpamPhone = "081298765432";
 
-  let cameras = await prisma.cCTVCamera.findMany({
-    orderBy: { orderIndex: "asc" },
-  });
-
-  if (cameras.length === 0) {
-    for (const cam of DEFAULT_CAMERAS) {
-      await prisma.cCTVCamera.create({ data: cam });
-    }
-    cameras = await prisma.cCTVCamera.findMany({
+  try {
+    session = await getServerSession(authOptions);
+    let cameras = await prisma.cCTVCamera.findMany({
       orderBy: { orderIndex: "asc" },
     });
+
+    if (cameras.length === 0) {
+      for (const cam of DEFAULT_CAMERAS) {
+        await prisma.cCTVCamera.create({ data: cam });
+      }
+      cameras = await prisma.cCTVCamera.findMany({
+        orderBy: { orderIndex: "asc" },
+      });
+    }
+
+    serializedCameras = cameras.map((c: any) => ({
+      ...c,
+      createdAt: safeIsoDate(c.createdAt),
+      updatedAt: safeIsoDate(c.updatedAt),
+    }));
+
+    const satpamSetting = await prisma.appSetting.findUnique({
+      where: { key: "whatsapp_satpam" },
+    });
+    if (satpamSetting?.value) {
+      satpamPhone = satpamSetting.value;
+    }
+  } catch (err: any) {
+    if (err?.digest?.startsWith?.("DYNAMIC_SERVER_USAGE") || err?.message === "NEXT_REDIRECT") {
+      throw err;
+    }
+    console.error("Error fetching CCTVPage data:", err);
   }
 
-  // Ambil nomor WA Satpam jika ada
-  const satpamSetting = await prisma.appSetting.findUnique({
-    where: { key: "whatsapp_satpam" },
-  });
+  const role = (session?.user as { role?: string })?.role || "warga";
 
   return (
     <CCTVView
-      initialCameras={cameras}
+      initialCameras={serializedCameras}
       userRole={role}
-      satpamPhone={satpamSetting?.value || "081298765432"}
+      satpamPhone={satpamPhone}
     />
   );
 }
