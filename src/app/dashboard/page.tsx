@@ -2,19 +2,10 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import DashboardView from "@/components/views/DashboardView";
+import { safeIsoDate } from "@/lib/date";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-
-function safeIsoDate(d: any): string {
-  if (!d) return new Date().toISOString();
-  if (d instanceof Date) return isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
-  if (typeof d === "string") {
-    const parsed = new Date(d);
-    return isNaN(parsed.getTime()) ? d : parsed.toISOString();
-  }
-  return new Date().toISOString();
-}
 
 function safeGetAge(birth: any): number {
   if (!birth) return 0;
@@ -182,7 +173,10 @@ export default async function DashboardPage() {
         logoUrl={initialLogo}
       />
     );
-  } catch (criticalError) {
+  } catch (criticalError: any) {
+    if (criticalError?.digest?.startsWith?.("DYNAMIC_SERVER_USAGE") || criticalError?.message === "NEXT_REDIRECT") {
+      throw criticalError;
+    }
     console.error("Critical error rendering DashboardPage, serving fallback view:", criticalError);
     return (
       <DashboardView
