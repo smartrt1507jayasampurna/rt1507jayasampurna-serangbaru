@@ -47,7 +47,7 @@ export default function LoginForm() {
           : cachedLogo;
         setIdentity((prev) => ({ ...prev, logo_url: logo }));
       }
-    } catch {}
+    } catch { }
 
     const fetchIdentity = async () => {
       try {
@@ -70,10 +70,10 @@ export default function LoginForm() {
             try {
               localStorage.setItem("app_logo_url", resolved.logo_url);
               localStorage.setItem("app_identity", JSON.stringify(resolved));
-            } catch {}
+            } catch { }
           }
         }
-      } catch {}
+      } catch { }
     };
 
     fetchIdentity();
