@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
 import {
-  LayoutDashboard, Users, Wallet, MessageSquareWarning,
+  LayoutDashboard, Users, Wallet, Receipt, MessageSquareWarning,
   Package, FileText, Vote, ChevronDown, LogOut, X, Settings, Image as ImageIcon,
   Siren, Video
 } from "lucide-react";
@@ -23,6 +23,7 @@ const menus: MenuItem[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
   { id: "warga", label: "Data Warga", icon: Users, href: "/dashboard/warga" },
   { id: "kas", label: "Kas RT", icon: Wallet, href: "/dashboard/kas" },
+  { id: "iuran", label: "Iuran Warga", icon: Receipt, href: "/dashboard/iuran" },
   { id: "laporan", label: "Laporan", icon: MessageSquareWarning, href: "/dashboard/laporan" },
   { id: "inventaris", label: "Inventaris", icon: Package, href: "/dashboard/inventaris" },
   {
@@ -131,8 +132,8 @@ export default function Sidebar({
                 }
               }}
               className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 text-sm ${isActive(menu.href) || (menu.submenus && menu.submenus.some(s => isActive(s.href)))
-                  ? "bg-white/20 shadow-inner"
-                  : "hover:bg-white/10"
+                ? "bg-white/20 shadow-inner"
+                : "hover:bg-white/10"
                 }`}
             >
               <div className="flex items-center gap-3">
@@ -153,8 +154,8 @@ export default function Sidebar({
                     key={sub.id}
                     onClick={() => { router.push(sub.href); onClose?.(); }}
                     className={`w-full text-left text-xs px-3 py-2 rounded-lg transition-all duration-200 ${isActive(sub.href)
-                        ? "bg-white/15 text-white font-medium"
-                        : "text-white/70 hover:text-white hover:bg-white/10"
+                      ? "bg-white/15 text-white font-medium"
+                      : "text-white/70 hover:text-white hover:bg-white/10"
                       }`}
                   >
                     {sub.label}

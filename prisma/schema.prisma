@@ -181,3 +181,28 @@ model CCTVCamera {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+model IuranWarga {
+  id           String            @id @default(cuid())
+  namaWarga    String
+  noHp         String
+  nominal      Float
+  keterangan   String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  pembayaran   IuranPembayaran[]
+}
+
+model IuranPembayaran {
+  id           String     @id @default(cuid())
+  iuranWargaId String
+  tahun        Int
+  bulan        Int
+  nominal      Float
+  tanggalBayar DateTime   @default(now())
+  catatan      String?
+  createdAt    DateTime   @default(now())
+  iuranWarga   IuranWarga @relation(fields: [iuranWargaId], references: [id], onDelete: Cascade)
+
+  @@unique([iuranWargaId, tahun, bulan])
+}
