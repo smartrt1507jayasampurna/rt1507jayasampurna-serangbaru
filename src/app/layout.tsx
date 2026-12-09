@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
-const inter = Inter({ subsets: ["latin"] });
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
 
 export const viewport: Viewport = {
-  themeColor: "#020617",
+  themeColor: "#4F46E5",
 };
 
 export const metadata: Metadata = {
@@ -44,7 +47,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={inter.className} suppressHydrationWarning>
+      <body className={plusJakartaSans.className} suppressHydrationWarning>
         <Providers>{children}</Providers>
       </body>
     </html>

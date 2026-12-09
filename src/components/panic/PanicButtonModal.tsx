@@ -190,20 +190,20 @@ export default function PanicButtonModal({ userName }: PanicProps) {
   return (
     <>
       {/* Floating Panic Button - Lingkaran Murni */}
-      <div className="fixed bottom-6 right-6 z-40">
+      <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 print-hidden">
         <motion.button
           onClick={handleOpen}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.92 }}
           title="Tombol Darurat (Panic Button)"
-          className="relative flex flex-col items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-red-700 via-red-600 to-rose-500 text-white font-black shadow-[0_0_35px_rgba(239,68,68,0.85)] border-4 border-white/50 hover:border-white transition-all group"
+          className="relative flex flex-col items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-red-600 via-red-500 to-rose-500 text-white font-black shadow-[0_8px_28px_rgba(239,68,68,0.55)] border-4 border-white/80 hover:border-white transition-all group"
         >
           {/* Gelombang denyut lingkaran ganda */}
-          <span className="absolute -inset-2 rounded-full bg-red-600 opacity-60 animate-ping -z-10" />
-          <span className="absolute -inset-4 rounded-full bg-red-500/30 animate-pulse -z-20" />
+          <span className="absolute -inset-1.5 rounded-full bg-red-500 opacity-50 animate-ping -z-10" />
+          <span className="absolute -inset-3 rounded-full bg-red-500/25 animate-pulse -z-20" />
           
-          <Siren className="w-8 h-8 sm:w-9 sm:h-9 animate-pulse text-white drop-shadow-md group-hover:scale-110 transition-transform" />
-          <span className="text-[10px] sm:text-xs font-black tracking-widest uppercase mt-0.5 drop-shadow">
+          <Siren className="w-6 h-6 sm:w-8 sm:h-8 animate-pulse text-white drop-shadow-md group-hover:scale-110 transition-transform" />
+          <span className="text-[9px] sm:text-[11px] font-black tracking-widest uppercase mt-0.5 drop-shadow">
             SOS
           </span>
         </motion.button>

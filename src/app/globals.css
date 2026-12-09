@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0f172a;
-  --foreground: #f8fafc;
+  --background: #f4f6fc;
+  --foreground: #0f172a;
+  --portal-indigo: #4f46e5;
+  --portal-violet: #6d28d9;
+  --portal-blue: #2b59ff;
 }
 
 * {
@@ -16,66 +19,171 @@ html, body {
   overflow-x: hidden;
   background: var(--background);
   color: var(--foreground);
-  font-family: 'Inter', sans-serif;
   direction: ltr;
 }
 
-/* Glassmorphism */
+/* Portal Hero Gradient (matching reference mobile portal header) */
+.portal-hero-gradient {
+  background: linear-gradient(135deg, #2b59ff 0%, #4f46e5 52%, #6d28d9 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.portal-hero-gradient::before {
+  content: "";
+  position: absolute;
+  top: -45%;
+  right: -12%;
+  width: 340px;
+  height: 340px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.portal-hero-gradient::after {
+  content: "";
+  position: absolute;
+  bottom: -55%;
+  left: -10%;
+  width: 300px;
+  height: 300px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(56, 189, 248, 0) 70%);
+  pointer-events: none;
+}
+
+/* Clean White Portal Surfaces (upgraded from dark glassmorphism) */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 1rem;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+  background: #ffffff;
+  border: 1px solid #e8edf5;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
   padding: 1.5rem;
+  color: #0f172a;
 }
 
 .glass-input {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: white;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
   padding: 0.875rem 1.25rem;
   font-size: 1rem;
   direction: ltr;
   text-align: left;
 }
 
+.glass-input::placeholder {
+  color: #94a3b8;
+}
+
 .glass-input:focus {
-  border-color: rgba(99, 102, 241, 0.7);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  background: #ffffff;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
 }
 
 .glass-input option {
-  background: #1e293b;
-  color: white;
+  background: #ffffff;
+  color: #0f172a;
 }
 
-/* Mesh gradient background */
+/* Subtle light portal canvas background */
 body {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
-    radial-gradient(ellipse at 90% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 50%, rgba(59, 130, 246, 0.08) 0%, transparent 70%),
-    #0f172a;
+    radial-gradient(ellipse at 10% 0%, rgba(79, 70, 229, 0.05) 0%, transparent 45%),
+    radial-gradient(ellipse at 90% 100%, rgba(59, 130, 246, 0.05) 0%, transparent 45%),
+    #f4f6fc;
+  color: #0f172a;
+}
+
+/* Harmonize sub-pages to the bright Portal Light UI while keeping dark modals & colored buttons crisp */
+.portal-subpage {
+  color: #0f172a;
+}
+
+.portal-subpage .glass-card :is(.text-white):not([class*="bg-gradient"]):not([style*="linear-gradient"]):not([class*="bg-blue-"]):not([class*="bg-indigo-"]):not([class*="bg-violet-"]):not([class*="bg-purple-"]):not([class*="bg-emerald-"]):not([class*="bg-green-"]):not([class*="bg-red-"]):not([class*="bg-rose-"]):not([class*="bg-amber-"]):not([class*="bg-orange-"]):not([class*="bg-cyan-"]):not([class*="bg-teal-"]):not([class*="bg-slate-9"]):not([class*="bg-slate-8"]):not([class*="bg-black"]):not([class*="bg-gradient"] *):not([style*="linear-gradient"] *):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *),
+.portal-subpage > div > div > h2,
+.portal-subpage > div > div > h1 {
+  color: #0f172a;
+}
+
+.portal-subpage :is(.text-white\/20, .text-white\/30, .text-white\/40):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  color: #94a3b8;
+}
+
+.portal-subpage :is(.text-white\/50, .text-white\/60):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  color: #64748b;
+}
+
+.portal-subpage :is(.text-white\/70, .text-white\/80, .text-white\/90):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  color: #334155;
+}
+
+.portal-subpage :is(.bg-white\/5):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  background-color: #f8fafc;
+}
+
+.portal-subpage :is(.bg-white\/10, .bg-white\/15, .bg-white\/20):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  background-color: #f1f5f9;
+  color: #1e293b;
+}
+
+.portal-subpage :is(.hover\:bg-white\/5:hover, .hover\:bg-white\/10:hover, .hover\:bg-white\/20:hover):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *) {
+  background-color: #eef2ff;
+}
+
+.portal-subpage :is(.border-white\/5, .border-white\/10, .border-white\/15, .border-white\/20):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  border-color: #e2e8f0;
+}
+
+/* Crisp readable badge & accent text on light cards */
+.portal-subpage :is(.text-green-300, .text-emerald-300, .text-green-400, .text-emerald-400):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  color: #047857;
+}
+.portal-subpage :is(.text-red-300, .text-rose-300, .text-red-400, .text-rose-400):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  color: #be123c;
+}
+.portal-subpage :is(.text-blue-300, .text-indigo-300, .text-blue-400, .text-indigo-400):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  color: #4338ca;
+}
+.portal-subpage :is(.text-violet-300, .text-purple-300, .text-violet-400, .text-purple-400):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  color: #6d28d9;
+}
+.portal-subpage :is(.text-yellow-300, .text-amber-300, .text-orange-300, .text-yellow-400, .text-amber-400, .text-orange-400):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  color: #b45309;
+}
+.portal-subpage :is(.text-pink-300, .text-pink-400):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  color: #be185d;
+}
+.portal-subpage :is(.text-cyan-300, .text-cyan-400):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *):not([class*="bg-black"] *):not([class*="bg-gradient"] *) {
+  color: #0e7490;
+}
+
+/* Keep dark modals, solid colored buttons & overlays strictly white text */
+.portal-subpage [class*="bg-slate-9"] .text-white,
+.portal-subpage [class*="bg-slate-8"] .text-white,
+.portal-subpage [class*="bg-gradient"] .text-white,
+.portal-subpage [style*="linear-gradient"],
+.portal-subpage [style*="linear-gradient"] .text-white,
+.portal-subpage :is([class*="bg-blue-500"], [class*="bg-blue-600"], [class*="bg-indigo-500"], [class*="bg-indigo-600"], [class*="bg-violet-500"], [class*="bg-violet-600"], [class*="bg-emerald-500"], [class*="bg-emerald-600"], [class*="bg-green-600"], [class*="bg-red-500"], [class*="bg-red-600"], [class*="bg-rose-600"], [class*="bg-amber-600"]):not([class*="/"]) .text-white {
+  color: #ffffff;
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.35); }
+::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.16); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.28); }
 
 /* Print styles */
 @media print {
@@ -84,7 +192,6 @@ body {
   .fixed { position: absolute; left: 0; top: 0; width: 100%; height: auto; overflow: visible; background: white !important; }
   .print-hidden, .print-hidden * { visibility: hidden !important; display: none !important; }
   
-  /* Reset background and colors for printing */
   body { background: white !important; color: black !important; }
   .glass-card { background: white !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; }
 }
