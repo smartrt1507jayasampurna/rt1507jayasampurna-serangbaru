@@ -159,16 +159,16 @@ export default function ActiveAlertBanner({ userRole }: { userRole?: string }) {
     <>
       {/* Banner Izin Notifikasi Layar untuk Pengurus jika belum diaktifkan */}
       {userRole === "admin" && notifPermission === "default" && (
-        <div className="bg-slate-900 border-b border-blue-500/30 px-4 py-2 flex items-center justify-between text-xs text-white">
-          <div className="flex items-center gap-2">
-            <BellRing className="w-4 h-4 text-blue-400 animate-pulse" />
-            <span>
+        <div className="bg-[#1E1B4B] border-b border-indigo-400/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs text-white shrink-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <BellRing className="w-4 h-4 text-sky-300 animate-pulse shrink-0" />
+            <span className="leading-snug">
               Aktifkan notifikasi layar HP agar sirine darurat berbunyi langsung di layar kunci ponsel Anda.
             </span>
           </div>
           <button
             onClick={requestNotificationPermission}
-            className="px-3 py-1 bg-blue-600 hover:bg-blue-500 rounded-lg font-bold text-[11px] transition-all"
+            className="px-4 py-1.5 bg-[#2563EB] hover:bg-blue-500 rounded-full font-bold text-xs text-white transition-all shrink-0 whitespace-nowrap shadow-sm"
           >
             Izinkan Notifikasi
           </button>

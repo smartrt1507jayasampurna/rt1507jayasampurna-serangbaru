@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Wallet, Plus, TrendingUp, TrendingDown, X, Search, Edit, Trash2, Download, Camera, Receipt, Eye } from "lucide-react";
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import GlassCard from "@/components/ui/GlassCard";
 import ScanStrukModal from "@/components/kas/ScanStrukModal";
 
@@ -104,26 +104,18 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
     }
   };
 
-  const handleExportExcel = () => {
-    // Menentukan teks bulan
-    let monthStr = "-";
+  const handleExportExcel = async () => {
+    // Menentukan teks periode bulan
+    let monthStr = new Date().toLocaleString("id-ID", { month: "long", year: "numeric" }).toUpperCase();
     if (kasList.length > 0) {
-      const dates = kasList.map(k => new Date(k.tanggal)).filter(d => !isNaN(d.getTime()));
+      const dates = kasList.map((k) => new Date(k.tanggal)).filter((d) => !isNaN(d.getTime()));
       if (dates.length > 0) {
         dates.sort((a, b) => a.getTime() - b.getTime());
-        const startMonth = dates[0].toLocaleString('id-ID', { month: 'long', year: 'numeric' }).toUpperCase();
-        const endMonth = dates[dates.length - 1].toLocaleString('id-ID', { month: 'long', year: 'numeric' }).toUpperCase();
+        const startMonth = dates[0].toLocaleString("id-ID", { month: "long", year: "numeric" }).toUpperCase();
+        const endMonth = dates[dates.length - 1].toLocaleString("id-ID", { month: "long", year: "numeric" }).toUpperCase();
         monthStr = startMonth === endMonth ? startMonth : `${startMonth} - ${endMonth}`;
       }
     }
-
-    const aoaData: any[][] = [];
-    aoaData.push(["", "", "", "", "", ""]);
-    aoaData.push(["", "LAPORAN KEUANGAN KAS", "", "", "", ""]);
-    aoaData.push(["", "RT 004 RW 016", "", "", "", ""]);
-    aoaData.push(["", "", "", "", "", ""]);
-    aoaData.push(["BULAN : " + monthStr, "", "", "", "", ""]);
-    aoaData.push(["NO", "TANGGAL", "URAIAN", "PEMASUKAN", "PENGELUARAN", "SALDO"]);
 
     const sortedKas = [...kasList].sort((a, b) => {
       const da = new Date(a.tanggal).getTime();
@@ -131,57 +123,394 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
       return (isNaN(da) ? 0 : da) - (isNaN(db) ? 0 : db);
     });
 
-    let currentSaldo = 0;
-    let totalPemasukan = 0;
-    let totalPengeluaran = 0;
+    const pemasukanList = sortedKas.filter((k) => k.tipe === "pemasukan");
+    const pengeluaranList = sortedKas.filter((k) => k.tipe === "pengeluaran");
+    const totalMasuk = pemasukanList.reduce((s, k) => s + (Number(k.jumlah) || 0), 0);
+    const totalKeluar = pengeluaranList.reduce((s, k) => s + (Number(k.jumlah) || 0), 0);
+    const saldoAkhir = totalMasuk - totalKeluar;
 
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Laporan Kas RT", {
+      views: [{ showGridLines: true }],
+    });
+
+    ws.columns = [
+      { key: "colA", width: 8 },
+      { key: "colB", width: 16 },
+      { key: "colC", width: 42 },
+      { key: "colD", width: 20 },
+      { key: "colE", width: 20 },
+      { key: "colF", width: 22 },
+    ];
+
+    const rpFormat = '"Rp "#,##0;-"Rp "#,##0;"-"';
+    const thinBorder: Partial<ExcelJS.Borders> = {
+      top: { style: "thin", color: { argb: "FFD1D5DB" } },
+      bottom: { style: "thin", color: { argb: "FFD1D5DB" } },
+      left: { style: "thin", color: { argb: "FFD1D5DB" } },
+      right: { style: "thin", color: { argb: "FFD1D5DB" } },
+    };
+
+    const styleSectionBanner = (rowNum: number, title: string, bgArgb: string) => {
+      ws.mergeCells(`A${rowNum}:F${rowNum}`);
+      const row = ws.getRow(rowNum);
+      row.height = 24;
+      const cell = ws.getCell(`A${rowNum}`);
+      cell.value = title;
+      cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: bgArgb } };
+      cell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+    };
+
+    const styleSubHeader = (rowNum: number, labels: string[], bgArgb: string) => {
+      const row = ws.getRow(rowNum);
+      row.height = 22;
+      labels.forEach((lbl, idx) => {
+        const cell = row.getCell(idx + 1);
+        cell.value = lbl;
+        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF1F2937" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: bgArgb } };
+        cell.border = thinBorder;
+        cell.alignment = {
+          vertical: "middle",
+          horizontal: idx >= 3 ? "right" : idx === 0 ? "center" : "left",
+          indent: idx === 0 || idx >= 3 ? 0 : 1,
+        };
+      });
+    };
+
+    // --- 1. TITLE HEADER ---
+    ws.mergeCells("A1:D1");
+    ws.getRow(1).height = 30;
+    const titleCell = ws.getCell("A1");
+    titleCell.value = "LAPORAN KEUANGAN KAS RT";
+    titleCell.font = { name: "Calibri", size: 20, bold: true, color: { argb: "FF1B5E3A" } };
+    titleCell.alignment = { vertical: "middle", horizontal: "left" };
+
+    ws.getCell("E1").value = "Periode / Bulan:";
+    ws.getCell("E1").font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF374151" } };
+    ws.getCell("E1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F4F6" } };
+    ws.getCell("E1").border = thinBorder;
+    ws.getCell("E1").alignment = { vertical: "middle", horizontal: "right" };
+
+    ws.getCell("F1").value = monthStr;
+    ws.getCell("F1").font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF111827" } };
+    ws.getCell("F1").border = thinBorder;
+    ws.getCell("F1").alignment = { vertical: "middle", horizontal: "center" };
+
+    ws.mergeCells("A2:D2");
+    ws.getRow(2).height = 18;
+    const subCell = ws.getCell("A2");
+    subCell.value = "Transparansi Keuangan RT 04 RW 016 • Smart RT";
+    subCell.font = { name: "Calibri", size: 11, italic: true, color: { argb: "FF4B5563" } };
+    subCell.alignment = { vertical: "middle", horizontal: "left" };
+
+    ws.getRow(3).height = 10;
+
+    // --- 2. SUMMARY BLOCK (BUDGET SUMMARY STYLE) ---
+    ws.mergeCells("A4:B4");
+    ws.getRow(4).height = 22;
+    ws.getCell("A4").value = "RINGKASAN KAS RT";
+    ws.getCell("A4").font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+    ws.getCell("A4").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E5631" } };
+    ws.getCell("A4").alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+    ws.getCell("C4").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E5631" } };
+
+    ws.mergeCells("D4:E4");
+    ws.getCell("D4").value = "STATISTIK TRANSAKSI";
+    ws.getCell("D4").font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+    ws.getCell("D4").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1B5E7A" } };
+    ws.getCell("D4").alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+    ws.getCell("F4").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1B5E7A" } };
+
+    const summaryRows = [
+      {
+        label: "Total Pemasukan",
+        val: totalMasuk,
+        color: "FF1D4ED8",
+        statLabel: "Jumlah Transaksi Masuk",
+        statVal: `${pemasukanList.length} Transaksi`,
+      },
+      {
+        label: "Total Pengeluaran",
+        val: totalKeluar,
+        color: "FFDC2626",
+        statLabel: "Jumlah Transaksi Keluar",
+        statVal: `${pengeluaranList.length} Transaksi`,
+      },
+      {
+        label: "Saldo Akhir Kas",
+        val: saldoAkhir,
+        color: saldoAkhir >= 0 ? "FF047857" : "FFDC2626",
+        statLabel: "Total Catatan Transaksi",
+        statVal: `${sortedKas.length} Transaksi`,
+      },
+    ];
+
+    summaryRows.forEach((sr, i) => {
+      const r = 5 + i;
+      ws.getRow(r).height = 20;
+      ws.mergeCells(`A${r}:B${r}`);
+      ws.getCell(`A${r}`).value = sr.label;
+      ws.getCell(`A${r}`).font = { name: "Calibri", size: 10, bold: i === 2, color: { argb: "FF111827" } };
+      ws.getCell(`A${r}`).border = thinBorder;
+      ws.getCell(`A${r}`).alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+      ws.getCell(`B${r}`).border = thinBorder;
+
+      ws.getCell(`C${r}`).value = sr.val;
+      ws.getCell(`C${r}`).numFmt = rpFormat;
+      ws.getCell(`C${r}`).font = { name: "Calibri", size: 10, bold: true, color: { argb: sr.color } };
+      ws.getCell(`C${r}`).border = thinBorder;
+      ws.getCell(`C${r}`).alignment = { vertical: "middle", horizontal: "right" };
+
+      ws.mergeCells(`D${r}:E${r}`);
+      ws.getCell(`D${r}`).value = sr.statLabel;
+      ws.getCell(`D${r}`).font = { name: "Calibri", size: 10, color: { argb: "FF374151" } };
+      ws.getCell(`D${r}`).border = thinBorder;
+      ws.getCell(`D${r}`).alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+      ws.getCell(`E${r}`).border = thinBorder;
+
+      ws.getCell(`F${r}`).value = sr.statVal;
+      ws.getCell(`F${r}`).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF1F2937" } };
+      ws.getCell(`F${r}`).border = thinBorder;
+      ws.getCell(`F${r}`).alignment = { vertical: "middle", horizontal: "right" };
+    });
+
+    let curRow = 9;
+
+    // --- 3. SECTION PEMASUKAN (INCOME GREEN) ---
+    styleSectionBanner(curRow++, "PEMASUKAN (INCOME)", "FF1E5631");
+    styleSubHeader(curRow++, ["NO", "TANGGAL", "URAIAN PEMASUKAN", "NOMINAL", "TIPE", "STATUS"], "FFE2EFE6");
+
+    if (pemasukanList.length === 0) {
+      ws.mergeCells(`A${curRow}:F${curRow}`);
+      ws.getCell(`A${curRow}`).value = "Belum ada catatan pemasukan pada periode ini.";
+      ws.getCell(`A${curRow}`).font = { name: "Calibri", size: 10, italic: true, color: { argb: "FF6B7280" } };
+      ws.getCell(`A${curRow}`).alignment = { vertical: "middle", horizontal: "center" };
+      ws.getCell(`A${curRow}`).border = thinBorder;
+      curRow++;
+    } else {
+      pemasukanList.forEach((k, idx) => {
+        const d = new Date(k.tanggal);
+        const tgl = isNaN(d.getTime()) ? k.tanggal : d.toLocaleDateString("id-ID");
+        const row = ws.getRow(curRow);
+        row.height = 20;
+        const vals = [idx + 1, tgl, k.keterangan.toUpperCase(), Number(k.jumlah) || 0, "Pemasukan", k.buktiFoto ? "Ada Nota" : "Tercatat"];
+        vals.forEach((v, cIdx) => {
+          const cell = row.getCell(cIdx + 1);
+          cell.value = v;
+          cell.border = thinBorder;
+          cell.font = {
+            name: "Calibri",
+            size: 10,
+            bold: cIdx === 3,
+            color: { argb: cIdx === 3 ? "FF047857" : "FF1F2937" },
+          };
+          if (cIdx === 3) cell.numFmt = rpFormat;
+          cell.alignment = {
+            vertical: "middle",
+            horizontal: cIdx === 3 ? "right" : cIdx === 0 || cIdx >= 4 ? "center" : "left",
+            indent: cIdx === 1 || cIdx === 2 ? 1 : 0,
+          };
+        });
+        curRow++;
+      });
+    }
+
+    // Total Pemasukan Row
+    ws.mergeCells(`A${curRow}:C${curRow}`);
+    ws.getRow(curRow).height = 22;
+    ws.getCell(`A${curRow}`).value = "TOTAL PEMASUKAN";
+    ws.getCell(`A${curRow}`).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF111827" } };
+    ws.getCell(`A${curRow}`).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F4F6" } };
+    ws.getCell(`A${curRow}`).alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+    ["A", "B", "C", "D", "E", "F"].forEach((col) => {
+      ws.getCell(`${col}${curRow}`).border = thinBorder;
+      ws.getCell(`${col}${curRow}`).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F4F6" } };
+    });
+    ws.getCell(`D${curRow}`).value = totalMasuk;
+    ws.getCell(`D${curRow}`).numFmt = rpFormat;
+    ws.getCell(`D${curRow}`).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF1E5631" } };
+    ws.getCell(`D${curRow}`).alignment = { vertical: "middle", horizontal: "right" };
+    curRow += 2;
+
+    // --- 4. SECTION PENGELUARAN (EXPENSES STEEL BLUE) ---
+    styleSectionBanner(curRow++, "PENGELUARAN (EXPENSES)", "FF1B5E7A");
+    styleSubHeader(curRow++, ["NO", "TANGGAL", "URAIAN PENGELUARAN", "NOMINAL", "TIPE", "STATUS"], "FFDCEBF2");
+
+    if (pengeluaranList.length === 0) {
+      ws.mergeCells(`A${curRow}:F${curRow}`);
+      ws.getCell(`A${curRow}`).value = "Belum ada catatan pengeluaran pada periode ini.";
+      ws.getCell(`A${curRow}`).font = { name: "Calibri", size: 10, italic: true, color: { argb: "FF6B7280" } };
+      ws.getCell(`A${curRow}`).alignment = { vertical: "middle", horizontal: "center" };
+      ws.getCell(`A${curRow}`).border = thinBorder;
+      curRow++;
+    } else {
+      pengeluaranList.forEach((k, idx) => {
+        const d = new Date(k.tanggal);
+        const tgl = isNaN(d.getTime()) ? k.tanggal : d.toLocaleDateString("id-ID");
+        const row = ws.getRow(curRow);
+        row.height = 20;
+        const vals = [idx + 1, tgl, k.keterangan.toUpperCase(), Number(k.jumlah) || 0, "Pengeluaran", k.buktiFoto ? "Ada Nota" : "Tercatat"];
+        vals.forEach((v, cIdx) => {
+          const cell = row.getCell(cIdx + 1);
+          cell.value = v;
+          cell.border = thinBorder;
+          cell.font = {
+            name: "Calibri",
+            size: 10,
+            bold: cIdx === 3,
+            color: { argb: cIdx === 3 ? "FFDC2626" : "FF1F2937" },
+          };
+          if (cIdx === 3) cell.numFmt = rpFormat;
+          cell.alignment = {
+            vertical: "middle",
+            horizontal: cIdx === 3 ? "right" : cIdx === 0 || cIdx >= 4 ? "center" : "left",
+            indent: cIdx === 1 || cIdx === 2 ? 1 : 0,
+          };
+        });
+        curRow++;
+      });
+    }
+
+    // Total Pengeluaran Row
+    ws.mergeCells(`A${curRow}:C${curRow}`);
+    ws.getRow(curRow).height = 22;
+    ws.getCell(`A${curRow}`).value = "TOTAL PENGELUARAN";
+    ws.getCell(`A${curRow}`).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF111827" } };
+    ws.getCell(`A${curRow}`).alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+    ["A", "B", "C", "D", "E", "F"].forEach((col) => {
+      ws.getCell(`${col}${curRow}`).border = thinBorder;
+      ws.getCell(`${col}${curRow}`).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F4F6" } };
+    });
+    ws.getCell(`D${curRow}`).value = totalKeluar;
+    ws.getCell(`D${curRow}`).numFmt = rpFormat;
+    ws.getCell(`D${curRow}`).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF1B5E7A" } };
+    ws.getCell(`D${curRow}`).alignment = { vertical: "middle", horizontal: "right" };
+    curRow += 2;
+
+    // --- 5. REKAPITULASI MUTASI & SALDO AKHIR (AMBER GOLD BANNER, SALDO AKHIR SEJAJAR TOTAL) ---
+    styleSectionBanner(curRow++, "REKAPITULASI MUTASI KAS & SALDO AKHIR", "FF8C6214");
+    styleSubHeader(curRow++, ["NO", "TANGGAL", "URAIAN TRANSAKSI", "PEMASUKAN", "PENGELUARAN", "SALDO"], "FFFCF3CF");
+
+    let currentSaldo = 0;
     sortedKas.forEach((k, index) => {
       const d = new Date(k.tanggal);
       const tanggalFormat = isNaN(d.getTime()) ? k.tanggal : d.toLocaleDateString("id-ID");
       const isPemasukan = k.tipe === "pemasukan";
-      const pemasukan = isPemasukan ? k.jumlah : 0;
-      const pengeluaran = !isPemasukan ? k.jumlah : 0;
-      
+      const pemasukan = isPemasukan ? Number(k.jumlah) || 0 : 0;
+      const pengeluaran = !isPemasukan ? Number(k.jumlah) || 0 : 0;
       currentSaldo += pemasukan - pengeluaran;
-      totalPemasukan += pemasukan;
-      totalPengeluaran += pengeluaran;
 
-      aoaData.push([
+      const row = ws.getRow(curRow);
+      row.height = 20;
+      const rowValues = [
         index + 1,
         tanggalFormat,
         k.keterangan.toUpperCase(),
-        pemasukan > 0 ? pemasukan : "",
-        pengeluaran > 0 ? pengeluaran : "",
-        currentSaldo
-      ]);
+        pemasukan > 0 ? pemasukan : null,
+        pengeluaran > 0 ? pengeluaran : null,
+        currentSaldo,
+      ];
+
+      rowValues.forEach((v, cIdx) => {
+        const cell = row.getCell(cIdx + 1);
+        cell.value = v;
+        cell.border = thinBorder;
+        if (cIdx >= 3) cell.numFmt = rpFormat;
+        cell.font = {
+          name: "Calibri",
+          size: 10,
+          bold: cIdx === 5,
+          color: {
+            argb:
+              cIdx === 3
+                ? "FF047857"
+                : cIdx === 4
+                ? "FFDC2626"
+                : cIdx === 5
+                ? currentSaldo >= 0
+                  ? "FF1E5631"
+                  : "FFDC2626"
+                : "FF1F2937",
+          },
+        };
+        cell.alignment = {
+          vertical: "middle",
+          horizontal: cIdx >= 3 ? "right" : cIdx === 0 ? "center" : "left",
+          indent: cIdx === 1 || cIdx === 2 ? 1 : 0,
+        };
+      });
+      curRow++;
     });
 
-    // Total Row
-    aoaData.push(["TOTAL", "", "", totalPemasukan, totalPengeluaran, ""]);
+    // TOTAL ROW: Saldo Akhir placed directly inline on the TOTAL row (Column F)
+    ws.mergeCells(`A${curRow}:C${curRow}`);
+    ws.getRow(curRow).height = 24;
+    ["A", "B", "C", "D", "E", "F"].forEach((col) => {
+      ws.getCell(`${col}${curRow}`).border = {
+        top: { style: "medium", color: { argb: "FF8C6214" } },
+        bottom: { style: "double", color: { argb: "FF8C6214" } },
+        left: { style: "thin", color: { argb: "FFD1D5DB" } },
+        right: { style: "thin", color: { argb: "FFD1D5DB" } },
+      };
+      ws.getCell(`${col}${curRow}`).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF9E7" } };
+    });
 
-    const worksheet = XLSX.utils.aoa_to_sheet(aoaData);
+    const totalLabelCell = ws.getCell(`A${curRow}`);
+    totalLabelCell.value = "TOTAL & SALDO AKHIR";
+    totalLabelCell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF111827" } };
+    totalLabelCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
 
-    // Styling/Merging
-    if (!worksheet['!merges']) worksheet['!merges'] = [];
-    worksheet['!merges'].push(
-      { s: { r: 1, c: 1 }, e: { r: 1, c: 5 } }, // Title
-      { s: { r: 2, c: 1 }, e: { r: 2, c: 5 } }, // Subtitle
-      { s: { r: 4, c: 0 }, e: { r: 4, c: 2 } }, // Bulan
-      { s: { r: aoaData.length - 1, c: 0 }, e: { r: aoaData.length - 1, c: 2 } } // TOTAL
-    );
+    const totalInCell = ws.getCell(`D${curRow}`);
+    totalInCell.value = totalMasuk;
+    totalInCell.numFmt = rpFormat;
+    totalInCell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF047857" } };
+    totalInCell.alignment = { vertical: "middle", horizontal: "right" };
 
-    worksheet['!cols'] = [
-      { wch: 6 },   // NO
-      { wch: 15 },  // TANGGAL
-      { wch: 40 },  // URAIAN
-      { wch: 15 },  // PEMASUKAN
-      { wch: 15 },  // PENGELUARAN
-      { wch: 15 }   // SALDO
-    ];
+    const totalOutCell = ws.getCell(`E${curRow}`);
+    totalOutCell.value = totalKeluar;
+    totalOutCell.numFmt = rpFormat;
+    totalOutCell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFDC2626" } };
+    totalOutCell.alignment = { vertical: "middle", horizontal: "right" };
 
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Laporan Kas");
-    XLSX.writeFile(workbook, `Laporan_Kas_RT_${new Date().toISOString().split("T")[0]}.xlsx`);
+    const finalSaldoCell = ws.getCell(`F${curRow}`);
+    finalSaldoCell.value = currentSaldo;
+    finalSaldoCell.numFmt = rpFormat;
+    finalSaldoCell.font = {
+      name: "Calibri",
+      size: 11,
+      bold: true,
+      color: { argb: currentSaldo >= 0 ? "FF1B5E3A" : "FFDC2626" },
+    };
+    finalSaldoCell.alignment = { vertical: "middle", horizontal: "right" };
+
+    curRow += 2;
+
+    // --- 6. FOOTER NOTE BOX ---
+    ws.mergeCells(`A${curRow}:F${curRow}`);
+    ws.getRow(curRow).height = 24;
+    const noteCell = ws.getCell(`A${curRow}`);
+    noteCell.value = `Catatan: Laporan dibuat otomatis melalui Smart RT pada ${new Date().toLocaleDateString("id-ID", {
+      dateStyle: "long",
+    })}. Saldo akhir sebesar Rp ${currentSaldo.toLocaleString("id-ID")} sejajar pada baris TOTAL.`;
+    noteCell.font = { name: "Calibri", size: 9.5, italic: true, color: { argb: "FF374151" } };
+    noteCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF4F9F4" } };
+    noteCell.border = thinBorder;
+    noteCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+
+    const buffer = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Laporan_Kas_RT_${new Date().toISOString().split("T")[0]}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const filteredKas = kasList.filter(k => 

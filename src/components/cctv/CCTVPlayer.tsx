@@ -256,8 +256,8 @@ export default function CCTVPlayer({
       )}
 
       {/* 3. OSD FOOTER & CONTROLS */}
-      <div className="relative z-10 p-3 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-center justify-between opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-        <div className="text-[11px] text-white/80 font-medium truncate drop-shadow-md">
+      <div className="relative z-10 px-3 py-2.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex items-center justify-between gap-2 opacity-95 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="text-[11px] text-white/90 font-medium truncate drop-shadow-md min-w-0 flex-1">
           📍 {location}
         </div>
 

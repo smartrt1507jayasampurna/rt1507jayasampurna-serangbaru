@@ -28,21 +28,67 @@ interface MenuItem {
   label: string;
   icon: React.ElementType;
   href?: string;
+  pillBg: string;
+  iconColor: string;
   submenus?: { id: string; label: string; href: string }[];
   adminOnly?: boolean;
 }
 
 const menus: MenuItem[] = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
-  { id: "warga", label: "Data Warga", icon: Users, href: "/dashboard/warga" },
-  { id: "kas", label: "Kas RT", icon: Wallet, href: "/dashboard/kas" },
-  { id: "iuran", label: "Iuran Warga", icon: Receipt, href: "/dashboard/iuran" },
-  { id: "laporan", label: "Laporan", icon: MessageSquareWarning, href: "/dashboard/laporan" },
-  { id: "inventaris", label: "Inventaris", icon: Package, href: "/dashboard/inventaris" },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    href: "/dashboard",
+    pillBg: "bg-[#C21875]",
+    iconColor: "text-[#C21875]",
+  },
+  {
+    id: "warga",
+    label: "Data Warga",
+    icon: Users,
+    href: "/dashboard/warga",
+    pillBg: "bg-[#1E73BE]",
+    iconColor: "text-[#1E73BE]",
+  },
+  {
+    id: "kas",
+    label: "Kas RT",
+    icon: Wallet,
+    href: "/dashboard/kas",
+    pillBg: "bg-[#10A37F]",
+    iconColor: "text-[#10A37F]",
+  },
+  {
+    id: "iuran",
+    label: "Iuran Warga",
+    icon: Receipt,
+    href: "/dashboard/iuran",
+    pillBg: "bg-[#F59E0B]",
+    iconColor: "text-[#F59E0B]",
+  },
+  {
+    id: "laporan",
+    label: "Laporan",
+    icon: MessageSquareWarning,
+    href: "/dashboard/laporan",
+    pillBg: "bg-[#F97316]",
+    iconColor: "text-[#F97316]",
+  },
+  {
+    id: "inventaris",
+    label: "Inventaris",
+    icon: Package,
+    href: "/dashboard/inventaris",
+    pillBg: "bg-[#84CC16]",
+    iconColor: "text-[#65A30D]",
+  },
   {
     id: "surat",
     label: "Layanan Surat",
     icon: FileText,
+    pillBg: "bg-[#34A853]",
+    iconColor: "text-[#34A853]",
     submenus: [
       { id: "surat-dokumentasi", label: "Dokumentasi Surat", href: "/dashboard/surat/dokumentasi" },
       { id: "surat-pengantar", label: "Surat Pengantar RT/RW", href: "/dashboard/surat/pengantar" },
@@ -54,11 +100,47 @@ const menus: MenuItem[] = [
       { id: "surat-nikah", label: "Surat Pengantar Nikah", href: "/dashboard/surat/nikah" },
     ],
   },
-  { id: "darurat", label: "Pusat Darurat", icon: Siren, href: "/dashboard/darurat" },
-  { id: "cctv", label: "CCTV Wilayah", icon: Video, href: "/dashboard/cctv" },
-  { id: "voting", label: "E-Voting RT", icon: Vote, href: "/dashboard/voting" },
-  { id: "galeri", label: "Galeri Foto", icon: ImageIcon, href: "/dashboard/galeri" },
-  { id: "pengaturan", label: "Pengaturan", icon: Settings, href: "/dashboard/pengaturan", adminOnly: true },
+  {
+    id: "darurat",
+    label: "Pusat Darurat",
+    icon: Siren,
+    href: "/dashboard/darurat",
+    pillBg: "bg-[#E11D48]",
+    iconColor: "text-[#E11D48]",
+  },
+  {
+    id: "cctv",
+    label: "CCTV Wilayah",
+    icon: Video,
+    href: "/dashboard/cctv",
+    pillBg: "bg-[#0EA5E9]",
+    iconColor: "text-[#0EA5E9]",
+  },
+  {
+    id: "voting",
+    label: "E-Voting RT",
+    icon: Vote,
+    href: "/dashboard/voting",
+    pillBg: "bg-[#7C3AED]",
+    iconColor: "text-[#7C3AED]",
+  },
+  {
+    id: "galeri",
+    label: "Galeri Foto",
+    icon: ImageIcon,
+    href: "/dashboard/galeri",
+    pillBg: "bg-[#2C3E50]",
+    iconColor: "text-[#2C3E50]",
+  },
+  {
+    id: "pengaturan",
+    label: "Pengaturan",
+    icon: Settings,
+    href: "/dashboard/pengaturan",
+    pillBg: "bg-[#7E22CE]",
+    iconColor: "text-[#7E22CE]",
+    adminOnly: true,
+  },
 ];
 
 export default function Sidebar({
@@ -116,36 +198,36 @@ export default function Sidebar({
   const firstName = session.user?.name?.split(" ")[0] || "Warga";
 
   return (
-    <div className="clay-sidebar h-full flex flex-col w-64 text-white md:rounded-[28px] overflow-hidden">
+    <div className="clay-sidebar h-full flex flex-col w-full text-white md:rounded-[28px] overflow-hidden">
       {/* Top 3D Clay Medallion + Brand */}
-      <div className="px-5 pt-6 pb-4 flex flex-col items-center text-center relative shrink-0">
+      <div className="px-5 pt-5 pb-3.5 flex flex-col items-center text-center relative shrink-0">
         {onClose && (
           <button
             onClick={onClose}
             aria-label="Tutup Menu"
-            className="md:hidden absolute top-4 right-4 text-white/80 hover:text-white p-1.5 rounded-full bg-white/15 hover:bg-white/25 transition-colors"
+            className="md:hidden absolute top-4 right-4 text-white/90 hover:text-white p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         )}
 
-        <div className="w-16 h-16 rounded-full bg-white p-1.5 shadow-[0_10px_24px_rgba(30,27,75,0.22),inset_0_2px_4px_rgba(255,255,255,1)] mb-3 overflow-hidden">
+        <div className="w-14 h-14 rounded-full bg-white p-1 shadow-[0_10px_24px_rgba(30,27,75,0.22),inset_0_2px_4px_rgba(255,255,255,1)] mb-2.5 overflow-hidden">
           <img
             src={identity.logo_url}
             alt="Logo RT"
             className="w-full h-full object-cover rounded-full"
           />
         </div>
-        <h1 className="text-lg font-extrabold tracking-tight text-white truncate max-w-full">
+        <h1 className="text-base font-extrabold tracking-tight text-white">
           {identity.app_title}
         </h1>
-        <p className="text-xs text-white/85 font-medium mt-0.5 truncate max-w-full">
-          Halo, {firstName}! 👋
+        <p className="text-[11px] text-white/85 font-medium mt-0.5">
+          Halo, {firstName}! 👋 • {identity.rt_name}
         </p>
       </div>
 
-      {/* Navigation List */}
-      <nav className="flex-1 px-3.5 py-2 space-y-1 overflow-y-auto">
+      {/* Navigation List — Image 2 Pill Style with Clear Spacing */}
+      <nav className="flex-1 px-3.5 py-2 space-y-2.5 overflow-y-auto">
         {menus
           .filter((m) => !m.adminOnly || userRole === "admin")
           .map((menu) => {
@@ -164,31 +246,31 @@ export default function Sidebar({
                       onClose?.();
                     }
                   }}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all duration-200 text-sm ${
+                  className={`pill-btn w-full justify-between text-[13px] ${menu.pillBg} ${
                     active
-                      ? "bg-white text-[#1E1B4B] font-bold shadow-[0_8px_18px_rgba(30,27,75,0.18)]"
-                      : "text-white/90 hover:bg-white/15 hover:text-white font-medium"
+                      ? "ring-2 ring-white shadow-[0_8px_18px_rgba(15,23,42,0.3)] scale-[1.01]"
+                      : "opacity-95 hover:opacity-100"
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <menu.icon
-                      className={`w-4 h-4 ${
-                        active ? "text-[#5B52E5] stroke-[2.4]" : "text-white/85"
-                      }`}
-                    />
-                    <span>{menu.label}</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className={`pill-icon-circle ${menu.iconColor}`}>
+                      <menu.icon className="w-4 h-4 stroke-[2.4]" />
+                    </span>
+                    <span className="font-bold tracking-wide text-white text-left leading-snug">
+                      {menu.label}
+                    </span>
                   </div>
                   {menu.submenus && (
                     <ChevronDown
-                      className={`w-4 h-4 transition-transform duration-300 ${
+                      className={`w-4 h-4 text-white shrink-0 transition-transform duration-300 ${
                         openDropdown === menu.id ? "rotate-180" : ""
-                      } ${active ? "text-[#5B52E5]" : "text-white/75"}`}
+                      }`}
                     />
                   )}
                 </button>
 
                 {menu.submenus && openDropdown === menu.id && (
-                  <div className="ml-5 mt-1 space-y-0.5 border-l-2 border-white/25 pl-3">
+                  <div className="ml-4 mt-2 space-y-2 border-l-2 border-white/30 pl-3">
                     {menu.submenus.map((sub) => {
                       const subActive = isActive(sub.href);
                       return (
@@ -198,10 +280,10 @@ export default function Sidebar({
                             router.push(sub.href);
                             onClose?.();
                           }}
-                          className={`w-full text-left text-xs px-3 py-2 rounded-xl transition-all duration-200 ${
+                          className={`w-full text-left text-xs px-3.5 py-2.5 min-h-[38px] rounded-full transition-all duration-200 ${
                             subActive
                               ? "bg-white text-[#1E1B4B] font-bold shadow-sm"
-                              : "text-white/80 hover:text-white hover:bg-white/15"
+                              : "bg-white/15 text-white hover:bg-white/25 font-medium"
                           }`}
                         >
                           {sub.label}
@@ -215,35 +297,33 @@ export default function Sidebar({
           })}
       </nav>
 
-      {/* Bottom Peach Clay Card (matching "Go Premium" card in Image 1) + Logout */}
-      <div className="p-3.5 space-y-2.5 shrink-0">
-        <div className="rounded-3xl p-3.5 text-center bg-gradient-to-br from-[#FFE2E6] to-[#FFC3CF] text-[#1E1B4B] shadow-[0_10px_24px_rgba(30,27,75,0.18),inset_0_2px_4px_rgba(255,255,255,0.8)]">
-          <div className="w-10 h-10 mx-auto rounded-2xl bg-gradient-to-b from-[#FDE047] to-[#F59E0B] text-white flex items-center justify-center shadow-[0_6px_12px_rgba(245,158,11,0.35),inset_0_2px_3px_rgba(255,255,255,0.5)] mb-2">
-            <ShieldCheck className="w-5 h-5 stroke-[2.4]" />
-          </div>
-          <p className="text-xs font-extrabold text-[#1E1B4B]">
-            {identity.rt_name} • {identity.rw_name}
-          </p>
-          <p className="text-[10px] text-[#6B2D48] mt-0.5 leading-snug">
-            Siaga keamanan &amp; layanan warga 24 jam
-          </p>
-          <button
-            onClick={() => {
-              router.push("/dashboard/darurat");
-              onClose?.();
-            }}
-            className="mt-2.5 w-full py-1.5 px-3 rounded-full bg-gradient-to-b from-[#FB7185] to-[#EC4899] text-white text-[11px] font-bold shadow-[0_6px_14px_rgba(236,72,153,0.35),inset_0_1px_2px_rgba(255,255,255,0.5)] hover:brightness-105 active:scale-95 transition-all"
-          >
-            Pusat Darurat
-          </button>
-        </div>
+      {/* Bottom Action Pills (Image 2 Style) */}
+      <div className="p-3.5 space-y-2.5 shrink-0 border-t border-white/15 bg-black/5">
+        <button
+          onClick={() => {
+            router.push("/dashboard/darurat");
+            onClose?.();
+          }}
+          className="pill-btn w-full bg-[#EC4899] text-xs justify-start"
+        >
+          <span className="pill-icon-circle text-[#EC4899]">
+            <ShieldCheck className="w-4 h-4 stroke-[2.4]" />
+          </span>
+          <span className="font-bold tracking-wide text-white">
+            Siaga Darurat {identity.rt_name}
+          </span>
+        </button>
 
         <button
           onClick={() => signOut({ callbackUrl: "/login" })}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-2xl text-xs font-bold text-white bg-white/15 hover:bg-white/25 transition-colors"
+          className="pill-btn w-full bg-[#E11D48] text-xs justify-start"
         >
-          <LogOut className="w-3.5 h-3.5" />
-          Keluar ({userRole === "admin" ? "Admin" : "Warga"})
+          <span className="pill-icon-circle text-[#E11D48]">
+            <LogOut className="w-4 h-4 stroke-[2.4]" />
+          </span>
+          <span className="font-bold tracking-wide text-white">
+            Keluar ({userRole === "admin" ? "Admin" : "Warga"})
+          </span>
         </button>
       </div>
     </div>

@@ -100,7 +100,7 @@ export default function DokumentasiSuratView() {
         </div>
 
         {/* Status Tabs */}
-        <div className="flex p-1 bg-white/5 rounded-xl w-fit border border-white/10">
+        <div className="flex flex-wrap gap-1.5 p-1.5 bg-white/5 rounded-2xl w-fit max-w-full border border-white/10">
           {[
             { id: "semua", label: "Semua", icon: Filter },
             { id: "proses", label: "Proses", icon: Clock },

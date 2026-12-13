@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Siren,
   ShieldAlert,
@@ -39,6 +39,8 @@ export default function DaruratView({
 }) {
   const [alerts, setAlerts] = useState<AlertRecord[]>(initialAlerts);
   const [filter, setFilter] = useState("SEMUA");
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   const isAdmin = userRole === "admin";
 
   const totalAktif = alerts.filter((a) => a.status === "AKTIF").length;
@@ -192,10 +194,10 @@ export default function DaruratView({
                       </span>
                       <span className="text-xs text-white/50 flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" />
-                        {new Date(item.createdAt).toLocaleString("id-ID", {
+                        {mounted ? new Date(item.createdAt).toLocaleString("id-ID", {
                           dateStyle: "medium",
                           timeStyle: "short",
-                        })}
+                        }) : "..."}
                       </span>
                     </div>
 

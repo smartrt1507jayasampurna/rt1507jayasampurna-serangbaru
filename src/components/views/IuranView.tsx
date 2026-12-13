@@ -6,7 +6,7 @@ import {
   Receipt, Plus, Search, Edit, Trash2, X, Check, AlertCircle,
   MessageCircle, Download, Filter, Users, CheckCircle2, Clock, Wallet
 } from "lucide-react";
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import GlassCard from "@/components/ui/GlassCard";
 
 export interface IuranPembayaranRecord {
@@ -320,27 +320,163 @@ export default function IuranView({
     return `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;
   };
 
-  const handleExportExcel = () => {
-    const rows = filteredList.map((item, idx) => {
-      const row: Record<string, string | number> = {
-        No: idx + 1,
-        "Nama Warga": item.namaWarga,
-        "No. HP": item.noHp || "-",
-        "Nominal / Bulan": item.nominal,
-      };
-      BULAN_SHORT.forEach((b, i) => {
-        row[b] = item.paidMonthMap.has(i + 1) ? "LUNAS" : "-";
-      });
-      row["Tunggakan (Bulan)"] = item.tunggakanBulan;
-      row["Terakhir Bayar"] = item.lastPayment
-        ? `${BULAN_FULL[item.lastPayment.bulan - 1]} ${item.lastPayment.tahun}`
-        : "Belum Pernah";
-      return row;
+  const handleExportExcel = async () => {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet(`Iuran_${selectedYear}`, {
+      views: [{ showGridLines: true }],
     });
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, `Iuran_${selectedYear}`);
-    XLSX.writeFile(wb, `Rekap_Iuran_Warga_${selectedYear}.xlsx`);
+
+    const thinBorder: Partial<ExcelJS.Borders> = {
+      top: { style: "thin", color: { argb: "FFD1D5DB" } },
+      bottom: { style: "thin", color: { argb: "FFD1D5DB" } },
+      left: { style: "thin", color: { argb: "FFD1D5DB" } },
+      right: { style: "thin", color: { argb: "FFD1D5DB" } },
+    };
+    const rpFormat = '"Rp "#,##0;-"Rp "#,##0;"-"';
+
+    ws.columns = [
+      { width: 6 },
+      { width: 26 },
+      { width: 16 },
+      { width: 16 },
+      ...BULAN_SHORT.map(() => ({ width: 8 })),
+      { width: 14 },
+      { width: 18 },
+      { width: 20 },
+    ];
+
+    ws.mergeCells("A1:O1");
+    ws.getRow(1).height = 28;
+    ws.getCell("A1").value = `LAPORAN REKAPITULASI IURAN WARGA ${selectedYear}`;
+    ws.getCell("A1").font = { name: "Calibri", size: 18, bold: true, color: { argb: "FF1B5E3A" } };
+    ws.getCell("A1").alignment = { vertical: "middle", horizontal: "left" };
+
+    ws.getCell("P1").value = "Tahun:";
+    ws.getCell("P1").font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF374151" } };
+    ws.getCell("P1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F4F6" } };
+    ws.getCell("P1").border = thinBorder;
+    ws.getCell("P1").alignment = { vertical: "middle", horizontal: "right" };
+
+    ws.mergeCells("Q1:S1");
+    ws.getCell("Q1").value = selectedYear;
+    ws.getCell("Q1").font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF111827" } };
+    ws.getCell("Q1").border = thinBorder;
+    ws.getCell("Q1").alignment = { vertical: "middle", horizontal: "center" };
+
+    ws.mergeCells("A2:S2");
+    ws.getRow(2).height = 18;
+    ws.getCell("A2").value = `${identity.rt_name} ${identity.rw_name} ${identity.wilayah_name} • Smart RT`;
+    ws.getCell("A2").font = { name: "Calibri", size: 11, italic: true, color: { argb: "FF4B5563" } };
+
+    ws.mergeCells("A4:S4");
+    ws.getRow(4).height = 24;
+    ws.getCell("A4").value = `DATA PEMBAYARAN IURAN BULANAN (${selectedYear})`;
+    ws.getCell("A4").font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+    ws.getCell("A4").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E5631" } };
+    ws.getCell("A4").alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+
+    const headers = [
+      "NO",
+      "NAMA WARGA",
+      "NO. HP",
+      "NOMINAL/BLN",
+      ...BULAN_SHORT.map((b) => b.toUpperCase()),
+      "TUNGGAKAN",
+      "TERAKHIR BAYAR",
+      "TOTAL TERKUMPUL",
+    ];
+
+    const headerRow = ws.getRow(5);
+    headerRow.height = 22;
+    headers.forEach((h, idx) => {
+      const cell = headerRow.getCell(idx + 1);
+      cell.value = h;
+      cell.font = { name: "Calibri", size: 9.5, bold: true, color: { argb: "FF1F2937" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2EFE6" } };
+      cell.border = thinBorder;
+      cell.alignment = { vertical: "middle", horizontal: idx === 1 ? "left" : "center" };
+    });
+
+    let grandTotalCollected = 0;
+    filteredList.forEach((item, idx) => {
+      const rNum = 6 + idx;
+      const row = ws.getRow(rNum);
+      row.height = 20;
+      grandTotalCollected += item.totalCollectedInYear;
+      const vals: (string | number)[] = [
+        idx + 1,
+        item.namaWarga,
+        item.noHp || "-",
+        item.nominal,
+        ...BULAN_SHORT.map((_, i) => (item.paidMonthMap.has(i + 1) ? "LUNAS" : "-")),
+        item.tunggakanBulan,
+        item.lastPayment ? `${BULAN_FULL[item.lastPayment.bulan - 1]} ${item.lastPayment.tahun}` : "Belum Pernah",
+        item.totalCollectedInYear,
+      ];
+
+      vals.forEach((v, cIdx) => {
+        const cell = row.getCell(cIdx + 1);
+        cell.value = v;
+        cell.border = thinBorder;
+        cell.font = {
+          name: "Calibri",
+          size: 9.5,
+          bold: cIdx === 18,
+          color: {
+            argb:
+              v === "LUNAS"
+                ? "FF047857"
+                : cIdx === 16 && Number(v) > 0
+                ? "FFDC2626"
+                : "FF1F2937",
+          },
+        };
+        if (cIdx === 3 || cIdx === 18) cell.numFmt = rpFormat;
+        cell.alignment = {
+          vertical: "middle",
+          horizontal: cIdx === 1 || cIdx === 2 ? "left" : cIdx === 3 || cIdx === 18 ? "right" : "center",
+        };
+      });
+    });
+
+    const totalRowNum = 6 + filteredList.length;
+    ws.mergeCells(`A${totalRowNum}:Q${totalRowNum}`);
+    ws.getRow(totalRowNum).height = 24;
+    for (let c = 1; c <= 19; c++) {
+      const cell = ws.getRow(totalRowNum).getCell(c);
+      cell.border = {
+        top: { style: "medium", color: { argb: "FF1E5631" } },
+        bottom: { style: "double", color: { argb: "FF1E5631" } },
+        left: { style: "thin", color: { argb: "FFD1D5DB" } },
+        right: { style: "thin", color: { argb: "FFD1D5DB" } },
+      };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF9E7" } };
+    }
+    ws.getCell(`A${totalRowNum}`).value = "TOTAL IURAN TERKUMPUL";
+    ws.getCell(`A${totalRowNum}`).font = { name: "Calibri", size: 10.5, bold: true, color: { argb: "FF111827" } };
+    ws.getCell(`A${totalRowNum}`).alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+
+    ws.getCell(`R${totalRowNum}`).value = `${filteredList.length} Warga`;
+    ws.getCell(`R${totalRowNum}`).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF374151" } };
+    ws.getCell(`R${totalRowNum}`).alignment = { vertical: "middle", horizontal: "center" };
+
+    ws.getCell(`S${totalRowNum}`).value = grandTotalCollected;
+    ws.getCell(`S${totalRowNum}`).numFmt = rpFormat;
+    ws.getCell(`S${totalRowNum}`).font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF1B5E3A" } };
+    ws.getCell(`S${totalRowNum}`).alignment = { vertical: "middle", horizontal: "right" };
+
+    const buffer = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Rekap_Iuran_Warga_${selectedYear}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   if (!mounted) return null;

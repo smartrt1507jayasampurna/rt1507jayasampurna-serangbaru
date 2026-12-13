@@ -35,12 +35,59 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
-                const origError = console.error;
-                console.error = function(...args) {
-                  if (typeof args[0] === 'string' && (args[0].includes('hydrated') || args[0].includes('Hydration') || args[0].includes('hydration') || args[0].includes('bis_skin_checked'))) {
-                    return;
+                var EXTS = ['bis_skin_checked', 'bis_register'];
+                function cleanNode(node) {
+                  if (!node || node.nodeType !== 1) return;
+                  for (var i = 0; i < EXTS.length; i++) {
+                    if (node.hasAttribute && node.hasAttribute(EXTS[i])) {
+                      node.removeAttribute(EXTS[i]);
+                    }
                   }
-                  origError.apply(console, args);
+                }
+                function cleanTree(root) {
+                  if (!root || !root.querySelectorAll) return;
+                  for (var i = 0; i < EXTS.length; i++) {
+                    var els = root.querySelectorAll('[' + EXTS[i] + ']');
+                    for (var j = 0; j < els.length; j++) {
+                      els[j].removeAttribute(EXTS[i]);
+                    }
+                  }
+                }
+                cleanTree(document);
+                if (typeof MutationObserver !== 'undefined') {
+                  var obs = new MutationObserver(function(mutations) {
+                    for (var i = 0; i < mutations.length; i++) {
+                      var m = mutations[i];
+                      if (m.type === 'attributes') {
+                        cleanNode(m.target);
+                      } else if (m.type === 'childList' && m.addedNodes) {
+                        for (var k = 0; k < m.addedNodes.length; k++) {
+                          cleanNode(m.addedNodes[k]);
+                          cleanTree(m.addedNodes[k]);
+                        }
+                      }
+                    }
+                  });
+                  obs.observe(document.documentElement, {
+                    attributes: true,
+                    attributeFilter: EXTS,
+                    childList: true,
+                    subtree: true
+                  });
+                  window.addEventListener('load', function() {
+                    setTimeout(function() { obs.disconnect(); }, 5000);
+                  });
+                }
+                var origError = console.error;
+                console.error = function() {
+                  for (var i = 0; i < arguments.length; i++) {
+                    var a = arguments[i];
+                    var msg = typeof a === 'string' ? a : (a && a.message ? String(a.message) : '');
+                    if (msg.indexOf('hydrated') !== -1 || msg.indexOf('Hydration') !== -1 || msg.indexOf('hydration') !== -1 || msg.indexOf('bis_skin_checked') !== -1) {
+                      return;
+                    }
+                  }
+                  return origError.apply(console, arguments);
                 };
               })();
             `,
