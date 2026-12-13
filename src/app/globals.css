@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4f6fc;
-  --foreground: #0f172a;
-  --portal-indigo: #4f46e5;
-  --portal-violet: #6d28d9;
-  --portal-blue: #2b59ff;
+  --background: #f3f0fa;
+  --cream-canvas: #fbf8f3;
+  --foreground: #1e1b4b;
+  --portal-indigo: #6366f1;
+  --portal-violet: #7c3aed;
+  --portal-blue: #2563eb;
 }
 
 * {
@@ -22,9 +23,67 @@ html, body {
   direction: ltr;
 }
 
-/* Portal Hero Gradient (matching reference mobile portal header) */
+/* 3D Claymorphism Utilities (matching reference UI) */
+.clay-sidebar {
+  background: linear-gradient(180deg, #7d83f8 0%, #6b6ff0 55%, #6658e8 100%);
+  box-shadow: inset -4px 0 14px rgba(30, 27, 75, 0.12);
+}
+
+.clay-card {
+  background: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 1.5rem;
+  box-shadow:
+    0 12px 28px -8px rgba(30, 27, 75, 0.08),
+    0 4px 10px -2px rgba(30, 27, 75, 0.04),
+    inset 0 2px 4px rgba(255, 255, 255, 0.95);
+}
+
+.clay-cream-card {
+  background: linear-gradient(180deg, #fffefb 0%, #fcf8f3 100%);
+  border: 2px solid #ffffff;
+  border-radius: 2rem;
+  box-shadow:
+    0 22px 48px -12px rgba(30, 27, 75, 0.14),
+    0 8px 18px -4px rgba(30, 27, 75, 0.06),
+    inset 0 3px 6px rgba(255, 255, 255, 1);
+}
+
+.clay-pill-input {
+  background: linear-gradient(180deg, #ffffff 0%, #f6f4f0 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 8px 18px -4px rgba(15, 23, 42, 0.08),
+    inset 0 2px 5px rgba(15, 23, 42, 0.04);
+}
+
+.clay-badge-blue {
+  background: linear-gradient(180deg, #408cff 0%, #1d5ee6 100%);
+  box-shadow:
+    0 6px 14px rgba(29, 94, 230, 0.38),
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -3px 5px rgba(15, 23, 42, 0.22);
+}
+
+.clay-btn-blue {
+  background: linear-gradient(180deg, #3282ff 0%, #1654e0 100%);
+  box-shadow:
+    0 12px 24px -4px rgba(22, 84, 224, 0.42),
+    inset 0 2px 4px rgba(255, 255, 255, 0.5),
+    inset 0 -4px 6px rgba(10, 35, 110, 0.28);
+}
+
+.clay-btn-purple {
+  background: linear-gradient(180deg, #9b72ff 0%, #6d3ee8 100%);
+  box-shadow:
+    0 10px 20px -4px rgba(109, 62, 232, 0.42),
+    inset 0 2px 3px rgba(255, 255, 255, 0.5),
+    inset 0 -3px 5px rgba(46, 16, 101, 0.25);
+}
+
+/* Portal Hero Gradient */
 .portal-hero-gradient {
-  background: linear-gradient(135deg, #2b59ff 0%, #4f46e5 52%, #6d28d9 100%);
+  background: linear-gradient(135deg, #6d73f6 0%, #635ee8 52%, #7c3aed 100%);
   position: relative;
   overflow: hidden;
 }

@@ -3,16 +3,18 @@
 import { useState, useEffect, useSyncExternalStore } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { Lock, User, LogIn } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Lock, User, Eye, EyeOff, ArrowRight, HelpCircle } from "lucide-react";
 import InstallPwaButton from "@/components/ui/InstallPwaButton";
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 
 export default function LoginForm() {
   const router = useRouter();
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [form, setForm] = useState({ username: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showForgotHelp, setShowForgotHelp] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [identity, setIdentity] = useState({
@@ -69,23 +71,24 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden bg-[#f4f6fc]">
-      {/* Subtle Top Gradient Accent */}
-      <div className="portal-hero-gradient absolute top-0 inset-x-0 h-72 rounded-b-[40px] shadow-md" />
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden bg-gradient-to-br from-[#DCE3FF] via-[#ECE7FF] to-[#FBF3EC]">
+      {/* Soft Pastel 3D Ambient Orbs */}
+      <div className="pointer-events-none absolute -top-24 -left-20 w-72 h-72 rounded-full bg-gradient-to-br from-[#818CF8]/35 to-[#6366F1]/10 blur-2xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-16 w-80 h-80 rounded-full bg-gradient-to-tr from-[#FBCFE8]/45 to-[#FDE68A]/30 blur-2xl" />
 
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45 }}
-        className="w-full max-w-md relative z-10"
+        className="w-full max-w-[420px] relative z-10"
       >
-        {/* Logo/Header */}
-        <div className="text-center mb-6">
+        {/* Top Floating 3D Clay Emblem */}
+        <div className="flex flex-col items-center text-center -mb-10 relative z-20">
           <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", delay: 0.1 }}
-            className="inline-flex items-center justify-center w-24 h-24 mb-3 rounded-full bg-white/20 border-4 border-white/80 shadow-xl overflow-hidden"
+            className="w-24 h-24 rounded-full bg-white p-1.5 border-4 border-white shadow-[0_14px_30px_rgba(37,99,235,0.22),inset_0_2px_4px_rgba(255,255,255,1)] overflow-hidden"
           >
             <img
               src={identity.logo_url}
@@ -93,75 +96,111 @@ export default function LoginForm() {
               className="w-full h-full object-cover rounded-full"
             />
           </motion.div>
-          <h1 className="text-3xl font-extrabold tracking-wide uppercase text-white drop-shadow-xs">
-            {identity.app_title}
-          </h1>
-          <p className="text-white/85 text-xs font-semibold tracking-widest mt-1 uppercase">
-            {identity.rt_name} • {identity.rw_name} • {identity.wilayah_name}
-          </p>
         </div>
 
-        {/* Login Card */}
-        <div className="bg-white rounded-3xl shadow-xl shadow-indigo-950/10 border border-slate-100 p-6 sm:p-8">
+        {/* Warm Cream 3D Clay Card (matching second reference image) */}
+        <div className="clay-cream-card pt-14 pb-7 px-5 sm:px-8">
           <div className="text-center mb-6">
-            <h2 className="text-xl font-bold text-slate-900">Masuk ke Portal Warga</h2>
-            <p className="text-xs text-slate-500 mt-1">
-              Gunakan akun warga atau pengurus RT Anda
+            <h1 className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#1E1B4B]">
+              {identity.app_title}
+            </h1>
+            <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#6366F1] mt-1">
+              {identity.rt_name} • {identity.rw_name} • {identity.wilayah_name}
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider mb-1.5 text-slate-600">
-                Username
-              </label>
-              <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input
-                  type="text"
-                  className="glass-input w-full pl-11 pr-4 py-3.5 rounded-2xl text-sm"
-                  placeholder="Masukkan username"
-                  value={form.username}
-                  onChange={(e) => setForm({ ...form, username: e.target.value })}
-                  required
-                />
+            {/* Username Pill Input with 3D Cobalt Icon Badge */}
+            <div className="clay-pill-input rounded-full h-14 sm:h-[60px] flex items-center pl-1.5 pr-5 gap-3.5 transition-all focus-within:ring-2 focus-within:ring-blue-500/30">
+              <div className="clay-badge-blue w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shrink-0">
+                <User className="w-5 h-5 stroke-[2.4]" />
               </div>
+              <input
+                type="text"
+                aria-label="Username"
+                className="w-full bg-transparent text-sm sm:text-base font-semibold text-slate-700 placeholder:text-slate-400 placeholder:font-medium outline-none"
+                placeholder="Username"
+                value={form.username}
+                onChange={(e) => setForm({ ...form, username: e.target.value })}
+                required
+              />
             </div>
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider mb-1.5 text-slate-600">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input
-                  type="password"
-                  className="glass-input w-full pl-11 pr-4 py-3.5 rounded-2xl text-sm"
-                  placeholder="Masukkan password"
-                  value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  required
-                />
+
+            {/* Password Pill Input with 3D Cobalt Icon Badge + Eye Toggle */}
+            <div className="clay-pill-input rounded-full h-14 sm:h-[60px] flex items-center pl-1.5 pr-4 gap-3.5 transition-all focus-within:ring-2 focus-within:ring-blue-500/30">
+              <div className="clay-badge-blue w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shrink-0">
+                <Lock className="w-5 h-5 stroke-[2.4]" />
               </div>
+              <input
+                type={showPassword ? "text" : "password"}
+                aria-label="Password"
+                className="w-full bg-transparent text-sm sm:text-base font-semibold text-slate-700 placeholder:text-slate-400 placeholder:font-medium outline-none"
+                placeholder="Password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Sembunyikan Password" : "Lihat Password"}
+                className="p-1.5 rounded-full text-slate-700 hover:text-blue-600 hover:bg-slate-100 transition-colors shrink-0"
+              >
+                {showPassword ? (
+                  <EyeOff className="w-5 h-5 stroke-[2.2]" />
+                ) : (
+                  <Eye className="w-5 h-5 stroke-[2.2]" />
+                )}
+              </button>
             </div>
+
+            {/* Forgot Password Link (matching right-aligned blue link in image 2) */}
+            <div className="flex justify-end px-1">
+              <button
+                type="button"
+                onClick={() => setShowForgotHelp((prev) => !prev)}
+                className="text-xs sm:text-sm font-bold text-[#1D4ED8] hover:text-blue-800 transition-colors"
+              >
+                Lupa Password?
+              </button>
+            </div>
+
+            <AnimatePresence>
+              {showForgotHelp && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-blue-50 border border-blue-100 text-xs text-blue-800">
+                    <HelpCircle className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                    <span>
+                      Silakan hubungi <strong>Ketua RT / Admin</strong> untuk mengatur ulang username atau password akun warga Anda.
+                    </span>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {error && (
               <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-rose-600 text-xs font-semibold text-center p-3 rounded-xl bg-rose-50 border border-rose-200"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-rose-600 text-xs font-bold text-center p-3 rounded-2xl bg-rose-50 border border-rose-200"
               >
                 {error}
               </motion.div>
             )}
 
+            {/* 3D Clay Pill Login Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-2xl font-bold text-sm sm:text-base text-white shadow-lg shadow-indigo-500/25 hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-60"
-              style={{ background: "linear-gradient(135deg, #2B59FF 0%, #4F46E5 52%, #6D28D9 100%)" }}
+              className="clay-btn-blue w-full h-14 sm:h-[58px] rounded-full font-extrabold text-base sm:text-lg text-white flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all disabled:opacity-60 mt-1"
             >
-              <LogIn className="w-4 h-4" />
-              {loading ? "Memproses..." : "Masuk Portal"}
+              <span>{loading ? "Memproses..." : "Login"}</span>
+              {!loading && <ArrowRight className="w-5 h-5 stroke-[2.6]" />}
             </button>
           </form>
 
