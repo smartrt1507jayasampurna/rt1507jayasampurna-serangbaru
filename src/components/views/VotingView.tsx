@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Pencil, Trash2, X, Users, UserCheck, Vote, BarChart3, History, CheckCircle, ImageIcon, Upload } from "lucide-react";
 import GlassCard from "@/components/ui/GlassCard";
+import { useIdentity } from "@/lib/useIdentity";
 
 interface Candidate { id: string; noUrut: number; nama: string; visi: string; misi: string; fotoUrl?: string; votes: number; }
 interface Voter { id: string; nama: string; nik: string; hasVoted: boolean; }
@@ -21,6 +22,7 @@ const tabs = [
 export default function VotingView() {
   const { data: session } = useSession();
   const isAdmin = (session?.user as { role?: string })?.role === "admin";
+  const identity = useIdentity();
 
   const [activeTab, setActiveTab] = useState("paslon");
   const [candidates, setCandidates] = useState<Candidate[]>([]);
@@ -41,6 +43,7 @@ export default function VotingView() {
 
   // Vote booth
   const [searchNik, setSearchNik] = useState("");
+  const [hasSearchedNik, setHasSearchedNik] = useState(false);
   const [voterSearch, setVoterSearch] = useState("");
   const [foundVoter, setFoundVoter] = useState<Voter | null>(null);
   const [confirmVote, setConfirmVote] = useState<string | null>(null);
@@ -159,9 +162,30 @@ export default function VotingView() {
   };
 
   // --- Vote ---
-  const handleSearch = () => {
-    const found = voters.find(v => v.nik === searchNik.trim());
-    setFoundVoter(found || null);
+  const handleSearch = async () => {
+    const q = searchNik.trim();
+    if (!q) {
+      setFoundVoter(null);
+      setHasSearchedNik(false);
+      return;
+    }
+    setHasSearchedNik(true);
+    if (isAdmin) {
+      const found = voters.find(v => v.nik === q);
+      setFoundVoter(found || null);
+      return;
+    }
+    try {
+      const res = await fetch(`/api/voting/voters?nik=${encodeURIComponent(q)}`);
+      if (res.ok) {
+        const data = await res.json();
+        setFoundVoter(data || null);
+      } else {
+        setFoundVoter(null);
+      }
+    } catch {
+      setFoundVoter(null);
+    }
   };
 
   const submitVote = async () => {
@@ -171,7 +195,7 @@ export default function VotingView() {
     try {
       await fetch("/api/voting/vote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voterId: foundVoter.id, candidateId: confirmVote }) });
       await refresh();
-      setConfirmVote(null); setFoundVoter(null); setSearchNik("");
+      setConfirmVote(null); setFoundVoter(null); setSearchNik(""); setHasSearchedNik(false);
       setShowVoteSuccess(true); setTimeout(() => setShowVoteSuccess(false), 4000);
     } finally { setLoading(false); }
   };
@@ -246,7 +270,13 @@ export default function VotingView() {
           {activeTab === "pemilih" && (
             <div className="space-y-4">
               <div className="relative">
-                <input type="text" className="glass-input w-full pl-12 pr-4 py-3.5 rounded-2xl text-base" placeholder="Cari pemilih (nama atau NIK)..." value={voterSearch} onChange={e => setVoterSearch(e.target.value)} />
+                <input
+                  type="text"
+                  className="glass-input w-full pl-12 pr-4 py-3.5 rounded-2xl text-base"
+                  placeholder={isAdmin ? "Cari pemilih (nama atau NIK)..." : "Cari nama pemilih..."}
+                  value={voterSearch}
+                  onChange={e => setVoterSearch(e.target.value)}
+                />
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40"><Users size={18} /></div>
               </div>
               <GlassCard>
@@ -255,16 +285,21 @@ export default function VotingView() {
                     <thead>
                       <tr className="border-b border-white/10 text-white/60 text-xs uppercase">
                         <th className="pb-3 pr-4">Nama</th>
-                        <th className="pb-3 pr-4">NIK</th>
+                        {isAdmin && <th className="pb-3 pr-4">NIK</th>}
                         <th className="pb-3 pr-4">Status</th>
                         {isAdmin && <th className="pb-3 text-right">Aksi</th>}
                       </tr>
                     </thead>
                     <tbody>
-                      {voters.filter(v => v.nama.toLowerCase().includes(voterSearch.toLowerCase()) || v.nik.includes(voterSearch)).map(v => (
+                      {voters
+                        .filter(v =>
+                          v.nama.toLowerCase().includes(voterSearch.toLowerCase()) ||
+                          (isAdmin && v.nik.includes(voterSearch))
+                        )
+                        .map(v => (
                         <tr key={v.id} className="border-b border-white/5 hover:bg-white/5 transition-colors">
                         <td className="py-3 font-medium pr-4">{v.nama}</td>
-                        <td className="py-3 text-sm font-mono pr-4">{v.nik}</td>
+                        {isAdmin && <td className="py-3 text-sm font-mono pr-4">{v.nik}</td>}
                         <td className="py-3 pr-4">
                           <span className={`text-[10px] uppercase px-2 py-0.5 rounded-full border font-semibold ${v.hasVoted ? "bg-green-500/20 text-green-300 border-green-500/30" : "bg-yellow-500/20 text-yellow-300 border-yellow-500/30"}`}>
                             {v.hasVoted ? "Sudah Memilih" : "Belum Memilih"}
@@ -280,7 +315,7 @@ export default function VotingView() {
                         )}
                       </tr>
                     ))}
-                      {voters.length === 0 && <tr><td colSpan={4} className="py-10 text-center text-white/40 text-sm">Belum ada data pemilih</td></tr>}
+                      {voters.length === 0 && <tr><td colSpan={isAdmin ? 4 : 2} className="py-10 text-center text-white/40 text-sm">Belum ada data pemilih</td></tr>}
                     </tbody>
                   </table>
                 </div>
@@ -302,7 +337,7 @@ export default function VotingView() {
               <GlassCard>
                 <h3 className="font-semibold mb-3">Verifikasi NIK Pemilih</h3>
                 <div className="flex gap-2">
-                  <input type="text" className={`${inputClass} flex-1`} placeholder="Masukkan NIK terdaftar" value={searchNik} onChange={e => setSearchNik(e.target.value)} onKeyDown={e => e.key === "Enter" && handleSearch()} />
+                  <input type="text" className={`${inputClass} flex-1`} placeholder="Masukkan NIK terdaftar" value={searchNik} onChange={e => { setSearchNik(e.target.value); setHasSearchedNik(false); }} onKeyDown={e => e.key === "Enter" && handleSearch()} />
                   <button onClick={handleSearch} className="px-6 py-3.5 rounded-2xl bg-blue-500 hover:bg-blue-600 text-base font-bold transition-all shadow-lg">Cari</button>
                 </div>
                 {foundVoter !== null && (
@@ -310,7 +345,7 @@ export default function VotingView() {
                     {foundVoter.hasVoted ? `❌ ${foundVoter.nama} sudah memberikan suara.` : `✅ ${foundVoter.nama} - Status valid, silakan pilih kandidat.`}
                   </div>
                 )}
-                {foundVoter === null && searchNik && <p className="mt-3 text-sm text-red-300">❌ NIK tidak terdaftar dalam daftar pemilih.</p>}
+                {foundVoter === null && hasSearchedNik && searchNik && <p className="mt-3 text-sm text-red-300">❌ NIK tidak terdaftar dalam daftar pemilih.</p>}
               </GlassCard>
               {foundVoter && !foundVoter.hasVoted && (
                 <div className="grid grid-cols-1 gap-3">
@@ -378,8 +413,8 @@ export default function VotingView() {
             <div className="space-y-6">
               <GlassCard className="overflow-hidden">
                 <div className="text-center border-b border-white/10 pb-6 mb-6">
-                  <h3 className="text-lg font-bold">Laporan Rekapitulasi Hasil Pemilihan Ketua RT 04 RW 016</h3>
-                  <p className="text-white/50 text-sm mt-1">Sistem Manajemen SMART RT</p>
+                  <h3 className="text-lg font-bold">Laporan Rekapitulasi Hasil Pemilihan Ketua {identity.rt_name} {identity.rw_name}</h3>
+                  <p className="text-white/50 text-sm mt-1">Sistem Manajemen {identity.app_title}</p>
                   {isAdmin && (
                     <div className="mt-4 flex justify-center items-center gap-3">
                       <label className="text-sm text-white/70">Set Tanggal Pemilihan:</label>
@@ -401,7 +436,7 @@ export default function VotingView() {
                   <div className="space-y-3">
                     <div className="flex justify-between border-b border-white/5 pb-2">
                       <span className="text-white/50">Nama Kegiatan</span>
-                      <span className="font-medium text-right">Pemilihan Ketua RT 04</span>
+                      <span className="font-medium text-right">Pemilihan Ketua {identity.rt_name}</span>
                     </div>
                     <div className="flex justify-between border-b border-white/5 pb-2">
                       <span className="text-white/50">Hari / Tanggal</span>
@@ -449,8 +484,8 @@ export default function VotingView() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-10 mt-12 text-center text-sm italic">
-                  <div className="pt-20 border-t border-white/20">Ketua RW 016</div>
-                  <div className="pt-20 border-t border-white/20">Ketua RT 04</div>
+                  <div className="pt-20 border-t border-white/20">Ketua {identity.rw_name}</div>
+                  <div className="pt-20 border-t border-white/20">Ketua {identity.rt_name}</div>
                 </div>
 
                 {isAdmin && (
@@ -485,14 +520,14 @@ export default function VotingView() {
                               <img src="/logo-bekasi.png" style="width: 80px; height: auto;" />
                             </td>
                             <td style="text-align: center; vertical-align: middle;">
-                              <h1 style="font-size: 20px; margin: 0;">LAPORAN REKAPITULASI HASIL PEMILIHAN KETUA RT 04 RW 016</h1>
-                              <p style="margin: 5px 0 0 0;">SMART RT - Digital Voting System</p>
+                              <h1 style="font-size: 20px; margin: 0;">LAPORAN REKAPITULASI HASIL PEMILIHAN KETUA ${identity.rt_name} ${identity.rw_name}</h1>
+                              <p style="margin: 5px 0 0 0;">${identity.app_title} - Digital Voting System</p>
                             </td>
                             <td style="width: 100px;"></td>
                           </tr>
                         </table>
                         <table class="info-table">
-                          <tr><td width="150">Nama Kegiatan</td><td>: Pemilihan Ketua RT 04</td></tr>
+                          <tr><td width="150">Nama Kegiatan</td><td>: Pemilihan Ketua ${identity.rt_name}</td></tr>
                           <tr><td>Hari / Tanggal</td><td>: ${new Date(electionDate).toLocaleDateString("id-ID", { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</td></tr>
                           <tr><td>Metode</td><td>: Pemilihan secara Digital (eVote)</td></tr>
                           <tr><td>Total Pemilih</td><td>: ${voters.length} Orang</td></tr>
@@ -506,8 +541,8 @@ export default function VotingView() {
                         <div style="text-align: right; margin-top: 40px;">Bekasi, ${date}</div>
                         <table class="footer">
                           <tr>
-                            <td>Mengetahui,<br/>Ketua RW 016<br/><br/><br/><br/>( ........................... )</td>
-                            <td>Hormat kami,<br/>Ketua RT 04<br/><br/><br/><br/>( ........................... )</td>
+                            <td>Mengetahui,<br/>Ketua ${identity.rw_name}<br/><br/><br/><br/>( ........................... )</td>
+                            <td>Hormat kami,<br/>Ketua ${identity.rt_name}<br/><br/><br/><br/>( ........................... )</td>
                           </tr>
                         </table>
                       </body></html>

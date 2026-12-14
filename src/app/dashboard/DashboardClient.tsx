@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import PanicButtonModal from "@/components/panic/PanicButtonModal";
 import ActiveAlertBanner from "@/components/panic/ActiveAlertBanner";
+import { useIdentity } from "@/lib/useIdentity";
 
 const PAGE_TITLES: Record<string, string> = {
   "/dashboard": "Dashboard",
@@ -27,12 +28,13 @@ const PAGE_TITLES: Record<string, string> = {
   "/dashboard/voting": "E-Voting RT",
   "/dashboard/galeri": "Galeri Kegiatan",
   "/dashboard/pengaturan": "Pengaturan RT",
+  "/dashboard/log": "Log Aktivitas",
 };
 
-function getPageTitle(pathname: string): string {
+function getPageTitle(pathname: string, fallbackTitle: string): string {
   if (PAGE_TITLES[pathname]) return PAGE_TITLES[pathname];
   if (pathname.startsWith("/dashboard/surat")) return "Layanan Surat";
-  return "Smart RT";
+  return fallbackTitle;
 }
 
 export default function DashboardClient({
@@ -45,6 +47,7 @@ export default function DashboardClient({
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  const identity = useIdentity();
   const userRole = (session?.user as { role?: string } | undefined)?.role || "warga";
   const userName = session?.user?.name || "Warga RT";
   const isHome = pathname === "/dashboard";
@@ -139,10 +142,10 @@ export default function DashboardClient({
               </button>
               <div className="min-w-0">
                 <h1 className="text-base sm:text-lg font-extrabold leading-tight text-white truncate">
-                  {getPageTitle(pathname)}
+                  {getPageTitle(pathname, identity.app_title)}
                 </h1>
                 <p className="text-[11px] text-white/85 hidden sm:block">
-                  Portal Digital Warga • Smart RT
+                  Portal Digital Warga • {identity.app_title} ({identity.rt_name})
                 </p>
               </div>
             </div>

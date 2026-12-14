@@ -36,6 +36,7 @@ export default function WargaView({ initialWarga = [], userRole }: { initialWarg
   const [loading, setLoading] = useState(false);
   const [isViewOnly, setIsViewOnly] = useState(false);
   const isAdmin = userRole === "admin";
+  const canAddWarga = userRole === "admin" || userRole === "sekretaris";
 
   const [familyMembers, setFamilyMembers] = useState<Warga[]>([]);
 
@@ -249,7 +250,7 @@ export default function WargaView({ initialWarga = [], userRole }: { initialWarg
           <h2 className="text-2xl font-bold flex items-center gap-2"><Users className="w-6 h-6 text-blue-400" /> Data Warga</h2>
           <p className="text-white/60 text-sm mt-1">{wargaList.length} warga terdaftar</p>
         </div>
-        {isAdmin && (
+        {canAddWarga && (
           <button onClick={openAdd} className="flex items-center gap-3 px-6 py-3 rounded-2xl text-base font-bold text-white transition-all shadow-lg shadow-indigo-500/30" style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}>
             <Plus className="w-4 h-4" /> Tambah Warga
           </button>

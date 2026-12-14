@@ -13,9 +13,11 @@ import {
   Clock,
   Send,
   ExternalLink,
+  Trash2,
 } from "lucide-react";
 import GlassCard from "@/components/ui/GlassCard";
 import { generateWhatsAppLink } from "@/lib/whatsapp";
+import { useIdentity } from "@/lib/useIdentity";
 
 interface AlertRecord {
   id: string;
@@ -41,6 +43,7 @@ export default function DaruratView({
   const [filter, setFilter] = useState("SEMUA");
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
+  const identity = useIdentity();
   const isAdmin = userRole === "admin";
 
   const totalAktif = alerts.filter((a) => a.status === "AKTIF").length;
@@ -61,6 +64,23 @@ export default function DaruratView({
       }
     } catch (e) {
       alert("Gagal memperbarui status");
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Yakin ingin menghapus riwayat sinyal darurat ini?")) return;
+    try {
+      const res = await fetch(`/api/panic?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setAlerts((prev) => prev.filter((a) => a.id !== id));
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || "Gagal menghapus sinyal darurat");
+      }
+    } catch {
+      alert("Terjadi kesalahan saat menghapus sinyal darurat");
     }
   };
 
@@ -107,7 +127,7 @@ export default function DaruratView({
             Pusat Komando Darurat & Panic Button
           </h2>
           <p className="text-sm text-white/60 mt-1">
-            Monitoring sinyal darurat warga RT 04 & integrasi respon cepat via WhatsApp
+            Monitoring sinyal darurat warga {identity.rt_name} &amp; integrasi respon cepat via WhatsApp
           </p>
         </div>
       </div>
@@ -164,10 +184,10 @@ export default function DaruratView({
             const waUrl = item.noHp
               ? generateWhatsAppLink(
                   item.noHp,
-                  `Halo ${item.namaPelapor}, kami dari Pengurus RT 04 telah merespons sinyal darurat Anda (${item.kategori}). Petugas sedang bergerak ke lokasi.`
+                  `Halo ${item.namaPelapor}, kami dari Pengurus ${identity.rt_name} telah merespons sinyal darurat Anda (${item.kategori}). Petugas sedang bergerak ke lokasi.`
                 )
               : `https://wa.me/?text=${encodeURIComponent(
-                  `Halo ${item.namaPelapor}, kami dari Pengurus RT 04 merespons sinyal darurat Anda (${item.kategori}).`
+                  `Halo ${item.namaPelapor}, kami dari Pengurus ${identity.rt_name} merespons sinyal darurat Anda (${item.kategori}).`
                 )}`;
 
             return (
@@ -275,6 +295,18 @@ export default function DaruratView({
                       <CheckCircle className="w-4 h-4 text-emerald-400" />
                       {item.status === "SELESAI" ? "Selesai ✓" : "Selesai"}
                     </button>
+
+                    {/* 4. Tombol Delete (Khusus Admin) */}
+                    {isAdmin && (
+                      <button
+                        onClick={() => handleDelete(item.id)}
+                        title="Hapus Riwayat Darurat"
+                        className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition-all shadow-md shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        <span>Hapus</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </GlassCard>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logSessionActivity } from "@/lib/activity-log";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 
@@ -27,6 +28,11 @@ export async function PUT(req: NextRequest, { params }: { params: any }) {
   }
 
   const item = await prisma.inventaris.update({ where: { id }, data: { nama, jumlah, fotoUrl } });
+  await logSessionActivity(session, {
+    action: "UPDATE_INVENTARIS",
+    module: "Inventaris",
+    description: `Memperbarui barang inventaris: ${item.nama} (${item.jumlah} unit)`,
+  });
   return NextResponse.json(item);
 }
 
@@ -36,6 +42,11 @@ export async function DELETE(_req: NextRequest, { params }: { params: any }) {
     return NextResponse.json({ error: "Forbidden: Hanya admin yang dapat menghapus barang inventaris" }, { status: 403 });
   }
   const { id } = await params;
-  await prisma.inventaris.delete({ where: { id } });
+  const deleted = await prisma.inventaris.delete({ where: { id } });
+  await logSessionActivity(session, {
+    action: "DELETE_INVENTARIS",
+    module: "Inventaris",
+    description: `Menghapus barang inventaris: ${deleted.nama}`,
+  });
   return NextResponse.json({ ok: true });
 }

@@ -7,6 +7,8 @@ import {
   generateWhatsAppLink,
   sendFonnteMessage,
 } from "@/lib/whatsapp";
+import { getServerIdentity } from "@/lib/identity";
+import { logSessionActivity } from "@/lib/activity-log";
 
 export async function GET(req: Request) {
   try {
@@ -33,13 +35,14 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
+    const identity = await getServerIdentity();
     const body = await req.json();
     const { namaPelapor, lokasi, kategori, keterangan, gpsCoords, noHp } = body;
 
     const alert = await prisma.panicAlert.create({
       data: {
         namaPelapor: namaPelapor || session?.user?.name || "Warga Anonim",
-        lokasi: lokasi || "Wilayah RT 04",
+        lokasi: lokasi || `Wilayah ${identity.rt_name}`,
         kategori: kategori || "Keamanan",
         keterangan: keterangan || "",
         gpsCoords: gpsCoords || "",
@@ -76,6 +79,8 @@ export async function POST(req: Request) {
         dateStyle: "long",
         timeStyle: "short",
       }),
+      rtName: identity.rt_name,
+      appTitle: identity.app_title,
     });
 
     // Direct WhatsApp Link untuk RT dan Satpam
@@ -87,6 +92,12 @@ export async function POST(req: Request) {
       if (waRt) sendFonnteMessage(waRt, formattedMessage, fonnteToken).catch(console.error);
       if (waSatpam) sendFonnteMessage(waSatpam, formattedMessage, fonnteToken).catch(console.error);
     }
+
+    await logSessionActivity(session, {
+      action: "CREATE_DARURAT",
+      module: "Pusat Darurat",
+      description: `Mengirim sinyal darurat (${alert.kategori}) dari ${alert.lokasi}`,
+    });
 
     return NextResponse.json({
       success: true,
@@ -119,9 +130,51 @@ export async function PUT(req: Request) {
       },
     });
 
+    await logSessionActivity(session, {
+      action: "UPDATE_DARURAT",
+      module: "Pusat Darurat",
+      description: `Mengubah status sinyal darurat (${updated.kategori} - ${updated.namaPelapor}) menjadi ${status}`,
+    });
+
     return NextResponse.json({ success: true, alert: updated });
   } catch (error: any) {
     console.error("Gagal mengupdate status Panic Alert:", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session || (session.user as any)?.role !== "admin") {
+      return NextResponse.json(
+        { error: "Forbidden: Hanya admin yang dapat menghapus riwayat sinyal darurat" },
+        { status: 403 }
+      );
+    }
+
+    const { searchParams } = new URL(req.url);
+    let id = searchParams.get("id");
+    if (!id) {
+      const body = await req.json().catch(() => ({}));
+      id = body?.id;
+    }
+
+    if (!id) {
+      return NextResponse.json({ error: "ID sinyal darurat wajib diisi" }, { status: 400 });
+    }
+
+    const deleted = await prisma.panicAlert.delete({ where: { id } });
+
+    await logSessionActivity(session, {
+      action: "DELETE_DARURAT",
+      module: "Pusat Darurat",
+      description: `Menghapus riwayat sinyal darurat (${deleted.kategori} - ${deleted.namaPelapor})`,
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    console.error("Gagal menghapus Panic Alert:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }

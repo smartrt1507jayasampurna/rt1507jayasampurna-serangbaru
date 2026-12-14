@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { safeIsoDate } from "@/lib/date";
+import { logSessionActivity } from "@/lib/activity-log";
 
 export const dynamic = "force-dynamic";
 
@@ -43,9 +44,10 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || (session.user as any)?.role !== "admin") {
+    const role = (session?.user as any)?.role;
+    if (!session || (role !== "admin" && role !== "bendahara")) {
       return NextResponse.json(
-        { error: "Forbidden: Hanya admin/bendahara yang dapat menambah data iuran" },
+        { error: "Forbidden: Hanya admin atau bendahara yang dapat menambah data iuran" },
         { status: 403 }
       );
     }
@@ -73,6 +75,12 @@ export async function POST(req: NextRequest) {
       include: {
         pembayaran: true,
       },
+    });
+
+    await logSessionActivity(session, {
+      action: "CREATE_IURAN",
+      module: "Iuran Warga",
+      description: `Menambahkan warga wajib iuran: ${namaWarga} (Rp ${nominal.toLocaleString("id-ID")}/bulan)`,
     });
 
     return NextResponse.json({

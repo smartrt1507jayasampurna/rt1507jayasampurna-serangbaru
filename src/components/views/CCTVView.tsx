@@ -20,6 +20,7 @@ import GlassCard from "@/components/ui/GlassCard";
 import CCTVPlayer from "@/components/cctv/CCTVPlayer";
 import CCTVModal, { CCTVData } from "@/components/cctv/CCTVModal";
 import { generateWhatsAppLink } from "@/lib/whatsapp";
+import { useIdentity } from "@/lib/useIdentity";
 
 export interface CameraRecord {
   id: string;
@@ -43,6 +44,7 @@ export default function CCTVView({
   userRole = "warga",
   satpamPhone = "081298765432",
 }: CCTVViewProps) {
+  const identity = useIdentity();
   const [cameras, setCameras] = useState<CameraRecord[]>(initialCameras);
   const [viewMode, setViewMode] = useState<"grid" | "single">("grid");
   const [selectedCamIndex, setSelectedCamIndex] = useState(0);
@@ -104,7 +106,7 @@ export default function CCTVView({
   const waSatpamUrl = satpamPhone
     ? generateWhatsAppLink(
         satpamPhone,
-        "Halo Pos Satpam RT 04, saya ingin mengonfirmasi situasi keamanan di lingkungan."
+        `Halo Pos Satpam ${identity.rt_name}, saya ingin mengonfirmasi situasi keamanan di lingkungan.`
       )
     : null;
 
@@ -117,10 +119,10 @@ export default function CCTVView({
             <span className="p-2.5 rounded-2xl bg-blue-600/20 border border-blue-500/30 text-blue-400">
               <Video className="w-6 h-6 animate-pulse" />
             </span>
-            CCTV Lingkungan & Pemantauan Keamanan RT 04
+            CCTV Lingkungan & Pemantauan Keamanan {identity.rt_name}
           </h2>
           <p className="text-sm text-white/60 mt-1">
-            Monitoring terpadu 24 jam real-time situasi keamanan dan fasilitas umum warga RT 04
+            Monitoring terpadu 24 jam real-time situasi keamanan dan fasilitas umum warga {identity.rt_name}
           </p>
         </div>
 

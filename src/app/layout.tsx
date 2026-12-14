@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
+import { getServerIdentity } from "@/lib/identity";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -12,16 +13,20 @@ export const viewport: Viewport = {
   themeColor: "#4F46E5",
 };
 
-export const metadata: Metadata = {
-  title: "SMART RT - Citizen Management System",
-  description: "Sistem Manajemen Warga RT yang Modern dan Terintegrasi",
-  manifest: "/manifest.json",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "SMART RT",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const identity = await getServerIdentity();
+  return {
+    title: `${identity.app_title} - ${identity.rt_name} ${identity.rw_name}`,
+    description: `Sistem Manajemen Warga ${identity.rt_name} ${identity.rw_name} ${identity.wilayah_name} yang Modern dan Terintegrasi`,
+    manifest: "/manifest.json",
+    icons: identity.logo_url ? [{ rel: "icon", url: identity.logo_url }] : undefined,
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "default",
+      title: identity.app_title,
+    },
+  };
+}
 
 export default function RootLayout({
   children,

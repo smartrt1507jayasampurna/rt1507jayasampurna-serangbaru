@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { logSessionActivity } from "@/lib/activity-log";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -21,8 +22,9 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session || (session.user as any)?.role !== "admin") {
-    return NextResponse.json({ error: "Forbidden: Hanya admin yang dapat menambah data warga" }, { status: 403 });
+  const role = (session?.user as any)?.role;
+  if (!session || (role !== "admin" && role !== "sekretaris")) {
+    return NextResponse.json({ error: "Forbidden: Hanya admin atau sekretaris yang dapat menambah data warga" }, { status: 403 });
   }
   const body = await req.json();
   
@@ -89,6 +91,12 @@ export async function POST(req: NextRequest) {
         golonganDarah: wargaData.golonganDarah || "-",
         kartuKeluargaId: kk.id
       }
+    });
+
+    await logSessionActivity(session, {
+      action: "CREATE_WARGA",
+      module: "Data Warga",
+      description: `Menambahkan warga baru: ${warga.nama} (KK: ${kk.noKK})`,
     });
 
     return NextResponse.json({ success: true, id: warga.id });

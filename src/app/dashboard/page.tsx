@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import DashboardView from "@/components/views/DashboardView";
 import { safeIsoDate } from "@/lib/date";
+import { getServerIdentity } from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -32,17 +33,8 @@ export default async function DashboardPage() {
   const currentUserId = (session?.user as any)?.id || session?.user?.name || "";
   const userName = session?.user?.name || "";
 
-  // Deteksi logo secara cerdas
-  const isRt11 =
-    (process.env.NEXT_PUBLIC_RT_NAME && process.env.NEXT_PUBLIC_RT_NAME.includes("11")) ||
-    (process.env.NEXT_PUBLIC_LOGO_URL && process.env.NEXT_PUBLIC_LOGO_URL.includes("11")) ||
-    (process.env.VERCEL_PROJECT_NAME && process.env.VERCEL_PROJECT_NAME.includes("11")) ||
-    (process.env.NEXTAUTH_URL && process.env.NEXTAUTH_URL.includes("11")) ||
-    (process.env.VERCEL_URL && process.env.VERCEL_URL.includes("11")) ||
-    (process.env.DATABASE_URL && (process.env.DATABASE_URL.includes("supabase") || process.env.DATABASE_URL.includes("postgres"))) ||
-    (process.env.DIRECT_URL && process.env.DIRECT_URL.includes("supabase"));
-
-  let initialLogo = process.env.NEXT_PUBLIC_LOGO_URL || (isRt11 ? "/images/logo-rt11.jpg" : "/images/logo-rt.png");
+  const serverIdentity = await getServerIdentity();
+  const initialLogo = serverIdentity.logo_url;
 
   try {
     let warga: any[] = [];
@@ -153,15 +145,6 @@ export default async function DashboardPage() {
       golonganDarah: w.golonganDarah
     }));
 
-    try {
-      const logoSetting = await prisma.appSetting.findUnique({
-        where: { key: "logo_url" },
-      });
-      if (logoSetting?.value) {
-        initialLogo = logoSetting.value;
-      }
-    } catch { }
-
     return (
       <DashboardView
         userName={userName}
@@ -179,6 +162,7 @@ export default async function DashboardPage() {
         demographics={demographicStats}
         wargaList={serializedWarga}
         logoUrl={initialLogo}
+        initialIdentity={serverIdentity}
       />
     );
   } catch (criticalError: any) {
@@ -215,6 +199,7 @@ export default async function DashboardPage() {
         }}
         wargaList={[]}
         logoUrl={initialLogo}
+        initialIdentity={serverIdentity}
       />
     );
   }

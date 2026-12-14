@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
+import { logSessionActivity } from "@/lib/activity-log";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,12 @@ export async function PUT(req: NextRequest, { params }: { params: any }) {
     },
   });
   
+  await logSessionActivity(session, {
+    action: "UPDATE_SURAT",
+    module: "Layanan Surat",
+    description: `Memperbarui ${surat.type} (${surat.pemohon}) - Status: ${surat.status}`,
+  });
+
   revalidatePath("/dashboard/surat/dokumentasi");
   revalidatePath("/dashboard");
   return NextResponse.json(surat);
@@ -45,6 +52,12 @@ export async function DELETE(req: NextRequest, { params }: { params: any }) {
   }
 
   await prisma.suratRequest.delete({ where: { id } });
+  await logSessionActivity(session, {
+    action: "DELETE_SURAT",
+    module: "Layanan Surat",
+    description: `Menghapus pengajuan ${surat.type} (${surat.pemohon})`,
+  });
+
   revalidatePath("/dashboard/surat/dokumentasi");
   revalidatePath("/dashboard");
   return NextResponse.json({ success: true });

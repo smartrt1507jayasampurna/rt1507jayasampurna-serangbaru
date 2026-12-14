@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import {
   Building2,
   Upload,
@@ -15,6 +16,7 @@ import {
 import GlassCard from "@/components/ui/GlassCard";
 
 export default function IdentitySettingsCard() {
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -111,6 +113,8 @@ export default function IdentitySettingsCard() {
       if (!res.ok) throw new Error("Gagal menyimpan identitas");
 
       setSuccess(true);
+      window.dispatchEvent(new Event("identity-updated"));
+      router.refresh();
       setTimeout(() => setSuccess(false), 4000);
     } catch (err: any) {
       alert("Terjadi kesalahan: " + err.message);

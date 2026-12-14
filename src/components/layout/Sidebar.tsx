@@ -21,7 +21,9 @@ import {
   Siren,
   Video,
   ShieldCheck,
+  History,
 } from "lucide-react";
+import { useIdentity } from "@/lib/useIdentity";
 
 interface MenuItem {
   id: string;
@@ -141,6 +143,15 @@ const menus: MenuItem[] = [
     iconColor: "text-[#7E22CE]",
     adminOnly: true,
   },
+  {
+    id: "log",
+    label: "Log Aktivitas",
+    icon: History,
+    href: "/dashboard/log",
+    pillBg: "bg-[#4338CA]",
+    iconColor: "text-[#4338CA]",
+    adminOnly: true,
+  },
 ];
 
 export default function Sidebar({
@@ -155,38 +166,7 @@ export default function Sidebar({
   const [openDropdown, setOpenDropdown] = useState<string | null>(
     pathname.startsWith("/dashboard/surat") ? "surat" : null
   );
-  const [identity, setIdentity] = useState({
-    rt_name: "RT 04",
-    rw_name: "RW 016",
-    app_title: "SMART RT",
-    logo_url: "/images/logo-rt.png",
-  });
-
-  useEffect(() => {
-    const fetchIdentity = () => {
-      fetch(`/api/settings/identity?t=${Date.now()}`, { cache: "no-store" })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data && data.logo_url) {
-            setIdentity({
-              rt_name: data.rt_name || "RT 04",
-              rw_name: data.rw_name || "RW 016",
-              app_title: data.app_title || "SMART RT",
-              logo_url: data.logo_url || "/images/logo-rt.png",
-            });
-          }
-        })
-        .catch(() => {});
-    };
-
-    fetchIdentity();
-    window.addEventListener("identity-updated", fetchIdentity);
-    window.addEventListener("focus", fetchIdentity);
-    return () => {
-      window.removeEventListener("identity-updated", fetchIdentity);
-      window.removeEventListener("focus", fetchIdentity);
-    };
-  }, []);
+  const identity = useIdentity();
 
   const isActive = (href?: string) => {
     if (!href) return false;
@@ -195,6 +175,14 @@ export default function Sidebar({
   };
 
   const userRole = (session.user as { role?: string })?.role || "warga";
+  const roleLabel =
+    userRole === "admin"
+      ? "Admin"
+      : userRole === "bendahara"
+      ? "Bendahara"
+      : userRole === "sekretaris"
+      ? "Sekretaris"
+      : "Warga";
   const firstName = session.user?.name?.split(" ")[0] || "Warga";
 
   return (
@@ -322,7 +310,7 @@ export default function Sidebar({
             <LogOut className="w-4 h-4 stroke-[2.4]" />
           </span>
           <span className="font-bold tracking-wide text-white">
-            Keluar ({userRole === "admin" ? "Admin" : "Warga"})
+            Keluar ({roleLabel})
           </span>
         </button>
       </div>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { logSessionActivity } from "@/lib/activity-log";
 
 export async function PUT(req: NextRequest, { params }: { params: any }) {
   const session = await getServerSession(authOptions);
@@ -80,6 +81,12 @@ export async function PUT(req: NextRequest, { params }: { params: any }) {
       }
     });
 
+    await logSessionActivity(session, {
+      action: "UPDATE_WARGA",
+      module: "Data Warga",
+      description: `Memperbarui data warga: ${updated.nama}`,
+    });
+
     return NextResponse.json(updated);
   } catch (error: any) {
     console.error("API Warga Update Error:", error);
@@ -95,8 +102,13 @@ export async function DELETE(_req: NextRequest, { params }: { params: any }) {
   const { id } = await params;
   
   try {
-    await prisma.warga.delete({
+    const deleted = await prisma.warga.delete({
       where: { id }
+    });
+    await logSessionActivity(session, {
+      action: "DELETE_WARGA",
+      module: "Data Warga",
+      description: `Menghapus data warga: ${deleted.nama}`,
     });
     return NextResponse.json({ ok: true });
   } catch (error: any) {

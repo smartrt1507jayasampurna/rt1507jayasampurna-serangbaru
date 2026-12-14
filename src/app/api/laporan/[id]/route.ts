@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { logSessionActivity } from "@/lib/activity-log";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
@@ -40,6 +41,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       where: { id },
       data: dataToUpdate,
     });
+    await logSessionActivity(session, {
+      action: "UPDATE_LAPORAN",
+      module: "Laporan",
+      description: `Memperbarui laporan ${laporan.pelapor} (${laporan.kategori}) - Status: ${laporan.status}`,
+    });
     return NextResponse.json(laporan);
   } catch (error) {
     console.error("PUT Laporan Error:", error);
@@ -67,6 +73,11 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     }
 
     await prisma.laporan.delete({ where: { id } });
+    await logSessionActivity(session, {
+      action: "DELETE_LAPORAN",
+      module: "Laporan",
+      description: `Menghapus laporan warga (${existing.kategori} - ${existing.pelapor})`,
+    });
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("DELETE Laporan Error:", error);

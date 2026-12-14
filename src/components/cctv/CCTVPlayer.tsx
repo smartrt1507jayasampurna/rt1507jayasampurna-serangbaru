@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   Play,
 } from "lucide-react";
+import { useIdentity } from "@/lib/useIdentity";
 
 interface CCTVPlayerProps {
   id: string;
@@ -32,6 +33,7 @@ export default function CCTVPlayer({
   isFocused,
   onFocus,
 }: CCTVPlayerProps) {
+  const identity = useIdentity();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -157,7 +159,7 @@ export default function CCTVPlayer({
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 20px monospace";
-      ctx.fillText(`CCTV RT 04: ${name}`, 35, 50);
+      ctx.fillText(`CCTV ${identity.rt_name}: ${name}`, 35, 50);
 
       ctx.fillStyle = "#38bdf8";
       ctx.font = "16px monospace";

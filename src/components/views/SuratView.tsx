@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FileText, X, Send, CheckCircle, AlertCircle } from "lucide-react";
 import GlassCard from "@/components/ui/GlassCard";
+import { useIdentity } from "@/lib/useIdentity";
 
 const SURAT_TYPES = [
   {
@@ -38,7 +39,7 @@ const SURAT_TYPES = [
       { key: "agama", label: "Agama", type: "select", options: ["Islam", "Kristen", "Katolik", "Hindu", "Buddha", "Konghucu"] },
       { key: "pekerjaan", label: "Pekerjaan", type: "text" },
       { key: "alamatAsal", label: "Alamat asal", type: "textarea" },
-      { key: "alamatDomisili", label: "Alamat (di RT 04)", type: "textarea" },
+      { key: "alamatDomisili", label: "Alamat Domisili Saat Ini", type: "textarea" },
     ],
   },
   {
@@ -128,6 +129,7 @@ const SURAT_TYPES = [
 export default function SuratView({ initialType }: { initialType?: string }) {
   const { data: session } = useSession();
   const router = useRouter();
+  const identity = useIdentity();
   const userName = session?.user?.name || "";
 
   const [selectedType, setSelectedType] = useState<typeof SURAT_TYPES[0] | null>(() => {
@@ -364,8 +366,8 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                       </div>
                       <div className="text-center font-bold text-[14pt] leading-tight uppercase w-full">
                         <p>PEMERINTAH KOTA BEKASI</p>
-                        <p>RT 004 RW 016</p>
-                        <p>MARGAHAYU, BEKASI TIMUR</p>
+                        <p>{identity.rt_name} {identity.rw_name}</p>
+                        <p>{identity.wilayah_name}, BEKASI TIMUR</p>
                         <p>17113</p>
                       </div>
                     </div>
@@ -378,7 +380,7 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                       </div>
 
                       <p>
-                        Yang bertanda tangan dibawah ini, pengurus RT 04 RW 016 Kelurahan Margahayu, Kecamatan Bekasi Timur, menerangkan bahwa :
+                        Yang bertanda tangan dibawah ini, pengurus {identity.rt_name} {identity.rw_name} Kelurahan {identity.wilayah_name}, Kecamatan Bekasi Timur, menerangkan bahwa :
                       </p>
 
                       {selectedType.id === "kematian" ? (
@@ -396,7 +398,7 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                           </div>
                           
                           <p>
-                            Adalah benar warga kami dilingkungan RT 04 RW 016 Margahayu Bekasi Timur, yang telah <i className="font-bold">meninggal dunia</i> pada :
+                            Adalah benar warga kami dilingkungan {identity.rt_name} {identity.rw_name} {identity.wilayah_name} Bekasi Timur, yang telah <i className="font-bold">meninggal dunia</i> pada :
                           </p>
 
                           <div className="grid grid-cols-[200px_20px_1fr] gap-y-3 px-8 my-4">
@@ -507,7 +509,7 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                         {selectedType.id === "pengantar" && <p>Demikian surat pengantar ini diberikan untuk dapat dipergunakan sebagaimana mestinya.</p>}
                         {selectedType.id === "domisili" && (
                           <div className="mt-8 space-y-2">
-                            <p>Menerangkan bahwa yang bersangkutan benar berdomisili dilingkungan RT 04 RW 016 Margahayu Bekasi Timur.</p>
+                            <p>Menerangkan bahwa yang bersangkutan benar berdomisili dilingkungan {identity.rt_name} {identity.rw_name} {identity.wilayah_name} Bekasi Timur.</p>
                             <p>Surat keterangan domisili ini berlaku selama 3 (tiga) bulan sejak surat ini diterbitkan.</p>
                             <p>Demikian surat keterangan ini dibuat dengan sebenarnya.</p>
                           </div>
@@ -530,12 +532,12 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                               <p className="font-bold uppercase">( {form.nama || "............................."} )</p>
                             </div>
                             <div className="flex flex-col items-center">
-                              <p>Ketua RT 04</p>
+                              <p>Ketua {identity.rt_name}</p>
                               <div className="h-24"></div>
                               <p className="font-bold uppercase">( ............................. )</p>
                             </div>
                             <div className="flex flex-col items-center">
-                              <p>Ketua RW 016</p>
+                              <p>Ketua {identity.rw_name}</p>
                               <div className="h-24"></div>
                               <p className="font-bold uppercase">( ............................. )</p>
                             </div>
@@ -543,7 +545,7 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                         ) : (
                           <div className="flex flex-col items-end mr-10 space-y-20">
                             <div className="text-center">
-                              <p>Ketua RT. 04 / RW. 016</p>
+                              <p>Ketua {identity.rt_name} / {identity.rw_name}</p>
                             </div>
                             <p className="font-bold underline uppercase">( ............................. )</p>
                           </div>
@@ -553,7 +555,7 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                     
                     {/* Footer / Watermark (Optional) */}
                     <div className="mt-20 pt-4 border-t border-gray-100 text-[10px] text-gray-400 text-right font-sans print:hidden">
-                      Dicetak secara sistem melalui Aplikasi SMART RT - {mounted ? new Date().toLocaleString('id-ID') : "..."}
+                      Dicetak secara sistem melalui Aplikasi {identity.app_title} - {mounted ? new Date().toLocaleString('id-ID') : "..."}
                     </div>
                   </div>
                 </div>

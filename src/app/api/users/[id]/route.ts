@@ -3,6 +3,9 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { logSessionActivity } from "@/lib/activity-log";
+
+const ALLOWED_ROLES = ["warga", "admin", "bendahara", "sekretaris"];
 
 export async function PUT(req: NextRequest, { params }: { params: any }) {
   const { id } = await params;
@@ -13,8 +16,9 @@ export async function PUT(req: NextRequest, { params }: { params: any }) {
     }
 
     const { username, name, password, role } = await req.json();
+    const safeRole = ALLOWED_ROLES.includes(role) ? role : "warga";
 
-    const dataToUpdate: any = { username, name, role };
+    const dataToUpdate: any = { username, name, role: safeRole };
 
     if (password) {
       dataToUpdate.password = await bcrypt.hash(password, 10);
@@ -30,6 +34,12 @@ export async function PUT(req: NextRequest, { params }: { params: any }) {
     const user = await prisma.user.update({
       where: { id },
       data: dataToUpdate,
+    });
+
+    await logSessionActivity(session, {
+      action: "UPDATE_USER",
+      module: "Manajemen User",
+      description: `Memperbarui akun ${user.name} (@${user.username}) - role: ${user.role}`,
     });
 
     const { password: _, ...userWithoutPassword } = user;
@@ -48,12 +58,14 @@ export async function DELETE(req: NextRequest, { params }: { params: any }) {
       return new NextResponse("Unauthorized", { status: 403 });
     }
 
-    // Attempt to prevent deleting the logged in admin
-    // In next-auth, session user usually doesn't have ID unless configured, we try to match by name or something
-    // The exact check depends on session structure, but simple deletion logic is provided.
-    
-    await prisma.user.delete({
+    const deleted = await prisma.user.delete({
       where: { id },
+    });
+
+    await logSessionActivity(session, {
+      action: "DELETE_USER",
+      module: "Manajemen User",
+      description: `Menghapus akun ${deleted.name} (@${deleted.username})`,
     });
 
     return new NextResponse("OK");

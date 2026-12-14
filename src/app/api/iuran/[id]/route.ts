@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { safeIsoDate } from "@/lib/date";
+import { logSessionActivity } from "@/lib/activity-log";
 
 export async function PUT(
   req: NextRequest,
@@ -10,9 +11,9 @@ export async function PUT(
 ) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || (session.user as any)?.role !== "admin") {
+    if (!session || (session.user as { role?: string })?.role !== "admin") {
       return NextResponse.json(
-        { error: "Forbidden: Hanya admin/bendahara yang dapat mengubah data iuran" },
+        { error: "Forbidden: Hanya admin yang dapat mengubah data iuran" },
         { status: 403 }
       );
     }
@@ -46,6 +47,12 @@ export async function PUT(
       },
     });
 
+    await logSessionActivity(session, {
+      action: "UPDATE_IURAN",
+      module: "Iuran Warga",
+      description: `Mengubah data wajib iuran ${updated.namaWarga} (Rp ${nominal.toLocaleString("id-ID")}/bulan)`,
+    });
+
     return NextResponse.json({
       ...updated,
       createdAt: safeIsoDate(updated.createdAt),
@@ -68,16 +75,22 @@ export async function DELETE(
 ) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || (session.user as any)?.role !== "admin") {
+    if (!session || (session.user as { role?: string })?.role !== "admin") {
       return NextResponse.json(
-        { error: "Forbidden: Hanya admin/bendahara yang dapat menghapus data iuran" },
+        { error: "Forbidden: Hanya admin yang dapat menghapus data iuran" },
         { status: 403 }
       );
     }
 
     const { id } = await params;
-    await prisma.iuranWarga.delete({
+    const deleted = await prisma.iuranWarga.delete({
       where: { id },
+    });
+
+    await logSessionActivity(session, {
+      action: "DELETE_IURAN",
+      module: "Iuran Warga",
+      description: `Menghapus data wajib iuran ${deleted.namaWarga}`,
     });
 
     return NextResponse.json({ success: true });

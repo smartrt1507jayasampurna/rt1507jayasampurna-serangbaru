@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { logSessionActivity } from "@/lib/activity-log";
 
 export async function POST(req: NextRequest) {
   try {
@@ -28,6 +31,13 @@ export async function POST(req: NextRequest) {
         timestamp: timeStr,
         message: `${voter.nama} telah memberikan suara.`,
       },
+    });
+
+    const session = await getServerSession(authOptions);
+    await logSessionActivity(session, {
+      action: "VOTE_ELECTION",
+      module: "E-Voting",
+      description: `${voter.nama} memberikan suara dalam E-Voting RT`,
     });
 
     return NextResponse.json({ ok: true });

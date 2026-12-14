@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Siren, Phone, MapPin, CheckCircle, Volume2, VolumeX, Bell, BellRing, Clock } from "lucide-react";
 import { generateWhatsAppLink } from "@/lib/whatsapp";
+import { useIdentity } from "@/lib/useIdentity";
 
 interface AlertItem {
   id: string;
@@ -18,6 +19,12 @@ interface AlertItem {
 }
 
 export default function ActiveAlertBanner({ userRole }: { userRole?: string }) {
+  const identity = useIdentity();
+  const identityRef = useRef(identity);
+  useEffect(() => {
+    identityRef.current = identity;
+  }, [identity]);
+
   const [activeAlerts, setActiveAlerts] = useState<AlertItem[]>([]);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>("default");
@@ -36,9 +43,10 @@ export default function ActiveAlertBanner({ userRole }: { userRole?: string }) {
         const perm = await Notification.requestPermission();
         setNotifPermission(perm);
         if (perm === "granted") {
-          new Notification("🔔 Notifikasi Darurat SMART RT Aktif!", {
+          const curId = identityRef.current;
+          new Notification(`🔔 Notifikasi Darurat ${curId.app_title} Aktif!`, {
             body: "HP Anda kini akan menerima peringatan darurat secara langsung.",
-            icon: "/images/logo-rt.png",
+            icon: curId.logo_url || "/images/logo-rt.png",
           });
         }
       } catch (e) {
@@ -113,10 +121,11 @@ export default function ActiveAlertBanner({ userRole }: { userRole?: string }) {
           ) {
             lastNotifiedIdRef.current = latest.id;
             try {
-              new Notification(`🚨 DARURAT: ${latest.kategori} - RT 04`, {
+              const curId = identityRef.current;
+              new Notification(`🚨 DARURAT: ${latest.kategori} - ${curId.rt_name}`, {
                 body: `${latest.namaPelapor} (${latest.lokasi})\n${latest.keterangan || "Butuh pertolongan segera!"}`,
-                icon: "/images/logo-rt.png",
-                badge: "/images/logo-rt.png",
+                icon: curId.logo_url || "/images/logo-rt.png",
+                badge: curId.logo_url || "/images/logo-rt.png",
                 tag: latest.id,
                 requireInteraction: true,
               });
@@ -195,10 +204,10 @@ export default function ActiveAlertBanner({ userRole }: { userRole?: string }) {
               const waContactUrl = current.noHp
                 ? generateWhatsAppLink(
                     current.noHp,
-                    `Halo Sdr/i ${current.namaPelapor}, kami dari Pengurus RT 04 / Keamanan telah menerima sinyal darurat Anda. Mohon tunggu, bantuan sedang menuju lokasi.`
+                    `Halo Sdr/i ${current.namaPelapor}, kami dari Pengurus ${identity.rt_name} / Keamanan telah menerima sinyal darurat Anda. Mohon tunggu, bantuan sedang menuju lokasi.`
                   )
                 : `https://wa.me/?text=${encodeURIComponent(
-                    `Halo ${current.namaPelapor}, kami dari Pengurus RT 04 merespons sinyal darurat Anda (${current.kategori}).`
+                    `Halo ${current.namaPelapor}, kami dari Pengurus ${identity.rt_name} merespons sinyal darurat Anda (${current.kategori}).`
                   )}`;
 
               return (

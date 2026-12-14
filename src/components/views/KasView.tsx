@@ -6,6 +6,7 @@ import { Wallet, Plus, TrendingUp, TrendingDown, X, Search, Edit, Trash2, Downlo
 import ExcelJS from "exceljs";
 import GlassCard from "@/components/ui/GlassCard";
 import ScanStrukModal from "@/components/kas/ScanStrukModal";
+import { useIdentity } from "@/lib/useIdentity";
 
 interface KasRecord {
   id: string;
@@ -18,6 +19,7 @@ interface KasRecord {
 const emptyForm = { tanggal: new Date().toISOString().split("T")[0], keterangan: "", tipe: "pemasukan", jumlah: "" };
 
 export default function KasView({ initialKas, userRole }: { initialKas: KasRecord[]; userRole: string }) {
+  const identity = useIdentity();
   const [kasList, setKasList] = useState<KasRecord[]>(initialKas);
   const [showModal, setShowModal] = useState(false);
   const [showScanModal, setShowScanModal] = useState(false);
@@ -29,6 +31,7 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
   const isAdmin = userRole === "admin";
+  const canAddKas = userRole === "admin" || userRole === "bendahara";
 
   const totalPemasukan = kasList.filter(k => k.tipe === "pemasukan").reduce((s, k) => s + k.jumlah, 0);
   const totalPengeluaran = kasList.filter(k => k.tipe === "pengeluaran").reduce((s, k) => s + k.jumlah, 0);
@@ -201,7 +204,7 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
     ws.mergeCells("A2:D2");
     ws.getRow(2).height = 18;
     const subCell = ws.getCell("A2");
-    subCell.value = "Transparansi Keuangan RT 04 RW 016 • Smart RT";
+    subCell.value = `Transparansi Keuangan ${identity.rt_name} ${identity.rw_name} • ${identity.app_title}`;
     subCell.font = { name: "Calibri", size: 11, italic: true, color: { argb: "FF4B5563" } };
     subCell.alignment = { vertical: "middle", horizontal: "left" };
 
@@ -491,7 +494,7 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
     ws.mergeCells(`A${curRow}:F${curRow}`);
     ws.getRow(curRow).height = 24;
     const noteCell = ws.getCell(`A${curRow}`);
-    noteCell.value = `Catatan: Laporan dibuat otomatis melalui Smart RT pada ${new Date().toLocaleDateString("id-ID", {
+    noteCell.value = `Catatan: Laporan dibuat otomatis melalui ${identity.app_title} pada ${new Date().toLocaleDateString("id-ID", {
       dateStyle: "long",
     })}. Saldo akhir sebesar Rp ${currentSaldo.toLocaleString("id-ID")} sejajar pada baris TOTAL.`;
     noteCell.font = { name: "Calibri", size: 9.5, italic: true, color: { argb: "FF374151" } };
@@ -529,7 +532,7 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
           <button onClick={handleExportExcel} className="flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-bold text-white transition-all bg-white/10 hover:bg-white/20 border border-white/20">
             <Download className="w-4 h-4" /> Export Excel
           </button>
-          {isAdmin && (
+          {canAddKas && (
             <>
               <button
                 onClick={() => setShowScanModal(true)}

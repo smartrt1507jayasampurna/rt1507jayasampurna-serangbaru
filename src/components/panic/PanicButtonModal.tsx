@@ -15,6 +15,7 @@ import {
   Ambulance,
   Compass,
 } from "lucide-react";
+import { useIdentity } from "@/lib/useIdentity";
 
 interface PanicProps {
   userName?: string;
@@ -28,6 +29,7 @@ const CATEGORIES = [
 ];
 
 export default function PanicButtonModal({ userName }: PanicProps) {
+  const identity = useIdentity();
   const [isOpen, setIsOpen] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [kategori, setKategori] = useState("Keamanan");
@@ -157,7 +159,7 @@ export default function PanicButtonModal({ userName }: PanicProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          namaPelapor: userName || "Warga RT 04",
+          namaPelapor: userName || `Warga ${identity.rt_name}`,
           lokasi,
           kategori,
           keterangan,
@@ -226,7 +228,7 @@ export default function PanicButtonModal({ userName }: PanicProps) {
                     <Siren className="w-6 h-6 text-white animate-bounce" />
                   </div>
                   <div>
-                    <h3 className="font-black text-lg tracking-wide uppercase">Bantuan Darurat RT 04</h3>
+                    <h3 className="font-black text-lg tracking-wide uppercase">Bantuan Darurat {identity.rt_name}</h3>
                     <p className="text-xs text-white/80">Kirim sinyal SOS darurat ke Pengurus & Pos Satpam</p>
                   </div>
                 </div>

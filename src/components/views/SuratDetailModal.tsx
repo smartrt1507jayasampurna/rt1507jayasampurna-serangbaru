@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, CheckCircle, Printer, FileText, Send } from "lucide-react";
 import { formatSuratNotification, generateWhatsAppLink } from "@/lib/whatsapp";
+import { useIdentity } from "@/lib/useIdentity";
 
 interface SuratRequest {
   id: string;
@@ -27,6 +28,7 @@ interface Props {
 
 export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, onUpdate }: Props) {
   const router = useRouter();
+  const identity = useIdentity();
   const [noSurat, setNoSurat] = useState(surat.noSurat || "");
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -98,8 +100,8 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
             </td>
             <td style="text-align: center; vertical-align: middle; font-weight: bold; font-size: 14pt; line-height: 1.2;">
               <p style="margin: 0;">PEMERINTAH KOTA BEKASI</p>
-              <p style="margin: 0;">RT 004 RW 016</p>
-              <p style="margin: 0;">MARGAHAYU, BEKASI TIMUR</p>
+              <p style="margin: 0;">${identity.rt_name} ${identity.rw_name}</p>
+              <p style="margin: 0;">${identity.wilayah_name.toUpperCase()}, BEKASI TIMUR</p>
               <p style="margin: 0;">17113</p>
             </td>
             <td style="width: 100px;"></td>
@@ -112,7 +114,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
         </div>
         
         <div class="content">
-          <p>Yang bertanda tangan dibawah ini, pengurus RT 04 RW 016 Kelurahan Margahayu, Kecamatan Bekasi Timur, menerangkan bahwa :</p>
+          <p>Yang bertanda tangan dibawah ini, pengurus ${identity.rt_name} ${identity.rw_name} Kelurahan ${identity.wilayah_name}, Kecamatan Bekasi Timur, menerangkan bahwa :</p>
           
           ${(() => {
             const t = surat.type.toLowerCase();
@@ -141,7 +143,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
               mainContent = `
                 <table class="field-table"><tr><td>Nama</td><td>:</td><td>${surat.pemohon}</td></tr></table>
               ` + renderTable(formEntries.slice(0, 5)) + `
-                <p>Adalah benar warga kami dilingkungan RT 04 RW 016 Margahayu Bekasi Timur, yang telah <b>meninggal dunia</b> pada :</p>
+                <p>Adalah benar warga kami dilingkungan ${identity.rt_name} ${identity.rw_name} ${identity.wilayah_name} Bekasi Timur, yang telah <b>meninggal dunia</b> pada :</p>
               ` + renderTable(formEntries.slice(5));
             } else if (t.includes("tidak mampu")) {
               mainContent = `
@@ -187,7 +189,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
             if (t.includes("pengantar")) footerDesc = "<p>Demikian surat pengantar ini diberikan untuk dapat dipergunakan sebagaimana mestinya.</p>";
             else if (t.includes("domisili")) footerDesc = `
               <div style="margin-top: 20px; line-height: 1.4;">
-                <p>Menerangkan bahwa yang bersangkutan benar berdomisili dilingkungan RT 04 RW 016 Margahayu Bekasi Timur.</p>
+                <p>Menerangkan bahwa yang bersangkutan benar berdomisili dilingkungan ${identity.rt_name} ${identity.rw_name} ${identity.wilayah_name} Bekasi Timur.</p>
                 <p>Surat keterangan domisili ini berlaku selama 3 (tiga) bulan sejak surat ini diterbitkan.</p>
                 <p>Demikian surat keterangan ini dibuat dengan sebenarnya.</p>
               </div>
@@ -220,14 +222,14 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                   </td>
                   <td style="width: 33.33%;">
                     <div class="sign-box">
-                      <p>Ketua RT 04</p>
+                      <p>Ketua ${identity.rt_name}</p>
                       <div style="height: 50px;"></div>
                       <p class="bold-under" style="white-space: nowrap;">( ........................... )</p>
                     </div>
                   </td>
                   <td style="width: 33.33%;">
                     <div class="sign-box">
-                      <p>Ketua RW 016</p>
+                      <p>Ketua ${identity.rw_name}</p>
                       <div style="height: 50px;"></div>
                       <p class="bold-under" style="white-space: nowrap;">( ........................... )</p>
                     </div>
@@ -242,7 +244,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                   <td style="width: 50%;"></td>
                   <td style="width: 50%; text-align: right; padding-right: 40px;">
                     <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 50px;">
-                      <p>Ketua RT. 04 / RW. 016</p>
+                      <p>Ketua ${identity.rt_name} / ${identity.rw_name}</p>
                       <p class="bold-under" style="white-space: nowrap;">( ........................... )</p>
                     </div>
                   </td>
@@ -354,7 +356,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                   <div>
                     <label className="block text-sm font-bold mb-2 text-white/80">Nomor Surat</label>
                     <input type="text" className="glass-input w-full px-5 py-4 rounded-2xl text-base border-blue-500/30 focus:border-blue-500 ring-blue-500/20"
-                      placeholder="Contoh: 001/RT.04/2024"
+                      placeholder={`Contoh: 001/${identity.rt_name.replace(/\s+/g, ".")}/2026`}
                       value={noSurat}
                       onChange={e => setNoSurat(e.target.value)} />
                   </div>
@@ -385,6 +387,10 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                         pemohon: surat.pemohon,
                         status: surat.status,
                         noSurat: noSurat || surat.noSurat,
+                        rtName: identity.rt_name,
+                        rwName: identity.rw_name,
+                        wilayahName: identity.wilayah_name,
+                        appTitle: identity.app_title,
                       })
                     )}
                     target="_blank"
@@ -411,14 +417,14 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                     {surat.type.toLowerCase().includes("kematian") || surat.type.toLowerCase().includes("tidak mampu") || surat.type.toLowerCase().includes("domisili") || surat.type.toLowerCase().includes("usaha") ? (
                       <>
                         <p>PEMERINTAH KOTA BEKASI</p>
-                        <p>RT 004 RW 016</p>
-                        <p>MARGAHAYU, BEKASI TIMUR</p>
+                        <p>{identity.rt_name} {identity.rw_name}</p>
+                        <p>{identity.wilayah_name}, BEKASI TIMUR</p>
                         <p>17113</p>
                       </>
                     ) : (
                       <>
-                        <p>RT 04 / RW 016</p>
-                        <p>KELURAHAN MARGAHAYU</p>
+                        <p>{identity.rt_name} / {identity.rw_name}</p>
+                        <p>KELURAHAN {identity.wilayah_name}</p>
                         <p>KECAMATAN BEKASI TIMUR KOTA BEKASI 17113</p>
                       </>
                     )}
@@ -432,8 +438,8 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
 
                 <div className="space-y-6 text-base leading-relaxed text-justify">
                   <p>{surat.type.toLowerCase().includes("kematian") || surat.type.toLowerCase().includes("tidak mampu") || surat.type.toLowerCase().includes("domisili") || surat.type.toLowerCase().includes("usaha")
-                    ? "Yang bertanda tangan dibawah ini, pengurus RT 04 RW 016 Kelurahan Margahayu, Kecamatan Bekasi Timur, menerangkan bahwa :" 
-                    : "Yang bertanda tangan di bawah ini pengurus Rt 04 / Rw 016 Kelurahan Margahayu Kecamatan Bekasi Timur Kota Bekasi, dengan ini menerangkan bahwa:"
+                    ? `Yang bertanda tangan dibawah ini, pengurus ${identity.rt_name} ${identity.rw_name} Kelurahan ${identity.wilayah_name}, Kecamatan Bekasi Timur, menerangkan bahwa :`
+                    : `Yang bertanda tangan di bawah ini pengurus ${identity.rt_name} / ${identity.rw_name} Kelurahan ${identity.wilayah_name} Kecamatan Bekasi Timur Kota Bekasi, dengan ini menerangkan bahwa:`
                   }</p>
                   
                   {surat.type.toLowerCase().includes("kematian") ? (
@@ -461,7 +467,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                           })}
                         </tbody>
                       </table>
-                      <p>Adalah benar warga kami dilingkungan RT 04 RW 016 Margahayu Bekasi Timur, yang telah <b className="italic">meninggal dunia</b> pada :</p>
+                      <p>Adalah benar warga kami dilingkungan {identity.rt_name} {identity.rw_name} {identity.wilayah_name} Bekasi Timur, yang telah <b className="italic">meninggal dunia</b> pada :</p>
                       <table className="w-full my-4 ml-10">
                         <tbody>
                           {Object.entries(surat.formData).slice(5).map(([k, v]) => {
@@ -591,7 +597,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                     if (t.includes("pengantar")) return <p>Demikian surat pengantar ini diberikan untuk dapat dipergunakan sebagaimana mestinya.</p>;
                     if (t.includes("domisili")) return (
                       <div className="mt-8 space-y-2">
-                        <p>Menerangkan bahwa yang bersangkutan benar berdomisili dilingkungan RT 04 RW 016 Margahayu Bekasi Timur.</p>
+                        <p>Menerangkan bahwa yang bersangkutan benar berdomisili dilingkungan {identity.rt_name} {identity.rw_name} {identity.wilayah_name} Bekasi Timur.</p>
                         <p>Surat keterangan domisili ini berlaku selama 3 (tiga) bulan sejak surat ini diterbitkan.</p>
                         <p>Demikian surat keterangan ini dibuat dengan sebenarnya.</p>
                       </div>
@@ -615,12 +621,12 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                         <p className="font-bold uppercase">( {surat.pemohon} )</p>
                       </div>
                       <div className="flex flex-col items-center">
-                        <p>Ketua RT 04</p>
+                        <p>Ketua {identity.rt_name}</p>
                         <div className="h-24"></div>
                         <p className="font-bold uppercase">( ............................. )</p>
                       </div>
                       <div className="flex flex-col items-center">
-                        <p>Ketua RW 016</p>
+                        <p>Ketua {identity.rw_name}</p>
                         <div className="h-24"></div>
                         <p className="font-bold uppercase">( ............................. )</p>
                       </div>
@@ -630,7 +636,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                   <div className="flex flex-col items-end mt-12 mr-10 space-y-20">
                     <div className="text-center">
                       <p>Bekasi, {mounted ? new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : "..."}</p>
-                      <p>Ketua RT. 04 / RW. 016</p>
+                      <p>Ketua {identity.rt_name} / {identity.rw_name}</p>
                     </div>
                     <p className="font-bold underline uppercase">( ............................. )</p>
                   </div>

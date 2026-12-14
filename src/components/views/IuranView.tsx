@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import ExcelJS from "exceljs";
 import GlassCard from "@/components/ui/GlassCard";
+import { useIdentity } from "@/lib/useIdentity";
+import type { AppIdentity } from "@/lib/identity-types";
 
 export interface IuranPembayaranRecord {
   id: string;
@@ -35,11 +37,11 @@ export interface WargaOption {
   alamat?: string;
 }
 
-interface IdentityInfo {
+type IdentityInfo = Partial<AppIdentity> & {
   rt_name: string;
   rw_name: string;
   wilayah_name: string;
-}
+};
 
 const BULAN_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
 const BULAN_FULL = [
@@ -59,13 +61,14 @@ export default function IuranView({
   initialIuran,
   wargaOptions,
   userRole,
-  identity,
+  identity: initialIdentity,
 }: {
   initialIuran: IuranWargaRecord[];
   wargaOptions: WargaOption[];
   userRole: string;
   identity: IdentityInfo;
 }) {
+  const identity = useIdentity(initialIdentity);
   const [iuranList, setIuranList] = useState<IuranWargaRecord[]>(initialIuran);
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
@@ -86,6 +89,7 @@ export default function IuranView({
   const [togglingKey, setTogglingKey] = useState<string | null>(null);
 
   const isAdmin = userRole === "admin";
+  const canAddIuran = userRole === "admin" || userRole === "bendahara";
   const fmt = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
 
   const yearOptions = useMemo(() => {
@@ -253,7 +257,7 @@ export default function IuranView({
   };
 
   const handleToggleMonth = async (item: IuranWargaRecord, bulan: number) => {
-    if (!isAdmin) return;
+    if (!canAddIuran) return;
     const key = `${item.id}-${selectedYear}-${bulan}`;
     if (togglingKey === key) return;
     setTogglingKey(key);
@@ -365,7 +369,7 @@ export default function IuranView({
 
     ws.mergeCells("A2:S2");
     ws.getRow(2).height = 18;
-    ws.getCell("A2").value = `${identity.rt_name} ${identity.rw_name} ${identity.wilayah_name} • Smart RT`;
+    ws.getCell("A2").value = `${identity.rt_name} ${identity.rw_name} ${identity.wilayah_name} • ${identity.app_title}`;
     ws.getCell("A2").font = { name: "Calibri", size: 11, italic: true, color: { argb: "FF4B5563" } };
 
     ws.mergeCells("A4:S4");
@@ -500,7 +504,7 @@ export default function IuranView({
           >
             <Download className="w-4 h-4" /> Export Excel
           </button>
-          {isAdmin && (
+          {canAddIuran && (
             <button
               onClick={openAdd}
               className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-lg transition-all cursor-pointer"
@@ -599,7 +603,7 @@ export default function IuranView({
           </button>
         </div>
 
-        {isAdmin && (
+        {canAddIuran && (
           <p className="text-xs text-white/50 mt-3">
             💡 Tips: Klik langsung pada kotak bulan (Jan–Des) untuk menandai <strong>Lunas (✓)</strong> atau membatalkan pembayaran.
           </p>
@@ -672,7 +676,7 @@ export default function IuranView({
                           >
                             <button
                               type="button"
-                              disabled={!isAdmin || isBusy}
+                              disabled={!canAddIuran || isBusy}
                               onClick={() => handleToggleMonth(item, bulan)}
                               title={
                                 isPaid
@@ -682,7 +686,7 @@ export default function IuranView({
                                   : `Belum jatuh tempo (${BULAN_FULL[mIdx]} ${selectedYear})`
                               }
                               className={`w-8 h-8 rounded-lg inline-flex items-center justify-center transition-all text-xs font-bold ${
-                                isAdmin ? "cursor-pointer hover:scale-110" : "cursor-default"
+                                canAddIuran ? "cursor-pointer hover:scale-110" : "cursor-default"
                               } ${
                                 isBusy
                                   ? "opacity-40 animate-pulse bg-white/10"

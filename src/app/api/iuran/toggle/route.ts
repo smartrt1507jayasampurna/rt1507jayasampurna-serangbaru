@@ -3,13 +3,15 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { safeIsoDate } from "@/lib/date";
+import { logSessionActivity } from "@/lib/activity-log";
 
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || (session.user as any)?.role !== "admin") {
+    const role = (session?.user as any)?.role;
+    if (!session || (role !== "admin" && role !== "bendahara")) {
       return NextResponse.json(
-        { error: "Forbidden: Hanya admin/bendahara yang dapat mencatat pembayaran iuran" },
+        { error: "Forbidden: Hanya admin atau bendahara yang dapat mencatat pembayaran iuran" },
         { status: 403 }
       );
     }
@@ -45,6 +47,11 @@ export async function POST(req: NextRequest) {
       await prisma.iuranPembayaran.delete({
         where: { id: existing.id },
       });
+      await logSessionActivity(session, {
+        action: "TOGGLE_IURAN",
+        module: "Iuran Warga",
+        description: `Membatalkan tanda lunas iuran ${warga.namaWarga} (Bulan ${bulan}/${tahun})`,
+      });
       return NextResponse.json({ paid: false, deletedId: existing.id });
     } else {
       const payment = await prisma.iuranPembayaran.create({
@@ -55,6 +62,11 @@ export async function POST(req: NextRequest) {
           nominal: nominal !== undefined ? Number(nominal) : warga.nominal,
           tanggalBayar: new Date(),
         },
+      });
+      await logSessionActivity(session, {
+        action: "TOGGLE_IURAN",
+        module: "Iuran Warga",
+        description: `Menandai lunas iuran ${warga.namaWarga} (Bulan ${bulan}/${tahun}, Rp ${Number(payment.nominal).toLocaleString("id-ID")})`,
       });
       return NextResponse.json({
         paid: true,

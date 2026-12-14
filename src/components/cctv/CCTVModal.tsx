@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Video, X, CheckCircle, AlertCircle, Sparkles, Link, MapPin, Tv } from "lucide-react";
+import { useIdentity } from "@/lib/useIdentity";
 
 export interface CCTVData {
   id?: string;
@@ -26,6 +27,7 @@ export default function CCTVModal({
   onSave,
   editData,
 }: CCTVModalProps) {
+  const identity = useIdentity();
   const [form, setForm] = useState<CCTVData>({
     name: "",
     location: "",
@@ -111,7 +113,7 @@ export default function CCTVModal({
                   {editData ? "Edit Kamera CCTV" : "Tambah Kamera CCTV"}
                 </h3>
                 <p className="text-xs text-white/60">
-                  Konfigurasi titik kamera dan sumber video streaming RT 04
+                  Konfigurasi titik kamera dan sumber video streaming {identity.rt_name}
                 </p>
               </div>
             </div>

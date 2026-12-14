@@ -20,6 +20,7 @@ export default function InventarisView({ initialItems, userRole }: { initialItem
   useEffect(() => { setMounted(true); }, []);
   const fileRef = useRef<HTMLInputElement>(null);
   const isAdmin = userRole === "admin";
+  const canAddInventaris = userRole === "admin" || userRole === "sekretaris";
 
   const openAdd = () => { setEditId(null); setForm({ nama: "", jumlah: "1", fotoUrl: "" }); setFotoFile(null); setPreview(null); setShowModal(true); };
   const openEdit = (item: Item) => { setEditId(item.id); setForm({ nama: item.nama, jumlah: String(item.jumlah), fotoUrl: item.fotoUrl || "" }); setFotoFile(null); setPreview(item.fotoUrl || null); setShowModal(true); };
@@ -74,7 +75,7 @@ export default function InventarisView({ initialItems, userRole }: { initialItem
           <h2 className="text-2xl font-bold flex items-center gap-2"><Package className="w-6 h-6 text-purple-400" /> Inventaris RT</h2>
           <p className="text-white/60 text-sm mt-1">{items.length} jenis barang</p>
         </div>
-        {isAdmin && (
+        {canAddInventaris && (
           <button onClick={openAdd} className="flex items-center gap-3 px-6 py-3 rounded-2xl text-base font-bold text-white shadow-lg shadow-purple-500/30 transition-all" style={{ background: "linear-gradient(135deg, #8b5cf6, #7c3aed)" }}>
             <Plus className="w-4 h-4" /> Tambah Item
           </button>

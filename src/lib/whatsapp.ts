@@ -33,16 +33,20 @@ export interface PanicAlertData {
   gpsCoords?: string | null;
   noHp?: string | null;
   waktu?: string;
+  rtName?: string;
+  appTitle?: string;
 }
 
 export function formatPanicAlertMessage(data: PanicAlertData): string {
   const waktu = data.waktu || new Date().toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" });
+  const rtLabel = data.rtName || "RT 04";
+  const appLabel = data.appTitle || "SMART RT";
   let mapLink = "";
   if (data.gpsCoords) {
     mapLink = `\n📍 *Lokasi GPS:* https://maps.google.com/?q=${data.gpsCoords}`;
   }
 
-  return `🚨 *SINYAL DARURAT SMART RT 04* 🚨
+  return `🚨 *SINYAL DARURAT ${appLabel} ${rtLabel}* 🚨
 ================================
 ⚠️ *BANTUAN SEGERA DIBUTUHKAN!*
 
@@ -54,7 +58,7 @@ export function formatPanicAlertMessage(data: PanicAlertData): string {
 📝 *Keterangan:* ${data.keterangan || "Membutuhkan pertolongan darurat segera!"}${mapLink}
 
 ================================
-_Pesan darurat otomatis dari Aplikasi SMART RT Citizen Management. Mohon petugas satpam & pengurus segera menuju lokasi!_`;
+_Pesan darurat otomatis dari Aplikasi ${appLabel} Citizen Management. Mohon petugas satpam & pengurus segera menuju lokasi!_`;
 }
 
 export function formatSuratNotification(surat: {
@@ -62,8 +66,17 @@ export function formatSuratNotification(surat: {
   pemohon: string;
   status: string;
   noSurat?: string;
+  rtName?: string;
+  rwName?: string;
+  wilayahName?: string;
+  appTitle?: string;
 }): string {
-  return `📄 *NOTIFIKASI SURAT PENGANTAR RT 04*
+  const rtLabel = surat.rtName || "RT 04";
+  const rwLabel = surat.rwName || "RW 016";
+  const wilayahLabel = surat.wilayahName || "Margahayu";
+  const appLabel = surat.appTitle || "SMART RT";
+
+  return `📄 *NOTIFIKASI SURAT PENGANTAR ${rtLabel}*
 ----------------------------------------
 Halo Sdr/i *${surat.pemohon}*,
 
@@ -72,9 +85,9 @@ Permohonan surat Anda:
 🔖 *Nomor Surat:* ${surat.noSurat || "Sedang diproses"}
 📊 *Status Saat Ini:* *${surat.status}*
 
-Silakan cek berkas surat Anda di aplikasi SMART RT.
+Silakan cek berkas surat Anda di aplikasi ${appLabel}.
 Terima kasih!
-- Pengurus RT 04 RW 016 Margahayu`;
+- Pengurus ${rtLabel} ${rwLabel} ${wilayahLabel}`;
 }
 
 export async function sendFonnteMessage(phone: string, message: string, token: string) {

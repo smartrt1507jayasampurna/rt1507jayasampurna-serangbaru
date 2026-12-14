@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
+import { logSessionActivity } from "@/lib/activity-log";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +93,16 @@ export async function POST(req: Request) {
 
     const savedConfig: Record<string, string> = {};
     entries.forEach((e) => { savedConfig[e.key] = e.value; });
+
+    await logSessionActivity(session, {
+      action: "UPDATE_IDENTITY",
+      module: "Pengaturan",
+      description: `Mengubah identitas aplikasi: ${savedConfig.app_title} (${savedConfig.rt_name} ${savedConfig.rw_name} ${savedConfig.wilayah_name})`,
+    });
+
+    revalidatePath("/dashboard");
+    revalidatePath("/login");
+    revalidatePath("/", "layout");
 
     return NextResponse.json({
       success: true,

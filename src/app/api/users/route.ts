@@ -3,6 +3,9 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { logSessionActivity } from "@/lib/activity-log";
+
+const ALLOWED_ROLES = ["warga", "admin", "bendahara", "sekretaris"];
 
 export async function POST(req: Request) {
   try {
@@ -22,15 +25,22 @@ export async function POST(req: Request) {
       return new NextResponse("Username sudah digunakan", { status: 400 });
     }
 
+    const safeRole = ALLOWED_ROLES.includes(role) ? role : "warga";
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await prisma.user.create({
       data: {
         username,
         name,
-        role: role || "warga",
+        role: safeRole,
         password: hashedPassword,
       },
+    });
+
+    await logSessionActivity(session, {
+      action: "CREATE_USER",
+      module: "Manajemen User",
+      description: `Menambahkan akun user ${name} (@${username}) dengan role ${safeRole}`,
     });
 
     const { password: _, ...userWithoutPassword } = user;

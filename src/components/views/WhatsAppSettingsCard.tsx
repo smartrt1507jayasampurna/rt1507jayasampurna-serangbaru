@@ -4,15 +4,16 @@ import { useState, useEffect } from "react";
 import { MessageSquare, Phone, Key, Save, CheckCircle, ExternalLink, Send } from "lucide-react";
 import GlassCard from "@/components/ui/GlassCard";
 import { generateWhatsAppLink } from "@/lib/whatsapp";
+import { useIdentity } from "@/lib/useIdentity";
 
 export default function WhatsAppSettingsCard() {
+  const identity = useIdentity();
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
   const [config, setConfig] = useState({
     whatsapp_rt: "",
     whatsapp_satpam: "",
     fonnte_token: "",
-    rt_name: "RT 04 Margahayu",
   });
 
   useEffect(() => {
@@ -24,7 +25,6 @@ export default function WhatsAppSettingsCard() {
             whatsapp_rt: data.whatsapp_rt || "",
             whatsapp_satpam: data.whatsapp_satpam || "",
             fonnte_token: data.fonnte_token || "",
-            rt_name: data.rt_name || "RT 04 Margahayu",
           });
         }
       })
@@ -58,7 +58,7 @@ export default function WhatsAppSettingsCard() {
 
   const testWaLink = generateWhatsAppLink(
     config.whatsapp_rt,
-    `Halo Pengurus ${config.rt_name}, ini adalah pesan uji coba integrasi WhatsApp SMART RT. Sistem notifikasi darurat & persuratan telah aktif!`
+    `Halo Pengurus ${identity.rt_name} ${identity.rw_name} ${identity.wilayah_name}, ini adalah pesan uji coba integrasi WhatsApp ${identity.app_title}. Sistem notifikasi darurat & persuratan telah aktif!`
   );
 
   return (

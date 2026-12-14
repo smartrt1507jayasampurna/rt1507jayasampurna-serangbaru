@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { createClient } from "@libsql/client";
 import path from "path";
+import { logActivity } from "./activity-log";
 
 const dbUrl = process.env.TURSO_DATABASE_URL || `file:///${path.resolve(process.cwd(), "prisma/dev.db").replace(/\\/g, "/")}`;
 
@@ -45,6 +46,16 @@ export const authOptions: NextAuthOptions = {
             console.log("Password mismatch for:", credentials.username);
             return null;
           }
+
+          await logActivity({
+            userId: user.id as string,
+            username: user.username as string,
+            userName: user.name as string,
+            userRole: (user.role as string) || "warga",
+            action: "LOGIN",
+            module: "Autentikasi",
+            description: `${user.name} (${user.username}) login sebagai ${(user.role as string) || "warga"}`,
+          });
 
           return {
             id: user.id as string,

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { logSessionActivity } from "@/lib/activity-log";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,12 @@ export async function POST(req: NextRequest) {
         status: "Baru",
         tanggal: new Date(),
       }
+    });
+
+    await logSessionActivity(session, {
+      action: "CREATE_LAPORAN",
+      module: "Laporan",
+      description: `Membuat laporan warga (${newLaporan.kategori}) oleh ${finalPelapor}`,
     });
 
     return NextResponse.json(newLaporan);

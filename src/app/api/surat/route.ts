@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
+import { logSessionActivity } from "@/lib/activity-log";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,12 @@ export async function POST(req: NextRequest) {
         formData: JSON.stringify(body.formData),
       },
     });
+    await logSessionActivity(session, {
+      action: "CREATE_SURAT",
+      module: "Layanan Surat",
+      description: `Mengajukan ${surat.type} atas nama ${surat.pemohon}`,
+    });
+
     revalidatePath("/dashboard/surat/dokumentasi");
     revalidatePath("/dashboard");
     return NextResponse.json(surat);

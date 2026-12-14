@@ -27,8 +27,11 @@ import {
   TrendingUp,
   Megaphone,
   ChevronRight,
+  History,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
+import { useIdentity } from "@/lib/useIdentity";
+import type { AppIdentity } from "@/lib/identity-types";
 
 const emptySubscribe = () => () => {};
 
@@ -105,6 +108,7 @@ interface Props {
   };
   wargaList: WargaItem[];
   logoUrl?: string;
+  initialIdentity?: AppIdentity;
 }
 
 const SURAT_SHORTCUTS = [
@@ -131,6 +135,7 @@ export default function DashboardView({
   demographics,
   wargaList,
   logoUrl: initialLogoUrl,
+  initialIdentity,
 }: Props) {
   const router = useRouter();
   const [polledSurats, setPolledSurats] = useState<SuratRequest[] | null>(null);
@@ -138,6 +143,14 @@ export default function DashboardView({
   const suratRequests = polledSurats ?? initialSurats;
   const recentLaporan = polledLaporan ?? initialLaporan;
   const isAdmin = userRole === "admin";
+  const roleLabel =
+    userRole === "admin"
+      ? "Pengurus RT (Admin)"
+      : userRole === "bendahara"
+      ? "Bendahara RT"
+      : userRole === "sekretaris"
+      ? "Sekretaris RT"
+      : "Warga";
 
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
@@ -163,38 +176,10 @@ export default function DashboardView({
   const [modalTitle, setModalTitle] = useState("");
   const [selectedWarga, setSelectedWarga] = useState<WargaItem[]>([]);
 
-  const [identity, setIdentity] = useState({
-    rt_name: "RT 04",
-    rw_name: "RW 016",
-    app_title: "SMART RT",
-    logo_url: initialLogoUrl || "/images/logo-rt.png",
+  const identity = useIdentity({
+    ...initialIdentity,
+    logo_url: initialIdentity?.logo_url || initialLogoUrl || "/images/logo-rt.png",
   });
-
-  useEffect(() => {
-    const fetchIdentity = () => {
-      fetch(`/api/settings/identity?t=${Date.now()}`, { cache: "no-store" })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data) {
-            setIdentity((prev) => ({
-              rt_name: data.rt_name || prev.rt_name,
-              rw_name: data.rw_name || prev.rw_name,
-              app_title: data.app_title || prev.app_title,
-              logo_url: data.logo_url || prev.logo_url,
-            }));
-          }
-        })
-        .catch(() => {});
-    };
-
-    fetchIdentity();
-    window.addEventListener("identity-updated", fetchIdentity);
-    window.addEventListener("focus", fetchIdentity);
-    return () => {
-      window.removeEventListener("identity-updated", fetchIdentity);
-      window.removeEventListener("focus", fetchIdentity);
-    };
-  }, []);
 
   // Polling surat real-time
   useEffect(() => {
@@ -373,6 +358,19 @@ export default function DashboardView({
         iconColor: "text-[#7E22CE]",
         keywords: "pengaturan setting akun",
       },
+      ...(isAdmin
+        ? [
+            {
+              id: "log",
+              title: "Log Aktivitas",
+              href: "/dashboard/log",
+              icon: History,
+              pillBg: "bg-[#4338CA]",
+              iconColor: "text-[#4338CA]",
+              keywords: "log aktivitas login audit riwayat user",
+            },
+          ]
+        : []),
     ],
     [isAdmin]
   );
@@ -625,24 +623,38 @@ export default function DashboardView({
                       <p className="text-xs text-slate-500 mt-0.5">
                         {identity.rt_name} {identity.rw_name} •{" "}
                         <span className="font-bold text-indigo-600 uppercase">
-                          {isAdmin ? "Pengurus RT" : "Warga"}
+                          {roleLabel}
                         </span>
                       </p>
                     </div>
                     <div className="p-3 space-y-2">
                       {isAdmin && (
-                        <button
-                          onClick={() => {
-                            setShowProfileMenu(false);
-                            router.push("/dashboard/pengaturan");
-                          }}
-                          className="pill-btn w-full bg-[#7E22CE] text-xs justify-start"
-                        >
-                          <span className="pill-icon-circle text-[#7E22CE]">
-                            <Settings className="w-4 h-4" />
-                          </span>
-                          <span>Pengaturan RT</span>
-                        </button>
+                        <>
+                          <button
+                            onClick={() => {
+                              setShowProfileMenu(false);
+                              router.push("/dashboard/log");
+                            }}
+                            className="pill-btn w-full bg-[#4338CA] text-xs justify-start"
+                          >
+                            <span className="pill-icon-circle text-[#4338CA]">
+                              <History className="w-4 h-4" />
+                            </span>
+                            <span>Log Aktivitas</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              setShowProfileMenu(false);
+                              router.push("/dashboard/pengaturan");
+                            }}
+                            className="pill-btn w-full bg-[#7E22CE] text-xs justify-start"
+                          >
+                            <span className="pill-icon-circle text-[#7E22CE]">
+                              <Settings className="w-4 h-4" />
+                            </span>
+                            <span>Pengaturan RT</span>
+                          </button>
+                        </>
                       )}
                       <button
                         onClick={() => signOut({ callbackUrl: "/login" })}
@@ -774,11 +786,11 @@ export default function DashboardView({
         <div className="flex flex-row items-center justify-between gap-3 sm:gap-6">
           <div className="flex-1 min-w-0 z-10">
             <span className="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/85 text-[#7C3AED] mb-2 shadow-xs">
-              {identity.rt_name} • {identity.rw_name}
+              {identity.rt_name} {identity.wilayah_name} • {identity.rw_name}
             </span>
             <h2 className="text-lg sm:text-[26px] font-extrabold text-[#1E1B4B] leading-snug">
               Kelola Warga &amp; <br className="hidden sm:inline" />
-              Layanan {identity.rt_name}
+              Layanan {identity.rt_name} {identity.wilayah_name}
             </h2>
             <p className="text-xs sm:text-sm text-[#4C3F6E] mt-1.5 leading-relaxed max-w-md">
               {greeting}, <span className="font-bold">{userName}</span>! Ajukan surat, pantau kas, dan cek iuran warga dengan mudah.
@@ -925,7 +937,7 @@ export default function DashboardView({
             Menu Layanan Cepat
           </h3>
           <span className="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
-            12 Fitur Smart RT
+            {quickServices.length} Fitur {identity.app_title}
           </span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">

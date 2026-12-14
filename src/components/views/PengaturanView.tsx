@@ -206,6 +206,10 @@ export default function PengaturanView({ initialUsers }: { initialUsers: UserRec
                         className={`px-2.5 py-1 rounded-full text-xs font-medium ${
                           u.role === "admin"
                             ? "bg-purple-500/20 text-purple-300"
+                            : u.role === "bendahara"
+                            ? "bg-emerald-500/20 text-emerald-300"
+                            : u.role === "sekretaris"
+                            ? "bg-sky-500/20 text-sky-300"
                             : "bg-blue-500/20 text-blue-300"
                         }`}
                       >
@@ -296,6 +300,8 @@ export default function PengaturanView({ initialUsers }: { initialUsers: UserRec
                     onChange={e => setForm({ ...form, role: e.target.value })}
                   >
                     <option value="warga" className="bg-slate-800">Warga</option>
+                    <option value="bendahara" className="bg-slate-800">Bendahara</option>
+                    <option value="sekretaris" className="bg-slate-800">Sekretaris</option>
                     <option value="admin" className="bg-slate-800">Admin</option>
                   </select>
                 </div>

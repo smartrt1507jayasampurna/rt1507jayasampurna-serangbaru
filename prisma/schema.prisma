@@ -206,3 +206,15 @@ model IuranPembayaran {
 
   @@unique([iuranWargaId, tahun, bulan])
 }
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  userId      String   @default("")
+  username    String   @default("")
+  userName    String   @default("")
+  userRole    String   @default("warga")
+  action      String
+  module      String
+  description String
+  createdAt   DateTime @default(now())
+}

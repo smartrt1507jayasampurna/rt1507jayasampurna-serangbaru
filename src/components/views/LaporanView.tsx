@@ -284,6 +284,16 @@ export default function LaporanView({ initialLaporan, userRole }: { initialLapor
     setList(prev => prev.map(l => l.id === id ? { ...l, status } : l));
   };
 
+  const handleDelete = async (id: string) => {
+    if (!confirm("Yakin ingin menghapus laporan warga ini?")) return;
+    const res = await fetch(`/api/laporan/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setList(prev => prev.filter(l => l.id !== id));
+    } else {
+      alert("Gagal menghapus laporan");
+    }
+  };
+
   if (!mounted) return (
     <div className="flex items-center justify-center py-20">
       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white/20"></div>
@@ -502,15 +512,26 @@ export default function LaporanView({ initialLaporan, userRole }: { initialLapor
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
-                          {isAdmin && l.status !== "Selesai" && (
+                          {isAdmin && (
                             <>
-                              {l.status === "Baru" && (
-                                <button onClick={() => updateStatus(l.id, "Diproses")} className="px-2 py-1 rounded-lg text-xs bg-yellow-500/20 text-yellow-300 hover:bg-yellow-500/30 transition-colors whitespace-nowrap">
-                                  Proses
-                                </button>
+                              {l.status !== "Selesai" && (
+                                <>
+                                  {l.status === "Baru" && (
+                                    <button onClick={() => updateStatus(l.id, "Diproses")} className="px-2 py-1 rounded-lg text-xs bg-yellow-500/20 text-yellow-300 hover:bg-yellow-500/30 transition-colors whitespace-nowrap">
+                                      Proses
+                                    </button>
+                                  )}
+                                  <button onClick={() => updateStatus(l.id, "Selesai")} className="px-2 py-1 rounded-lg text-xs bg-green-500/20 text-green-300 hover:bg-green-500/30 transition-colors whitespace-nowrap">
+                                    Selesai
+                                  </button>
+                                </>
                               )}
-                              <button onClick={() => updateStatus(l.id, "Selesai")} className="px-2 py-1 rounded-lg text-xs bg-green-500/20 text-green-300 hover:bg-green-500/30 transition-colors whitespace-nowrap">
-                                Selesai
+                              <button
+                                onClick={() => handleDelete(l.id)}
+                                className="p-1.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 transition-colors"
+                                title="Hapus Laporan"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             </>
                           )}
