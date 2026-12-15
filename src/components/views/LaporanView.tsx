@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   MessageSquareWarning, Plus, X, CheckCircle, Clock, AlertCircle,
   Bold, Italic, Underline, List, ListOrdered, AlignLeft, AlignCenter,
-  AlignRight, Upload, ImageIcon, Video, Trash2, Eye, FileText
+  AlignRight, Upload, ImageIcon, Video, Trash2, Eye, FileText, Download, ChevronLeft, ChevronRight
 } from "lucide-react";
 import GlassCard from "@/components/ui/GlassCard";
 
@@ -99,7 +99,7 @@ function RichTextEditor({ value, onChange }: { value: string; onChange: (v: stri
       <style>{`
         [contenteditable]:empty:before {
           content: attr(data-placeholder);
-          color: rgba(255,255,255,0.3);
+          color: #94a3b8;
           pointer-events: none;
         }
         [contenteditable] { text-align: left !important; direction: ltr !important; }
@@ -135,9 +135,12 @@ function MediaPreview({ url, onRemove }: { url: string; onRemove: () => void }) 
 
 function PreviewModal({ laporan, onClose }: { laporan: Laporan; onClose: () => void }) {
   const [mounted, setMounted] = useState(false);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   useEffect(() => { setMounted(true); }, []);
   
   const files: string[] = (() => { try { return JSON.parse(laporan.buktiUrl || "[]"); } catch { return []; } })();
+  const imageFiles = files.filter((url) => !(url.startsWith("data:video/") || url.match(/\.(mp4|webm|ogg|mov)$/i)));
+  const currentImgIdx = lightboxUrl ? imageFiles.indexOf(lightboxUrl) : -1;
   const cfg = statusConfig[laporan.status] || statusConfig["Baru"];
   const Icon = cfg.icon;
   return (
@@ -151,45 +154,49 @@ function PreviewModal({ laporan, onClose }: { laporan: Laporan; onClose: () => v
         className="glass-card w-full max-w-2xl max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="border-b border-white/10 pb-4 mb-6 relative" dir="ltr">
-          <button 
-            onClick={onClose} 
-            className="absolute -top-2 -right-2 p-2 rounded-full hover:bg-white/10 transition-colors z-10"
-          >
-            <X className="w-5 h-5 text-white/50 hover:text-white" />
-          </button>
-          <h2 className="text-center text-2xl font-black tracking-widest uppercase mb-6 text-white">LAPORAN RESMI WARGA</h2>
-          <div className="grid grid-cols-[120px_10px_1fr] gap-y-2 text-sm text-white/80 text-left">
-            <span className="font-bold text-white/40 uppercase tracking-tighter">PELAPOR</span>
+        <div className="border-b border-slate-200 pb-4 mb-6" dir="ltr">
+          <div className="flex items-center justify-between gap-3 mb-5">
+            <div className="w-9" />
+            <h2 className="text-center text-xl sm:text-2xl font-black tracking-widest uppercase text-slate-900">LAPORAN RESMI WARGA</h2>
+            <button
+              onClick={onClose}
+              aria-label="Tutup detail laporan"
+              className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="grid grid-cols-[120px_10px_1fr] gap-y-2 text-sm text-slate-700 text-left">
+            <span className="font-bold text-slate-500 uppercase tracking-tighter">PELAPOR</span>
             <span>:</span>
-            <span className="font-bold text-white uppercase">{laporan.pelapor}</span>
+            <span className="font-bold text-slate-900 uppercase">{laporan.pelapor}</span>
 
-            <span className="font-bold text-white/40 uppercase tracking-tighter">KATEGORI</span>
+            <span className="font-bold text-slate-500 uppercase tracking-tighter">KATEGORI</span>
             <span>:</span>
-            <span className="px-2 py-0.5 rounded bg-white/10 w-fit text-xs font-bold text-white">{laporan.kategori}</span>
+            <span className="px-2.5 py-0.5 rounded bg-slate-100 border border-slate-200 w-fit text-xs font-bold text-slate-800">{laporan.kategori}</span>
 
-            <span className="font-bold text-white/40 uppercase tracking-tighter">TANGGAL</span>
+            <span className="font-bold text-slate-500 uppercase tracking-tighter">TANGGAL</span>
             <span>:</span>
-            <span>{mounted ? new Date(laporan.tanggal).toLocaleString("id-ID", { dateStyle: 'long', timeStyle: 'short' }) : "..."}</span>
+            <span className="text-slate-700">{mounted ? new Date(laporan.tanggal).toLocaleString("id-ID", { dateStyle: 'long', timeStyle: 'short' }) : "..."}</span>
 
-            <span className="font-bold text-white/40 uppercase tracking-tighter">STATUS</span>
+            <span className="font-bold text-slate-500 uppercase tracking-tighter">STATUS</span>
             <span>:</span>
-            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest ${cfg.color}`}>
+            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full w-fit text-[10px] font-black uppercase tracking-widest ${cfg.color}`}>
               <Icon className="w-3 h-3" />{laporan.status}
             </span>
           </div>
         </div>
 
         <div className="mb-8" dir="ltr">
-          <h4 className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em] mb-3">Isi Laporan Detail</h4>
+          <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">Isi Laporan Detail</h4>
           {laporan.isiLaporan ? (
             <div
-              className="min-h-[200px] text-white/90 leading-relaxed text-sm bg-white/5 p-6 rounded-2xl border border-white/10 text-left whitespace-pre-wrap report-content-ltr"
+              className="min-h-[160px] text-slate-800 leading-relaxed text-sm bg-slate-50 p-5 rounded-2xl border border-slate-200 text-left whitespace-pre-wrap report-content-ltr"
               dangerouslySetInnerHTML={{ __html: laporan.isiLaporan }}
               style={{ textAlign: 'left', direction: 'ltr' }}
             />
           ) : (
-            <div className="min-h-[200px] text-white/90 leading-relaxed text-sm bg-white/5 p-6 rounded-2xl border border-white/10 text-left whitespace-pre-wrap report-content-ltr" style={{ textAlign: 'left', direction: 'ltr' }}>
+            <div className="min-h-[160px] text-slate-800 leading-relaxed text-sm bg-slate-50 p-5 rounded-2xl border border-slate-200 text-left whitespace-pre-wrap report-content-ltr" style={{ textAlign: 'left', direction: 'ltr' }}>
               {laporan.deskripsi}
             </div>
           )}
@@ -202,20 +209,109 @@ function PreviewModal({ laporan, onClose }: { laporan: Laporan; onClose: () => v
         `}</style>
         {files.length > 0 && (
           <div>
-            <p className="text-sm font-medium text-white/60 mb-2">Bukti Laporan ({files.length} file)</p>
-            <div className="grid grid-cols-3 gap-2">
+            <p className="text-sm font-semibold text-slate-700 mb-2">
+              Bukti Laporan ({files.length} file) <span className="text-xs font-normal text-slate-500">— klik gambar untuk memperbesar</span>
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {files.map((url, i) => {
                 const isVideo = url.startsWith("data:video/") || url.match(/\.(mp4|webm|ogg|mov)$/i);
                 return isVideo ? (
-                  <video key={i} src={url} controls className="w-full rounded-xl border border-white/10" />
+                  <video key={i} src={url} controls className="w-full rounded-xl border border-slate-200 bg-black" />
                 ) : (
-                  <img key={i} src={url} alt={`bukti-${i}`} className="w-full rounded-xl border border-white/10 object-cover aspect-square cursor-pointer hover:opacity-90" onClick={() => window.open(url, "_blank")} />
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setLightboxUrl(url)}
+                    className="group relative w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-square cursor-pointer hover:ring-2 hover:ring-blue-500 transition-all"
+                  >
+                    <img src={url} alt={`bukti-${i + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
+                  </button>
                 );
               })}
             </div>
           </div>
         )}
       </motion.div>
+
+      {/* In-app Lightbox Modal (mendukung data URL base64 & URL biasa tanpa terblokir browser) */}
+      <AnimatePresence>
+        {lightboxUrl && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[70] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxUrl(null);
+            }}
+          >
+            <div
+              className="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center gap-3"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="w-full flex items-center justify-between text-white px-1">
+                <span className="text-xs sm:text-sm font-semibold text-white/80">
+                  Bukti Laporan {imageFiles.length > 1 && currentImgIdx >= 0 ? `(${currentImgIdx + 1} / ${imageFiles.length})` : ""}
+                </span>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={lightboxUrl}
+                    download={`bukti-laporan-${currentImgIdx >= 0 ? currentImgIdx + 1 : 1}.jpg`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Unduh
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxUrl(null)}
+                    aria-label="Tutup gambar"
+                    className="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="relative w-full flex items-center justify-center">
+                {imageFiles.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const prevIdx = (currentImgIdx - 1 + imageFiles.length) % imageFiles.length;
+                      setLightboxUrl(imageFiles[prevIdx]);
+                    }}
+                    aria-label="Gambar sebelumnya"
+                    className="absolute left-2 z-10 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/20 transition-colors"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                )}
+
+                <img
+                  src={lightboxUrl}
+                  alt="Preview Bukti Laporan"
+                  className="max-w-full max-h-[78vh] object-contain rounded-2xl shadow-2xl bg-black/40"
+                />
+
+                {imageFiles.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextIdx = (currentImgIdx + 1) % imageFiles.length;
+                      setLightboxUrl(imageFiles[nextIdx]);
+                    }}
+                    aria-label="Gambar berikutnya"
+                    className="absolute right-2 z-10 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/20 transition-colors"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
@@ -481,19 +577,24 @@ export default function LaporanView({ initialLaporan, userRole }: { initialLapor
                       </td>
                       <td className="px-4 py-3">
                         {files.length > 0 ? (
-                          <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewItem(l)}
+                            title="Klik untuk lihat bukti laporan"
+                            className="flex items-center gap-1 cursor-pointer hover:opacity-80 transition-opacity"
+                          >
                             <div className="flex -space-x-2">
                               {files.slice(0, 3).map((url, i) => {
                                 const isVid = url.startsWith("data:video/") || url.match(/\.(mp4|webm|ogg|mov)$/i);
                                 return (
-                                  <div key={i} className="w-8 h-8 rounded-lg overflow-hidden border-2 border-slate-900 bg-black/30 flex items-center justify-center">
-                                    {isVid ? <Video className="w-3 h-3 text-white/60" /> : <img src={url} className="w-full h-full object-cover" />}
+                                  <div key={i} className="w-8 h-8 rounded-lg overflow-hidden border-2 border-slate-200 bg-slate-100 flex items-center justify-center">
+                                    {isVid ? <Video className="w-3 h-3 text-slate-600" /> : <img src={url} alt={`bukti-${i + 1}`} className="w-full h-full object-cover" />}
                                   </div>
                                 );
                               })}
                             </div>
-                            {files.length > 3 && <span className="text-xs text-white/40">+{files.length - 3}</span>}
-                          </div>
+                            {files.length > 3 && <span className="text-xs text-slate-500">+{files.length - 3}</span>}
+                          </button>
                         ) : (
                           <span className="text-white/25 text-xs">—</span>
                         )}

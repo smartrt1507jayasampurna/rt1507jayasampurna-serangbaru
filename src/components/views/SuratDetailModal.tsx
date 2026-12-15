@@ -274,10 +274,10 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
       onClick={onClose}
     >
       <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95 }}
-        className={`glass-card w-full ${isAdmin && surat.status !== "Di Setujui" ? "max-w-7xl h-[90vh]" : "max-w-lg"} p-0 overflow-hidden flex flex-col`} onClick={e => e.stopPropagation()}>
+        className={`glass-card w-full ${isAdmin && surat.status !== "Di Setujui" ? "max-w-7xl h-[90vh]" : "max-w-lg max-h-[90vh]"} p-0 overflow-hidden flex flex-col`} onClick={e => e.stopPropagation()}>
         
         {/* Header Toolbar */}
-        <div className="p-4 border-b border-white/10 flex justify-between items-center bg-white/5 print:hidden">
+        <div className="p-4 border-b border-white/10 flex justify-between items-center bg-white/5 shrink-0 print:hidden">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
               <FileText className="w-4 h-4 text-blue-400" />
@@ -289,9 +289,9 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
           </button>
         </div>
 
-        <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+        <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
           {/* Column 1: Info/Input */}
-          <div className={`${isAdmin && surat.status !== "Di Setujui" ? "md:w-1/3" : "w-full"} p-6 overflow-y-auto bg-white/5 border-r border-white/10`}>
+          <div className={`${isAdmin && surat.status !== "Di Setujui" ? "md:w-1/3" : "w-full"} min-h-0 p-6 overflow-y-auto bg-white/5 border-r border-white/10`}>
             <div className="space-y-6">
               <div>
                 <h4 className="text-xs font-bold uppercase text-white/40 mb-3 tracking-widest">Detail Pengajuan</h4>

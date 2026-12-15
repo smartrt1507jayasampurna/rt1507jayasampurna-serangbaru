@@ -247,13 +247,13 @@ export default function PengaturanView({ initialUsers }: { initialUsers: UserRec
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-sm"
           >
             <motion.div
               initial={{ scale: 0.9 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.9 }}
-              className="glass-card w-full max-w-md"
+              className="glass-card w-full max-w-md max-h-[90vh] overflow-y-auto"
             >
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-xl font-bold">{editId ? "Edit User" : "Tambah User"}</h3>
@@ -309,7 +309,7 @@ export default function PengaturanView({ initialUsers }: { initialUsers: UserRec
               <div className="flex gap-4 mt-8">
                 <button
                   onClick={() => setShowModal(false)}
-                  className="flex-1 py-4 rounded-2xl bg-white/10 hover:bg-white/15 text-base font-medium transition-colors"
+                  className="flex-1 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-base font-semibold transition-colors"
                 >
                   Batal
                 </button>

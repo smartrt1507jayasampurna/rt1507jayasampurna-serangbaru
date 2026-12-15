@@ -277,9 +277,9 @@ export default function GaleriView({
             {!selectedFolderId && (
               <button
                 onClick={() => setShowAddFolderModal(true)}
-                className="flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold text-white/95 border border-white/10 hover:border-white/20 bg-white/5 hover:bg-white/10 transition-all active:scale-95"
+                className="flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold text-slate-700 border border-slate-300 hover:border-blue-400 bg-white hover:bg-slate-50 shadow-sm transition-all active:scale-95"
               >
-                <Plus className="w-4 h-4 text-blue-400" /> Buat Folder
+                <Plus className="w-4 h-4 text-blue-600" /> Buat Folder
               </button>
             )}
             <button
@@ -457,7 +457,7 @@ export default function GaleriView({
       {selectedFolderId && currentFolder && (
         <div className="space-y-6">
           {/* Folder Details Banner */}
-          <div className="p-6 rounded-3xl border border-white/10 bg-slate-950/40 relative overflow-hidden">
+          <div className="p-6 rounded-3xl border border-indigo-500/30 bg-slate-900 relative overflow-hidden shadow-lg">
             <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-blue-400 bg-blue-500/15 px-3 py-1 rounded-full">
@@ -623,13 +623,13 @@ export default function GaleriView({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-sm"
           >
             <motion.div
               initial={{ scale: 0.95 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
-              className="glass-card w-full max-w-md shadow-[0_0_50px_rgba(0,0,0,0.5)]"
+              className="glass-card w-full max-w-md max-h-[90vh] overflow-y-auto shadow-[0_0_50px_rgba(0,0,0,0.5)]"
             >
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-2xl font-bold flex items-center gap-2 text-white">
@@ -662,7 +662,7 @@ export default function GaleriView({
                   <button
                     type="button"
                     onClick={() => setShowAddFolderModal(false)}
-                    className="flex-1 py-4 rounded-2xl bg-white/10 text-base font-semibold text-white/90 hover:bg-white/15 transition-colors"
+                    className="flex-1 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-base font-semibold transition-colors"
                   >
                     Batal
                   </button>
@@ -688,13 +688,13 @@ export default function GaleriView({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-sm"
           >
             <motion.div
               initial={{ scale: 0.95 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
-              className="glass-card w-full max-w-md shadow-[0_0_50px_rgba(0,0,0,0.5)]"
+              className="glass-card w-full max-w-md max-h-[90vh] overflow-y-auto shadow-[0_0_50px_rgba(0,0,0,0.5)]"
             >
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-2xl font-bold flex items-center gap-2 text-white">
@@ -727,7 +727,7 @@ export default function GaleriView({
                   <button
                     type="button"
                     onClick={() => setShowRenameFolderModal(false)}
-                    className="flex-1 py-4 rounded-2xl bg-white/10 text-base font-semibold text-white/90 hover:bg-white/15 transition-colors"
+                    className="flex-1 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-base font-semibold transition-colors"
                   >
                     Batal
                   </button>
@@ -753,13 +753,13 @@ export default function GaleriView({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-sm"
           >
             <motion.div
               initial={{ scale: 0.95 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
-              className="glass-card w-full max-w-lg shadow-[0_0_50px_rgba(0,0,0,0.5)]"
+              className="glass-card w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-[0_0_50px_rgba(0,0,0,0.5)]"
             >
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-2xl font-bold flex items-center gap-2 text-white">
@@ -866,7 +866,7 @@ export default function GaleriView({
                   <button
                     type="button"
                     onClick={() => setShowAddPhotoModal(false)}
-                    className="flex-1 py-4 rounded-2xl bg-white/10 text-base font-semibold text-white/90 hover:bg-white/15 transition-colors"
+                    className="flex-1 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-base font-semibold transition-colors"
                   >
                     Batal
                   </button>

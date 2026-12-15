@@ -125,33 +125,33 @@ export default function InventarisView({ initialItems, userRole }: { initialItem
 
       <AnimatePresence>
         {showModal && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-            <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }} className="glass-card w-full max-w-md">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-sm">
+            <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }} className="glass-card w-full max-w-md max-h-[90vh] overflow-y-auto">
               <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-bold">{editId ? "Edit Item" : "Tambah Item Baru"}</h3>
-                <button onClick={() => setShowModal(false)}><X className="w-5 h-5" /></button>
+                <h3 className="text-xl font-bold text-slate-900">{editId ? "Edit Item" : "Tambah Item Baru"}</h3>
+                <button type="button" onClick={() => setShowModal(false)} className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"><X className="w-5 h-5" /></button>
               </div>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1.5 text-white/80">Nama Barang</label>
-                  <input required className="glass-input w-full px-5 py-3.5 rounded-2xl text-base" value={form.nama} onChange={e => setForm({ ...form, nama: e.target.value })} />
+                  <label className="block text-sm font-semibold mb-1.5 text-slate-700">Nama Barang</label>
+                  <input required className="glass-input w-full px-5 py-3.5 rounded-2xl text-base" placeholder="Contoh: Tenda Lipat, Kursi Plastik" value={form.nama} onChange={e => setForm({ ...form, nama: e.target.value })} />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1.5 text-white/80">Jumlah</label>
+                  <label className="block text-sm font-semibold mb-1.5 text-slate-700">Jumlah</label>
                   <input required type="number" className="glass-input w-full px-5 py-3.5 rounded-2xl text-base" value={form.jumlah} onChange={e => setForm({ ...form, jumlah: e.target.value })} />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1.5 text-white/80">Foto Barang</label>
+                  <label className="block text-sm font-semibold mb-1.5 text-slate-700">Foto Barang</label>
                   <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFoto} />
-                  <button onClick={() => fileRef.current?.click()} className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl border border-dashed border-white/20 text-base text-white/60 hover:border-white/40 hover:text-white/80 transition-all">
+                  <button type="button" onClick={() => fileRef.current?.click()} className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl border-2 border-dashed border-slate-300 text-base text-slate-600 hover:border-violet-400 hover:text-violet-700 transition-all bg-slate-50">
                     <Upload className="w-5 h-5" /> {fotoFile ? fotoFile.name : "Klik untuk upload foto"}
                   </button>
                   {preview && <img src={preview} alt="preview" className="mt-2 w-full h-32 object-cover rounded-xl" />}
                 </div>
               </div>
               <form onSubmit={(e) => { e.preventDefault(); handleSave(); }} className="flex gap-4 mt-8">
-                <button type="button" onClick={() => setShowModal(false)} className="flex-1 py-4 rounded-2xl bg-white/10 text-base font-medium transition-colors">Batal</button>
-                <button type="submit" disabled={loading || !form.nama || !form.jumlah || !(fotoFile || form.fotoUrl)} className="flex-1 py-4 rounded-2xl text-base font-bold text-white shadow-lg shadow-purple-500/30 transition-all disabled:opacity-60" style={{ background: "linear-gradient(135deg, #8b5cf6, #7c3aed)" }}>
+                <button type="button" onClick={() => setShowModal(false)} className="flex-1 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-base font-semibold transition-colors">Batal</button>
+                <button type="submit" disabled={loading || !form.nama || !form.jumlah || !(fotoFile || form.fotoUrl)} className="flex-1 py-3.5 rounded-2xl text-base font-bold text-white shadow-lg shadow-purple-500/30 transition-all disabled:opacity-50" style={{ background: "linear-gradient(135deg, #8b5cf6, #7c3aed)" }}>
                   {loading ? "Menyimpan..." : "Simpan"}
                 </button>
               </form>

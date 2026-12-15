@@ -282,7 +282,7 @@ export default function SuratView({ initialType }: { initialType?: string }) {
               className="glass-card w-full max-w-[95vw] max-h-[95vh] overflow-hidden p-0 flex flex-col" onClick={e => e.stopPropagation()}>
               
               {/* Toolbar */}
-              <div className="p-4 border-b border-white/10 flex justify-between items-center bg-white/5 print:hidden">
+              <div className="p-4 border-b border-white/10 flex justify-between items-center bg-white/5 shrink-0 print:hidden">
                 <div className="flex items-center gap-4">
                   <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${selectedType.color} flex items-center justify-center`}>
                     <FileText size={20} className="text-white" />
@@ -315,11 +315,11 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                 </div>
               </div>
 
-              <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+              <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
                 {/* Column 1: Input Form */}
                   <form 
                     onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}
-                    className="w-full md:w-1/3 p-6 overflow-y-auto border-r border-white/10 bg-white/5 print:hidden space-y-5"
+                    className="w-full md:w-1/3 min-h-0 p-6 overflow-y-auto border-r border-white/10 bg-white/5 print:hidden space-y-5"
                   >
                     <h4 className="text-sm font-bold uppercase tracking-wider text-white/40 mb-6">Informasi Pemohon</h4>
                     <div className="space-y-5">

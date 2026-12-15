@@ -228,7 +228,7 @@ export default function VotingView() {
           const Icon = t.icon;
           return (
             <button key={t.id} onClick={() => setActiveTab(t.id)}
-              className={`flex items-center gap-3 px-6 py-3.5 rounded-2xl whitespace-nowrap text-base font-bold transition-all ${activeTab === t.id ? "bg-white/20 text-white shadow-xl" : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"}`}>
+              className={`flex items-center gap-3 px-6 py-3.5 rounded-2xl whitespace-nowrap text-base font-bold transition-all ${activeTab === t.id ? "bg-blue-600 text-white shadow-lg" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900"}`}>
               <Icon size={18} /> {t.label}
             </button>
           );
@@ -616,8 +616,8 @@ export default function VotingView() {
                   </div>
                 </div>
                 <div className="flex gap-4 mt-8">
-                  <button type="button" onClick={() => setShowCandModal(false)} className="flex-1 py-4 rounded-2xl bg-white/10 text-base font-medium">Batal</button>
-                  <button type="submit" disabled={loading} className="flex-1 py-4 rounded-2xl bg-blue-500 hover:bg-blue-600 text-base font-bold shadow-lg disabled:opacity-60">{loading ? "Menyimpan..." : "Simpan"}</button>
+                  <button type="button" onClick={() => setShowCandModal(false)} className="flex-1 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-base font-semibold">Batal</button>
+                  <button type="submit" disabled={loading} className="flex-1 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-base font-bold shadow-lg disabled:opacity-60">{loading ? "Menyimpan..." : "Simpan"}</button>
                 </div>
               </form>
             </motion.div>
@@ -633,7 +633,7 @@ export default function VotingView() {
             style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)" }}
             onClick={() => setShowVoterModal(false)}>
             <motion.div initial={{ scale: 0.95 }} animate={{ scale: 1 }} exit={{ scale: 0.95 }}
-              className="glass-card w-full max-w-sm" onClick={e => e.stopPropagation()}>
+              className="glass-card w-full max-w-sm max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-5">
                 <h3 className="text-lg font-bold">{editVoter ? "Edit Pemilih" : "Tambah Pemilih"}</h3>
                 <button onClick={() => setShowVoterModal(false)} className="text-white/50 hover:text-white"><X size={20} /></button>
@@ -644,8 +644,8 @@ export default function VotingView() {
                   <div><label className={labelClass}>NIK</label><input required type="text" className={inputClass} value={voterForm.nik} onChange={e => setVoterForm(f => ({ ...f, nik: e.target.value }))} /></div>
                 </div>
                 <div className="flex gap-4 mt-8">
-                  <button type="button" onClick={() => setShowVoterModal(false)} className="flex-1 py-4 rounded-2xl bg-white/10 text-base font-medium">Batal</button>
-                  <button type="submit" disabled={loading} className="flex-1 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-base font-bold shadow-lg disabled:opacity-60">{loading ? "Menyimpan..." : "Simpan"}</button>
+                  <button type="button" onClick={() => setShowVoterModal(false)} className="flex-1 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-base font-semibold">Batal</button>
+                  <button type="submit" disabled={loading} className="flex-1 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-base font-bold shadow-lg disabled:opacity-60">{loading ? "Menyimpan..." : "Simpan"}</button>
                 </div>
               </form>
             </motion.div>
@@ -666,8 +666,8 @@ export default function VotingView() {
               <h3 className="text-lg font-bold">Hapus Data?</h3>
               <p className="text-white/50 text-sm mt-2">Tindakan ini tidak dapat dibatalkan.</p>
               <div className="flex gap-3 mt-6">
-                <button onClick={() => { setDeleteCandConfirm(null); setDeleteVoterConfirm(null); }} className="flex-1 py-2.5 rounded-xl bg-white/10 text-sm">Batal</button>
-                <button onClick={() => { if (deleteCandConfirm) deleteCand(deleteCandConfirm); if (deleteVoterConfirm) deleteVoter(deleteVoterConfirm); }} className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-sm">Hapus</button>
+                <button onClick={() => { setDeleteCandConfirm(null); setDeleteVoterConfirm(null); }} className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-sm font-semibold">Batal</button>
+                <button onClick={() => { if (deleteCandConfirm) deleteCand(deleteCandConfirm); if (deleteVoterConfirm) deleteVoter(deleteVoterConfirm); }} className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold">Hapus</button>
               </div>
             </motion.div>
           </motion.div>

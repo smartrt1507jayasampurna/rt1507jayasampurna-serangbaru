@@ -776,13 +776,13 @@ export default function IuranView({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
           >
             <motion.div
               initial={{ scale: 0.95 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
-              className="glass-card w-full max-w-md space-y-4"
+              className="glass-card w-full max-w-md max-h-[90vh] overflow-y-auto space-y-4"
             >
               <div className="flex justify-between items-center border-b border-white/10 pb-3">
                 <h2 className="text-lg font-bold">
@@ -867,7 +867,7 @@ export default function IuranView({
               <div className="flex justify-end gap-3 pt-2 border-t border-white/10">
                 <button
                   onClick={() => setShowModal(false)}
-                  className="glass-btn px-4 py-2 rounded-xl text-sm"
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-sm font-semibold transition-colors"
                 >
                   Batal
                 </button>
