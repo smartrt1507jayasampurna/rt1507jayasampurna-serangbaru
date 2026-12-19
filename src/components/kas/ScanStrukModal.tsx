@@ -190,13 +190,22 @@ export default function ScanStrukModal({ isOpen, onClose, onSuccess }: ScanStruk
       return;
     }
 
+    const ymd = /^\d{4}-\d{2}-\d{2}$/.test(form.tanggal)
+      ? form.tanggal
+      : new Date(form.tanggal).toISOString().split("T")[0];
+    const parsedDate = new Date(`${ymd}T12:00:00.000Z`);
+    if (isNaN(parsedDate.getTime())) {
+      alert("Tanggal pengeluaran tidak valid!");
+      return;
+    }
+
     setIsSaving(true);
     try {
       const res = await fetch("/api/kas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          tanggal: new Date(form.tanggal).toISOString(),
+          tanggal: parsedDate.toISOString(),
           keterangan: form.keterangan || "Pengeluaran Struk Belanja",
           tipe: "pengeluaran",
           jumlah: nominal,
@@ -407,11 +416,21 @@ export default function ScanStrukModal({ isOpen, onClose, onSuccess }: ScanStruk
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    {/* Tanggal */}
+                    {/* Tanggal (mendukung Backdate tahun sebelumnya) */}
                     <div>
-                      <label className="block text-xs font-semibold text-white/70 mb-1.5">
-                        Tanggal Pengeluaran
-                      </label>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="block text-xs font-semibold text-white/70">
+                          Tanggal Pengeluaran
+                        </label>
+                        {(() => {
+                          const y = parseInt((form.tanggal || "").slice(0, 4), 10);
+                          return y && y < new Date().getFullYear() ? (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">
+                              Backdate {y}
+                            </span>
+                          ) : null;
+                        })()}
+                      </div>
                       <input
                         type="date"
                         value={form.tanggal}

@@ -24,13 +24,38 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Forbidden: Hanya admin atau bendahara yang dapat menambah transaksi kas" }, { status: 403 });
     }
     const body = await req.json();
+    const rawDate = String(body.tanggal || "").trim();
+    const dateOnlyMatch = rawDate.match(/^(\d{4}-\d{2}-\d{2})/);
+    const parsedDate = dateOnlyMatch
+      ? new Date(`${dateOnlyMatch[1]}T12:00:00.000Z`)
+      : new Date(rawDate);
+
+    if (!rawDate || isNaN(parsedDate.getTime())) {
+      return NextResponse.json({ error: "Tanggal transaksi tidak valid" }, { status: 400 });
+    }
+
+    const jumlah = Number(body.jumlah);
+    if (isNaN(jumlah) || jumlah <= 0) {
+      return NextResponse.json({ error: "Nominal jumlah harus lebih dari 0" }, { status: 400 });
+    }
+
+    const tipe = body.tipe === "pengeluaran" ? "pengeluaran" : "pemasukan";
+    const keterangan = String(body.keterangan || "").trim() || "Transaksi Kas RT";
+    const isBackdate = parsedDate.getUTCFullYear() < new Date().getUTCFullYear();
+
     const kas = await prisma.kasRT.create({
-      data: { ...body, tanggal: new Date(body.tanggal) },
+      data: {
+        tanggal: parsedDate,
+        keterangan,
+        tipe,
+        jumlah,
+        ...(body.buktiFoto ? { buktiFoto: String(body.buktiFoto) } : {}),
+      },
     });
     await logSessionActivity(session, {
       action: "CREATE_KAS",
       module: "Kas RT",
-      description: `Menambah transaksi ${kas.tipe} "${kas.keterangan}" sebesar Rp ${Number(kas.jumlah || 0).toLocaleString("id-ID")}`,
+      description: `${isBackdate ? "[Backdate] " : ""}Menambah transaksi ${kas.tipe} "${kas.keterangan}" (${parsedDate.toLocaleDateString("id-ID")}) sebesar Rp ${Number(kas.jumlah || 0).toLocaleString("id-ID")}`,
     });
     return NextResponse.json(kas);
   } catch (error) {

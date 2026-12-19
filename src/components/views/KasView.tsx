@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Wallet, Plus, TrendingUp, TrendingDown, X, Search, Edit, Trash2, Download, Camera, Receipt, Eye } from "lucide-react";
+import { Wallet, Plus, TrendingUp, TrendingDown, X, Search, Edit, Trash2, Download, Camera, Receipt, History, Calendar } from "lucide-react";
 import ExcelJS from "exceljs";
 import GlassCard from "@/components/ui/GlassCard";
 import ScanStrukModal from "@/components/kas/ScanStrukModal";
@@ -15,40 +15,130 @@ interface KasRecord {
   tipe: string;
   jumlah: number;
   buktiFoto?: string | null;
+  createdAt?: string;
 }
-const emptyForm = { tanggal: new Date().toISOString().split("T")[0], keterangan: "", tipe: "pemasukan", jumlah: "" };
+
+const BULAN_NAMES = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+];
+
+function formatDateInputLocal(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function toSafeDateStr(isoOrYmd: string): string {
+  const match = String(isoOrYmd || "").match(/^(\d{4}-\d{2}-\d{2})/);
+  if (match) return match[1];
+  const d = new Date(isoOrYmd);
+  return isNaN(d.getTime()) ? formatDateInputLocal(new Date()) : formatDateInputLocal(d);
+}
+
+function updateDateParts(currentYmd: string, nextYear?: number, nextMonth?: number): string {
+  const base = toSafeDateStr(currentYmd);
+  const [yStr, mStr, dStr] = base.split("-");
+  const y = nextYear ?? (parseInt(yStr, 10) || new Date().getFullYear());
+  const m = nextMonth ?? (parseInt(mStr, 10) || 1);
+  const maxDay = new Date(y, m, 0).getDate();
+  const day = Math.min(parseInt(dStr, 10) || 1, maxDay);
+  return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function getKasYear(isoOrYmd: string): number | null {
+  const match = String(isoOrYmd || "").match(/^(\d{4})-/);
+  if (match) return parseInt(match[1], 10);
+  const d = new Date(isoOrYmd);
+  return isNaN(d.getTime()) ? null : d.getFullYear();
+}
+
+function sortKasDesc(list: KasRecord[]): KasRecord[] {
+  return [...list].sort((a, b) => {
+    const ta = new Date(a.tanggal).getTime();
+    const tb = new Date(b.tanggal).getTime();
+    const diff = (isNaN(tb) ? 0 : tb) - (isNaN(ta) ? 0 : ta);
+    if (diff !== 0) return diff;
+    const ca = new Date(a.createdAt || 0).getTime();
+    const cb = new Date(b.createdAt || 0).getTime();
+    return (isNaN(cb) ? 0 : cb) - (isNaN(ca) ? 0 : ca);
+  });
+}
+
+const emptyForm = { tanggal: "", keterangan: "", tipe: "pemasukan", jumlah: "" };
 
 export default function KasView({ initialKas, userRole }: { initialKas: KasRecord[]; userRole: string }) {
   const identity = useIdentity();
-  const [kasList, setKasList] = useState<KasRecord[]>(initialKas);
+  const [kasList, setKasList] = useState<KasRecord[]>(() => sortKasDesc(initialKas));
   const [showModal, setShowModal] = useState(false);
   const [showScanModal, setShowScanModal] = useState(false);
   const [previewNota, setPreviewNota] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [search, setSearch] = useState("");
+  const [selectedYear, setSelectedYear] = useState<string>("SEMUA");
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
   const isAdmin = userRole === "admin";
   const canAddKas = userRole === "admin" || userRole === "bendahara";
+  const currentYear = mounted ? new Date().getFullYear() : 2026;
 
-  const totalPemasukan = kasList.filter(k => k.tipe === "pemasukan").reduce((s, k) => s + k.jumlah, 0);
-  const totalPengeluaran = kasList.filter(k => k.tipe === "pengeluaran").reduce((s, k) => s + k.jumlah, 0);
+  const yearOptions = useMemo(() => {
+    const set = new Set<number>();
+    for (let y = currentYear; y >= currentYear - 6; y--) {
+      set.add(y);
+    }
+    kasList.forEach((k) => {
+      const yr = getKasYear(k.tanggal);
+      if (yr) set.add(yr);
+    });
+    return Array.from(set).sort((a, b) => b - a);
+  }, [kasList, currentYear]);
+
+  const backdateYearChoices = useMemo(() => {
+    const set = new Set<number>(yearOptions);
+    for (let y = currentYear; y >= Math.min(2015, currentYear - 10); y--) {
+      set.add(y);
+    }
+    return Array.from(set).sort((a, b) => b - a);
+  }, [yearOptions, currentYear]);
+
+  const yearFilteredKas = useMemo(() => {
+    if (selectedYear === "SEMUA") return kasList;
+    const targetYr = parseInt(selectedYear, 10);
+    return kasList.filter((k) => getKasYear(k.tanggal) === targetYr);
+  }, [kasList, selectedYear]);
+
+  const totalPemasukan = yearFilteredKas.filter(k => k.tipe === "pemasukan").reduce((s, k) => s + k.jumlah, 0);
+  const totalPengeluaran = yearFilteredKas.filter(k => k.tipe === "pengeluaran").reduce((s, k) => s + k.jumlah, 0);
   const saldo = totalPemasukan - totalPengeluaran;
 
   const fmt = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
 
   const openAdd = () => {
     setEditId(null);
-    setForm(emptyForm);
+    setForm({ ...emptyForm, tanggal: formatDateInputLocal(new Date()) });
+    setShowModal(true);
+  };
+
+  const openBackdate = () => {
+    setEditId(null);
+    const now = new Date();
+    const targetYear =
+      selectedYear !== "SEMUA" && parseInt(selectedYear, 10) < now.getFullYear()
+        ? parseInt(selectedYear, 10)
+        : now.getFullYear() - 1;
+    const defaultDate = updateDateParts(formatDateInputLocal(now), targetYear);
+    setForm({ ...emptyForm, tanggal: defaultDate });
     setShowModal(true);
   };
 
   const openEdit = (k: KasRecord) => {
     setEditId(k.id);
     setForm({
-      tanggal: k.tanggal.split("T")[0],
+      tanggal: toSafeDateStr(k.tanggal),
       keterangan: k.keterangan,
       tipe: k.tipe,
       jumlah: String(k.jumlah)
@@ -58,12 +148,18 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
 
   const handleSave = async () => {
     if (!form.tanggal || !form.jumlah) {
-      alert("Semua field harus diisi!");
+      alert("Tanggal dan jumlah transaksi harus diisi!");
       return;
     }
-    const date = new Date(form.tanggal);
+    const ymd = toSafeDateStr(form.tanggal);
+    const date = new Date(`${ymd}T12:00:00.000Z`);
     if (isNaN(date.getTime())) {
       alert("Format tanggal tidak valid!");
+      return;
+    }
+    const nominal = parseFloat(form.jumlah);
+    if (isNaN(nominal) || nominal <= 0) {
+      alert("Nominal transaksi harus lebih dari 0!");
       return;
     }
 
@@ -73,18 +169,32 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
         const res = await fetch(`/api/kas/${editId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...form, tanggal: date.toISOString(), jumlah: parseFloat(form.jumlah) })
+          body: JSON.stringify({ ...form, tanggal: date.toISOString(), jumlah: nominal })
         });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.error || "Gagal menyimpan transaksi");
+          return;
+        }
         const updated = await res.json();
-        setKasList(kasList.map(k => k.id === editId ? updated : k));
+        setKasList((prev) => sortKasDesc(prev.map(k => k.id === editId ? updated : k)));
       } else {
         const res = await fetch("/api/kas", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...form, tanggal: date.toISOString(), jumlah: parseFloat(form.jumlah) })
+          body: JSON.stringify({ ...form, tanggal: date.toISOString(), jumlah: nominal })
         });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.error || "Gagal menyimpan transaksi");
+          return;
+        }
         const created = await res.json();
-        setKasList([created, ...kasList]);
+        setKasList((prev) => sortKasDesc([created, ...prev]));
+        const savedYear = getKasYear(ymd);
+        if (selectedYear !== "SEMUA" && savedYear && String(savedYear) !== selectedYear) {
+          setSelectedYear(String(savedYear));
+        }
       }
       setShowModal(false);
       setForm(emptyForm);
@@ -108,10 +218,14 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
   };
 
   const handleExportExcel = async () => {
+    const exportSource = yearFilteredKas;
     // Menentukan teks periode bulan
-    let monthStr = new Date().toLocaleString("id-ID", { month: "long", year: "numeric" }).toUpperCase();
-    if (kasList.length > 0) {
-      const dates = kasList.map((k) => new Date(k.tanggal)).filter((d) => !isNaN(d.getTime()));
+    let monthStr =
+      selectedYear === "SEMUA"
+        ? new Date().toLocaleString("id-ID", { month: "long", year: "numeric" }).toUpperCase()
+        : `TAHUN ${selectedYear}`;
+    if (exportSource.length > 0) {
+      const dates = exportSource.map((k) => new Date(k.tanggal)).filter((d) => !isNaN(d.getTime()));
       if (dates.length > 0) {
         dates.sort((a, b) => a.getTime() - b.getTime());
         const startMonth = dates[0].toLocaleString("id-ID", { month: "long", year: "numeric" }).toUpperCase();
@@ -120,7 +234,7 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
       }
     }
 
-    const sortedKas = [...kasList].sort((a, b) => {
+    const sortedKas = [...exportSource].sort((a, b) => {
       const da = new Date(a.tanggal).getTime();
       const db = new Date(b.tanggal).getTime();
       return (isNaN(da) ? 0 : da) - (isNaN(db) ? 0 : db);
@@ -509,24 +623,32 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `Laporan_Kas_RT_${new Date().toISOString().split("T")[0]}.xlsx`;
+    link.download = `Laporan_Kas_RT_${selectedYear === "SEMUA" ? "Semua_Tahun" : selectedYear}_${new Date().toISOString().split("T")[0]}.xlsx`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
 
-  const filteredKas = kasList.filter(k => 
+  const filteredKas = yearFilteredKas.filter(k => 
     k.keterangan.toLowerCase().includes(search.toLowerCase()) ||
     k.tipe.toLowerCase().includes(search.toLowerCase())
   );
 
+  const modalDateStr = toSafeDateStr(form.tanggal || formatDateInputLocal(new Date()));
+  const [modalYearStr, modalMonthStr] = modalDateStr.split("-");
+  const modalYearNum = parseInt(modalYearStr, 10) || currentYear;
+  const modalMonthNum = parseInt(modalMonthStr, 10) || 1;
+  const isModalBackdate = modalYearNum < currentYear;
+
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold flex items-center gap-2"><Wallet className="w-6 h-6 text-green-400" /> Kas RT</h2>
-          <p className="text-white/60 text-sm mt-1">{kasList.length} transaksi tercatat</p>
+          <p className="text-white/60 text-sm mt-1">
+            {yearFilteredKas.length} transaksi tercatat {selectedYear === "SEMUA" ? "(semua tahun)" : `(tahun ${selectedYear})`}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <button onClick={handleExportExcel} className="flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-bold text-white transition-all bg-white/10 hover:bg-white/20 border border-white/20">
@@ -534,6 +656,12 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
           </button>
           {canAddKas && (
             <>
+              <button
+                onClick={openBackdate}
+                className="flex items-center gap-2 px-4 py-3 rounded-2xl text-sm sm:text-base font-bold text-white transition-all shadow-lg shadow-amber-500/30 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 active:scale-95"
+              >
+                <History className="w-4 h-4" /> Input Backdate
+              </button>
               <button
                 onClick={() => setShowScanModal(true)}
                 className="flex items-center gap-2 px-5 py-3 rounded-2xl text-sm sm:text-base font-extrabold text-white transition-all shadow-lg shadow-violet-600/30 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 active:scale-95"
@@ -562,14 +690,31 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
       </div>
 
       <GlassCard>
-        <div className="relative mb-6">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-          <input 
-            className="glass-input w-full pl-12 pr-6 py-4 rounded-2xl text-base" 
-            placeholder="Cari keterangan atau tipe..." 
-            value={search} 
-            onChange={e => setSearch(e.target.value)} 
-          />
+        <div className="flex flex-col sm:flex-row gap-3 mb-6">
+          <div className="sm:w-52 shrink-0">
+            <select
+              aria-label="Filter Tahun Kas"
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(e.target.value)}
+              className="glass-input w-full px-4 py-3.5 rounded-2xl text-sm font-bold"
+            >
+              <option value="SEMUA">Semua Tahun</option>
+              {yearOptions.map((y) => (
+                <option key={y} value={String(y)}>
+                  Tahun {y}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+            <input 
+              className="glass-input w-full pl-12 pr-6 py-4 rounded-2xl text-base" 
+              placeholder="Cari keterangan atau tipe..." 
+              value={search} 
+              onChange={e => setSearch(e.target.value)} 
+            />
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -634,20 +779,79 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
         {showModal && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-sm">
             <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }} className="glass-card w-full max-w-md max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-bold">{editId ? "Edit Transaksi" : "Tambah Transaksi"}</h3>
-                <button onClick={() => setShowModal(false)}><X className="w-5 h-5" /></button>
+              <div className="flex justify-between items-center mb-5">
+                <div>
+                  <h3 className="text-xl font-bold flex items-center gap-2">
+                    {editId ? "Edit Transaksi" : isModalBackdate ? "Input Kas Backdate" : "Tambah Transaksi"}
+                  </h3>
+                  {isModalBackdate && (
+                    <span className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold">
+                      <History className="w-3 h-3" /> Backdate Tahun {modalYearNum}
+                    </span>
+                  )}
+                </div>
+                <button type="button" onClick={() => setShowModal(false)} className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors"><X className="w-5 h-5" /></button>
               </div>
               <div className="space-y-4">
-                {[
-                  { key: "tanggal", label: "Tanggal", type: "date" },
-                  { key: "keterangan", label: "Keterangan", type: "text" },
-                ].map(f => (
-                  <div key={f.key}>
-                    <label className="block text-sm font-medium mb-1.5 text-white/80">{f.label}</label>
-                    <input type={f.type} className="glass-input w-full px-5 py-3.5 rounded-2xl text-base" value={(form as Record<string, string>)[f.key]} onChange={e => setForm({ ...form, [f.key]: e.target.value })} />
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-blue-600" /> Pilih Cepat Tahun / Bulan (Backdate)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, tanggal: formatDateInputLocal(new Date()) })}
+                      className="text-[11px] font-bold text-blue-600 hover:text-blue-700 underline cursor-pointer"
+                    >
+                      Hari Ini
+                    </button>
                   </div>
-                ))}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <select
+                      aria-label="Pilih Tahun Backdate"
+                      value={modalYearNum}
+                      onChange={(e) => setForm({ ...form, tanggal: updateDateParts(modalDateStr, parseInt(e.target.value, 10), undefined) })}
+                      className="glass-input w-full px-3 py-2 text-xs font-bold"
+                    >
+                      {backdateYearChoices.map((y) => (
+                        <option key={y} value={y}>
+                          Tahun {y}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Pilih Bulan Backdate"
+                      value={modalMonthNum}
+                      onChange={(e) => setForm({ ...form, tanggal: updateDateParts(modalDateStr, undefined, parseInt(e.target.value, 10)) })}
+                      className="glass-input w-full px-3 py-2 text-xs font-bold"
+                    >
+                      {BULAN_NAMES.map((name, idx) => (
+                        <option key={name} value={idx + 1}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1.5 text-white/80">Tanggal Transaksi</label>
+                  <input
+                    type="date"
+                    className="glass-input w-full px-5 py-3.5 rounded-2xl text-base"
+                    value={form.tanggal}
+                    onChange={e => setForm({ ...form, tanggal: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1.5 text-white/80">Keterangan</label>
+                  <input
+                    type="text"
+                    placeholder="Contoh: Saldo Awal / Kas Tahun 2024"
+                    className="glass-input w-full px-5 py-3.5 rounded-2xl text-base"
+                    value={form.keterangan}
+                    onChange={e => setForm({ ...form, keterangan: e.target.value })}
+                  />
+                </div>
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-white/80">Tipe</label>
                   <select className="glass-input w-full px-5 py-3.5 rounded-2xl text-base" value={form.tipe} onChange={e => setForm({ ...form, tipe: e.target.value })}>
@@ -676,7 +880,11 @@ export default function KasView({ initialKas, userRole }: { initialKas: KasRecor
         isOpen={showScanModal}
         onClose={() => setShowScanModal(false)}
         onSuccess={(newRecord) => {
-          setKasList([newRecord, ...kasList]);
+          setKasList((prev) => sortKasDesc([newRecord, ...prev]));
+          const savedYear = getKasYear(newRecord.tanggal);
+          if (selectedYear !== "SEMUA" && savedYear && String(savedYear) !== selectedYear) {
+            setSelectedYear(String(savedYear));
+          }
         }}
       />
 

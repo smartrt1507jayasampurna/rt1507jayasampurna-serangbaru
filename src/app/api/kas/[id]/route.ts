@@ -33,14 +33,38 @@ export async function PUT(req: NextRequest, { params }: { params: any }) {
 
     const { id } = await params;
     const body = await req.json();
+    const rawDate = String(body.tanggal || "").trim();
+    const dateOnlyMatch = rawDate.match(/^(\d{4}-\d{2}-\d{2})/);
+    const parsedDate = dateOnlyMatch
+      ? new Date(`${dateOnlyMatch[1]}T12:00:00.000Z`)
+      : new Date(rawDate);
+
+    if (!rawDate || isNaN(parsedDate.getTime())) {
+      return NextResponse.json({ error: "Tanggal transaksi tidak valid" }, { status: 400 });
+    }
+
+    const jumlah = Number(body.jumlah);
+    if (isNaN(jumlah) || jumlah <= 0) {
+      return NextResponse.json({ error: "Nominal jumlah harus lebih dari 0" }, { status: 400 });
+    }
+
+    const tipe = body.tipe === "pengeluaran" ? "pengeluaran" : "pemasukan";
+    const keterangan = String(body.keterangan || "").trim() || "Transaksi Kas RT";
+    const isBackdate = parsedDate.getUTCFullYear() < new Date().getUTCFullYear();
+
     const updated = await prisma.kasRT.update({
       where: { id },
-      data: { ...body, tanggal: new Date(body.tanggal) },
+      data: {
+        tanggal: parsedDate,
+        keterangan,
+        tipe,
+        jumlah,
+      },
     });
     await logSessionActivity(session, {
       action: "UPDATE_KAS",
       module: "Kas RT",
-      description: `Mengubah transaksi kas "${updated.keterangan}" menjadi Rp ${Number(updated.jumlah || 0).toLocaleString("id-ID")}`,
+      description: `${isBackdate ? "[Backdate] " : ""}Mengubah transaksi kas "${updated.keterangan}" (${parsedDate.toLocaleDateString("id-ID")}) menjadi Rp ${Number(updated.jumlah || 0).toLocaleString("id-ID")}`,
     });
     return NextResponse.json(updated);
   } catch (error) {
