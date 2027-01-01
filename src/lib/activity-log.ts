@@ -20,7 +20,7 @@ export async function ensureActivityLogTable() {
         "id" TEXT NOT NULL PRIMARY KEY,
         "userId" TEXT NOT NULL DEFAULT '',
         "username" TEXT NOT NULL DEFAULT '',
-        "userName" TEXT NOT NULL DEFAULT '',
+        "displayName" TEXT NOT NULL DEFAULT '',
         "userRole" TEXT NOT NULL DEFAULT 'warga',
         "action" TEXT NOT NULL,
         "module" TEXT NOT NULL,
@@ -53,7 +53,7 @@ export async function logActivity(input: ActivityLogInput) {
         : `log_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 
     await libsql.execute({
-      sql: `INSERT INTO "ActivityLog" ("id", "userId", "username", "userName", "userRole", "action", "module", "description", "createdAt") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      sql: `INSERT INTO "ActivityLog" ("id", "userId", "username", "displayName", "userRole", "action", "module", "description", "createdAt") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         id,
         input.userId || "",
@@ -100,14 +100,14 @@ export async function logSessionActivity(
 export async function getActivityLogs(limit = 300) {
   await ensureActivityLogTable();
   const res = await libsql.execute({
-    sql: `SELECT "id", "userId", "username", "userName", "userRole", "action", "module", "description", "createdAt" FROM "ActivityLog" ORDER BY "createdAt" DESC LIMIT ?`,
+    sql: `SELECT "id", "userId", "username", "displayName", "userRole", "action", "module", "description", "createdAt" FROM "ActivityLog" ORDER BY "createdAt" DESC LIMIT ?`,
     args: [limit],
   });
   return res.rows.map((r) => ({
     id: String(r.id),
     userId: String(r.userId || ""),
     username: String(r.username || ""),
-    userName: String(r.userName || ""),
+    userName: String(r.displayName || ""),
     userRole: String(r.userRole || "warga"),
     action: String(r.action || ""),
     module: String(r.module || ""),

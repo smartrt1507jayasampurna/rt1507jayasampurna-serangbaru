@@ -211,7 +211,7 @@ model ActivityLog {
   id          String   @id @default(cuid())
   userId      String   @default("")
   username    String   @default("")
-  userName    String   @default("")
+  userName    String   @default("") @map("displayName")
   userRole    String   @default("warga")
   action      String
   module      String
