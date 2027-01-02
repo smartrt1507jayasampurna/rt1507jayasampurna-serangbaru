@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { logSessionActivity } from "@/lib/activity-log";
+import { DEFAULT_IDENTITY, IDENTITY_KEYS } from "@/lib/identity-types";
 
 export const dynamic = "force-dynamic";
 
@@ -23,11 +24,15 @@ function getDefaultConfig(req?: Request) {
     referer.includes("11");
 
   return {
-    rt_name: process.env.NEXT_PUBLIC_RT_NAME || (isRt11 ? "RT 11" : "RT 04"),
-    rw_name: process.env.NEXT_PUBLIC_RW_NAME || (isRt11 ? "RW 16" : "RW 016"),
-    wilayah_name: process.env.NEXT_PUBLIC_WILAYAH_NAME || (isRt11 ? "Margahayu Bekasi" : "MARGAHAYU"),
-    app_title: process.env.NEXT_PUBLIC_APP_TITLE || "SMART RT",
-    logo_url: process.env.NEXT_PUBLIC_LOGO_URL || (isRt11 ? "/images/logo-rt11.jpg" : "/images/logo-rt.png"),
+    rt_name: process.env.NEXT_PUBLIC_RT_NAME || (isRt11 ? "RT 11" : DEFAULT_IDENTITY.rt_name),
+    rw_name: process.env.NEXT_PUBLIC_RW_NAME || (isRt11 ? "RW 16" : DEFAULT_IDENTITY.rw_name),
+    wilayah_name: process.env.NEXT_PUBLIC_WILAYAH_NAME || (isRt11 ? "Margahayu Bekasi" : DEFAULT_IDENTITY.wilayah_name),
+    kecamatan: process.env.NEXT_PUBLIC_KECAMATAN || DEFAULT_IDENTITY.kecamatan,
+    kota_kabupaten: process.env.NEXT_PUBLIC_KOTA_KABUPATEN || DEFAULT_IDENTITY.kota_kabupaten,
+    kodepos: process.env.NEXT_PUBLIC_KODEPOS || DEFAULT_IDENTITY.kodepos,
+    app_title: process.env.NEXT_PUBLIC_APP_TITLE || DEFAULT_IDENTITY.app_title,
+    logo_url: process.env.NEXT_PUBLIC_LOGO_URL || (isRt11 ? "/images/logo-rt11.jpg" : DEFAULT_IDENTITY.logo_url),
+    kop_logo_url: process.env.NEXT_PUBLIC_KOP_LOGO_URL || DEFAULT_IDENTITY.kop_logo_url,
   };
 }
 
@@ -37,15 +42,19 @@ export async function GET(req: Request) {
     const settings = await prisma.appSetting.findMany({
       where: {
         key: {
-          in: ["rt_name", "rw_name", "wilayah_name", "app_title", "logo_url"],
+          in: [...IDENTITY_KEYS],
         },
       },
     });
 
     const config: Record<string, string> = { ...defaultConfig };
+    const requiredKeys = new Set<string>(["rt_name", "rw_name", "app_title", "logo_url"]);
 
     settings.forEach((s) => {
-      if (s.value) config[s.key] = s.value;
+      if (s.value !== null && s.value !== undefined) {
+        if (requiredKeys.has(s.key) && !s.value.trim()) return;
+        config[s.key] = s.value;
+      }
     });
 
     return NextResponse.json(config, {
@@ -72,15 +81,32 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { rt_name, rw_name, wilayah_name, app_title, logo_url } = body;
-    const defaultConfig = getDefaultConfig();
+    const {
+      rt_name,
+      rw_name,
+      wilayah_name,
+      kecamatan,
+      kota_kabupaten,
+      kodepos,
+      app_title,
+      logo_url,
+      kop_logo_url,
+    } = body;
+    const defaultConfig = getDefaultConfig(req);
+
+    const normalizeOptional = (val: unknown, fallback: string) =>
+      typeof val === "string" ? val.trim() : fallback;
 
     const entries = [
-      { key: "rt_name", value: rt_name || defaultConfig.rt_name },
-      { key: "rw_name", value: rw_name || defaultConfig.rw_name },
-      { key: "wilayah_name", value: wilayah_name || defaultConfig.wilayah_name },
-      { key: "app_title", value: app_title || defaultConfig.app_title },
-      { key: "logo_url", value: logo_url || defaultConfig.logo_url },
+      { key: "rt_name", value: (typeof rt_name === "string" && rt_name.trim()) ? rt_name.trim() : defaultConfig.rt_name },
+      { key: "rw_name", value: (typeof rw_name === "string" && rw_name.trim()) ? rw_name.trim() : defaultConfig.rw_name },
+      { key: "wilayah_name", value: normalizeOptional(wilayah_name, defaultConfig.wilayah_name) },
+      { key: "kecamatan", value: normalizeOptional(kecamatan, "") },
+      { key: "kota_kabupaten", value: normalizeOptional(kota_kabupaten, defaultConfig.kota_kabupaten) },
+      { key: "kodepos", value: normalizeOptional(kodepos, "") },
+      { key: "app_title", value: (typeof app_title === "string" && app_title.trim()) ? app_title.trim() : defaultConfig.app_title },
+      { key: "logo_url", value: (typeof logo_url === "string" && logo_url.trim()) ? logo_url : defaultConfig.logo_url },
+      { key: "kop_logo_url", value: typeof kop_logo_url === "string" ? kop_logo_url : "" },
     ];
 
     for (const entry of entries) {
@@ -100,7 +126,9 @@ export async function POST(req: Request) {
       description: `Mengubah identitas aplikasi: ${savedConfig.app_title} (${savedConfig.rt_name} ${savedConfig.rw_name} ${savedConfig.wilayah_name})`,
     });
 
-    revalidatePath("/dashboard");
+    revalidatePath("/dashboard", "layout");
+    revalidatePath("/dashboard/surat", "layout");
+    revalidatePath("/dashboard/pengaturan");
     revalidatePath("/login");
     revalidatePath("/", "layout");
 

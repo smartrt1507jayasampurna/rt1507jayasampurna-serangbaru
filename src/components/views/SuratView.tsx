@@ -7,6 +7,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FileText, X, Send, CheckCircle, AlertCircle } from "lucide-react";
 import GlassCard from "@/components/ui/GlassCard";
 import { useIdentity } from "@/lib/useIdentity";
+import {
+  formatKopPemerintah,
+  formatKopWilayah,
+  formatSuratCityName,
+  formatSuratWilayahPhrase,
+} from "@/lib/identity-types";
 
 const SURAT_TYPES = [
   {
@@ -360,16 +366,25 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                 <div className="flex-1 bg-gray-100 overflow-y-auto p-4 md:p-12 print:bg-white print:p-0">
                   <div className={`min-w-[700px] max-w-4xl bg-white text-black mx-auto shadow-2xl p-12 print:shadow-none print:min-w-full print:p-0 ${["usaha", "pindah"].includes(selectedType.id) ? "font-sans" : "font-serif"}`}>
                     {/* Header Surat */}
-                    <div className="relative border-b-2 border-blue-400 pb-4 mb-6">
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2">
-                        <img src="/logo-kota-patriot.png" alt="Logo Bekasi" className="h-[75px] w-auto object-contain" />
-                      </div>
-                      <div className="text-center font-bold text-[14pt] leading-tight uppercase w-full">
-                        <p>PEMERINTAH KOTA BEKASI</p>
+                    <div className="flex items-center gap-4 border-b-2 border-blue-400 pb-4 mb-6">
+                      {identity.kop_logo_url && (
+                        <img
+                          src={identity.kop_logo_url}
+                          alt="Logo Kop Surat"
+                          className="h-[75px] w-[75px] object-contain shrink-0"
+                        />
+                      )}
+                      <div className="flex-1 text-center font-bold text-[14pt] leading-tight uppercase">
+                        {formatKopPemerintah(identity.kota_kabupaten) && (
+                          <p>{formatKopPemerintah(identity.kota_kabupaten)}</p>
+                        )}
                         <p>{identity.rt_name} {identity.rw_name}</p>
-                        <p>{identity.wilayah_name}, BEKASI TIMUR</p>
-                        <p>17113</p>
+                        {formatKopWilayah(identity.wilayah_name, identity.kecamatan) && (
+                          <p>{formatKopWilayah(identity.wilayah_name, identity.kecamatan)}</p>
+                        )}
+                        {identity.kodepos.trim() && <p>{identity.kodepos.trim()}</p>}
                       </div>
+                      {identity.kop_logo_url && <div className="w-[75px] shrink-0" />}
                     </div>
 
                     {/* Body Surat */}
@@ -380,7 +395,7 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                       </div>
 
                       <p>
-                        Yang bertanda tangan dibawah ini, pengurus {identity.rt_name} {identity.rw_name} Kelurahan {identity.wilayah_name}, Kecamatan Bekasi Timur, menerangkan bahwa :
+                        Yang bertanda tangan dibawah ini, pengurus {formatSuratWilayahPhrase(identity)}, menerangkan bahwa :
                       </p>
 
                       {selectedType.id === "kematian" ? (
@@ -398,7 +413,7 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                           </div>
                           
                           <p>
-                            Adalah benar warga kami dilingkungan {identity.rt_name} {identity.rw_name} {identity.wilayah_name} Bekasi Timur, yang telah <i className="font-bold">meninggal dunia</i> pada :
+                            Adalah benar warga kami dilingkungan {formatSuratWilayahPhrase(identity, { kelurahanPrefix: false })}, yang telah <i className="font-bold">meninggal dunia</i> pada :
                           </p>
 
                           <div className="grid grid-cols-[200px_20px_1fr] gap-y-3 px-8 my-4">
@@ -509,7 +524,7 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                         {selectedType.id === "pengantar" && <p>Demikian surat pengantar ini diberikan untuk dapat dipergunakan sebagaimana mestinya.</p>}
                         {selectedType.id === "domisili" && (
                           <div className="mt-8 space-y-2">
-                            <p>Menerangkan bahwa yang bersangkutan benar berdomisili dilingkungan {identity.rt_name} {identity.rw_name} {identity.wilayah_name} Bekasi Timur.</p>
+                            <p>Menerangkan bahwa yang bersangkutan benar berdomisili dilingkungan {formatSuratWilayahPhrase(identity, { kelurahanPrefix: false })}.</p>
                             <p>Surat keterangan domisili ini berlaku selama 3 (tiga) bulan sejak surat ini diterbitkan.</p>
                             <p>Demikian surat keterangan ini dibuat dengan sebenarnya.</p>
                           </div>
@@ -522,7 +537,7 @@ export default function SuratView({ initialType }: { initialType?: string }) {
 
                       <div className="mt-12">
                         <p className="text-right mr-10 mb-10">
-                          {["usaha", "pindah"].includes(selectedType.id) ? "Bekasi, ............................................ 20" : "Bekasi, ............................................ 20"}
+                          {formatSuratCityName(identity.kota_kabupaten) ? `${formatSuratCityName(identity.kota_kabupaten)}, ` : ""}............................................ 20
                         </p>
                         {["kematian", "tidak-mampu", "domisili", "usaha", "pindah"].includes(selectedType.id) ? (
                           <div className="grid grid-cols-3 text-center text-base">

@@ -29,14 +29,14 @@ export default function LoginForm() {
     fetch(`/api/settings/identity?t=${Date.now()}`, { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
-        if (data && data.logo_url) {
-          setIdentity({
-            rt_name: data.rt_name || "RT 04",
-            rw_name: data.rw_name || "RW 016",
-            wilayah_name: data.wilayah_name || "MARGAHAYU",
-            app_title: data.app_title || "SMART RT",
-            logo_url: data.logo_url || "/images/logo-rt.png",
-          });
+        if (data && typeof data === "object") {
+          setIdentity((prev) => ({
+            rt_name: data.rt_name || prev.rt_name,
+            rw_name: data.rw_name || prev.rw_name,
+            wilayah_name: data.wilayah_name !== undefined ? data.wilayah_name : prev.wilayah_name,
+            app_title: data.app_title || prev.app_title,
+            logo_url: data.logo_url || prev.logo_url,
+          }));
         }
       })
       .catch(() => { });

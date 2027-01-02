@@ -6,6 +6,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, CheckCircle, Printer, FileText, Send } from "lucide-react";
 import { formatSuratNotification, generateWhatsAppLink } from "@/lib/whatsapp";
 import { useIdentity } from "@/lib/useIdentity";
+import {
+  escapeHtml,
+  formatKopKecamatanKota,
+  formatKopPemerintah,
+  formatKopWilayah,
+  formatSuratCityName,
+  formatSuratWilayahPhrase,
+} from "@/lib/identity-types";
 
 interface SuratRequest {
   id: string;
@@ -69,9 +77,41 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
     
     const today = new Date();
     const dateStr = today.toLocaleDateString("id-ID", { day: 'numeric', month: 'long', year: 'numeric' });
+    const kopPemerintah = formatKopPemerintah(identity.kota_kabupaten);
+    const kopWilayah = formatKopWilayah(identity.wilayah_name, identity.kecamatan);
+    const kopKodepos = (identity.kodepos || "").trim();
+    const cityName = formatSuratCityName(identity.kota_kabupaten);
+    const openingWilayah = formatSuratWilayahPhrase(identity);
+    const inlineWilayah = formatSuratWilayahPhrase(identity, { kelurahanPrefix: false });
+    const kopLogoUrl = identity.kop_logo_url || "";
+    const kopHeaderHtml = kopLogoUrl
+      ? `
+        <table style="width: 100%; border-bottom: 2px solid #3b82f6; margin-bottom: 15px; padding-bottom: 8px; border-collapse: collapse;">
+          <tr>
+            <td style="width: 90px; text-align: left; vertical-align: middle;">
+              <img src="${escapeHtml(kopLogoUrl)}" style="height: 70px; width: 70px; object-fit: contain;" alt="Logo Kop Surat" />
+            </td>
+            <td style="text-align: center; vertical-align: middle; font-weight: bold; font-size: 14pt; line-height: 1.2; text-transform: uppercase;">
+              ${kopPemerintah ? `<p style="margin: 0;">${escapeHtml(kopPemerintah)}</p>` : ""}
+              <p style="margin: 0;">${escapeHtml(identity.rt_name)} ${escapeHtml(identity.rw_name)}</p>
+              ${kopWilayah ? `<p style="margin: 0;">${escapeHtml(kopWilayah)}</p>` : ""}
+              ${kopKodepos ? `<p style="margin: 0;">${escapeHtml(kopKodepos)}</p>` : ""}
+            </td>
+            <td style="width: 90px;"></td>
+          </tr>
+        </table>
+      `
+      : `
+        <div style="width: 100%; border-bottom: 2px solid #3b82f6; margin-bottom: 15px; padding-bottom: 8px; text-align: center; font-weight: bold; font-size: 14pt; line-height: 1.2; text-transform: uppercase;">
+          ${kopPemerintah ? `<p style="margin: 0;">${escapeHtml(kopPemerintah)}</p>` : ""}
+          <p style="margin: 0;">${escapeHtml(identity.rt_name)} ${escapeHtml(identity.rw_name)}</p>
+          ${kopWilayah ? `<p style="margin: 0;">${escapeHtml(kopWilayah)}</p>` : ""}
+          ${kopKodepos ? `<p style="margin: 0;">${escapeHtml(kopKodepos)}</p>` : ""}
+        </div>
+      `;
     
     const html = `
-      <!DOCTYPE html><html><head><title>${surat.type}</title>
+      <!DOCTYPE html><html><head><title>${escapeHtml(surat.type)}</title>
       <style>
         @page { margin: 1.5cm; }
         body { font-family: ${surat.type.toLowerCase().includes("usaha") || surat.type.toLowerCase().includes("pindah") ? '"Arial", sans-serif' : '"Times New Roman", Times, serif'}; color: #000; background: #fff; padding: 0; margin: 0; line-height: 1.3; }
@@ -93,28 +133,15 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
         .bold-under { font-weight: bold; text-decoration: underline; text-transform: uppercase; white-space: nowrap; }
       </style></head>
       <body>
-        <table style="width: 100%; border-bottom: 2px solid #3b82f6; margin-bottom: 15px; padding-bottom: 8px; border-collapse: collapse;">
-          <tr>
-            <td style="width: 100px; text-align: left; vertical-align: middle;">
-              <img src="/logo-kota-patriot.png" style="height: 70px; width: auto;" alt="Logo" />
-            </td>
-            <td style="text-align: center; vertical-align: middle; font-weight: bold; font-size: 14pt; line-height: 1.2;">
-              <p style="margin: 0;">PEMERINTAH KOTA BEKASI</p>
-              <p style="margin: 0;">${identity.rt_name} ${identity.rw_name}</p>
-              <p style="margin: 0;">${identity.wilayah_name.toUpperCase()}, BEKASI TIMUR</p>
-              <p style="margin: 0;">17113</p>
-            </td>
-            <td style="width: 100px;"></td>
-          </tr>
-        </table>
+        ${kopHeaderHtml}
         
         <div class="title">
-          <h3>${surat.type}</h3>
-          <p>${surat.type.toLowerCase().includes("usaha") || surat.type.toLowerCase().includes("pindah") ? "No :" : "Nomor :"} ${surat.noSurat || "..........................."}</p>
+          <h3>${escapeHtml(surat.type)}</h3>
+          <p>${surat.type.toLowerCase().includes("usaha") || surat.type.toLowerCase().includes("pindah") ? "No :" : "Nomor :"} ${escapeHtml(surat.noSurat || "...........................")}</p>
         </div>
         
         <div class="content">
-          <p>Yang bertanda tangan dibawah ini, pengurus ${identity.rt_name} ${identity.rw_name} Kelurahan ${identity.wilayah_name}, Kecamatan Bekasi Timur, menerangkan bahwa :</p>
+          <p>Yang bertanda tangan dibawah ini, pengurus ${escapeHtml(openingWilayah)}, menerangkan bahwa :</p>
           
           ${(() => {
             const t = surat.type.toLowerCase();
@@ -132,7 +159,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
               <table class="field-table">
                 ${entries.map(([k, v]) => {
                   if (k === "nama" || k === "pemohon") return "";
-                  return `<tr><td>${getLabel(k)}</td><td>:</td><td>${v}</td></tr>`;
+                  return `<tr><td>${escapeHtml(getLabel(k))}</td><td>:</td><td>${escapeHtml(v)}</td></tr>`;
                 }).join("")}
               </table>
             `;
@@ -141,45 +168,45 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
 
             if (t.includes("kematian")) {
               mainContent = `
-                <table class="field-table"><tr><td>Nama</td><td>:</td><td>${surat.pemohon}</td></tr></table>
+                <table class="field-table"><tr><td>Nama</td><td>:</td><td>${escapeHtml(surat.pemohon)}</td></tr></table>
               ` + renderTable(formEntries.slice(0, 5)) + `
-                <p>Adalah benar warga kami dilingkungan ${identity.rt_name} ${identity.rw_name} ${identity.wilayah_name} Bekasi Timur, yang telah <b>meninggal dunia</b> pada :</p>
+                <p>Adalah benar warga kami dilingkungan ${escapeHtml(inlineWilayah)}, yang telah <b>meninggal dunia</b> pada :</p>
               ` + renderTable(formEntries.slice(5));
             } else if (t.includes("tidak mampu")) {
               mainContent = `
-                <table class="field-table"><tr><td>Nama</td><td>:</td><td>${surat.pemohon}</td></tr></table>
+                <table class="field-table"><tr><td>Nama</td><td>:</td><td>${escapeHtml(surat.pemohon)}</td></tr></table>
               ` + renderTable(formEntries.slice(0, 6)) + `
                 <p>Menerangkan bahwa nama tersebut adalah warga dari <b>keluarga yang tidak mampu</b>, Surat Keterangan Tidak Mampu ini dipergunakan untuk :</p>
                 <div style="text-align: center; padding: 20px 0; border-bottom: 1px dotted #000; margin: 0 80px; font-weight: bold;">
-                  ${surat.formData.keperluan || "..........................................................................."}
+                  ${escapeHtml(surat.formData.keperluan || "...........................................................................")}
                 </div>
               `;
             } else if (t.includes("usaha")) {
               mainContent = `
-                <table class="field-table"><tr><td>Nama</td><td>:</td><td>${surat.pemohon}</td></tr></table>
+                <table class="field-table"><tr><td>Nama</td><td>:</td><td>${escapeHtml(surat.pemohon)}</td></tr></table>
               ` + renderTable(formEntries.slice(0, 8)) + `
                 <p>Menerangkan bahwa yang bersangkutan benar memiliki usaha sebagai berikut :</p>
               ` + `
                 <table class="field-table">
-                  ${formEntries.slice(8).map(([k, v]) => `<tr><td>${k === 'alamatUsaha' ? 'Alamat' : getLabel(k)}</td><td>:</td><td>${v}</td></tr>`).join("")}
+                  ${formEntries.slice(8).map(([k, v]) => `<tr><td>${escapeHtml(k === 'alamatUsaha' ? 'Alamat' : getLabel(k))}</td><td>:</td><td>${escapeHtml(v)}</td></tr>`).join("")}
                 </table>
               `;
             } else if (t.includes("pindah")) {
               mainContent = `
-                <table class="field-table"><tr><td>Nama</td><td>:</td><td>${surat.pemohon}</td></tr></table>
+                <table class="field-table"><tr><td>Nama</td><td>:</td><td>${escapeHtml(surat.pemohon)}</td></tr></table>
               ` + renderTable(formEntries.slice(0, 8)) + `
                 <div style="height: 20px;"></div>
                 <table class="field-table">
-                  ${formEntries.slice(8).map(([k, v]) => `<tr><td>${getLabel(k)}</td><td>:</td><td>${v}</td></tr>`).join("")}
+                  ${formEntries.slice(8).map(([k, v]) => `<tr><td>${escapeHtml(getLabel(k))}</td><td>:</td><td>${escapeHtml(v)}</td></tr>`).join("")}
                 </table>
               `;
             } else {
               mainContent = `
                 <table class="field-table">
-                  <tr><td>Nama</td><td>:</td><td>${surat.pemohon}</td></tr>
+                  <tr><td>Nama</td><td>:</td><td>${escapeHtml(surat.pemohon)}</td></tr>
                   ${formEntries.map(([k, v]) => {
                     if (k === "nama" || k === "pemohon") return "";
-                    return `<tr><td>${getLabel(k)}</td><td>:</td><td>${v}</td></tr>`;
+                    return `<tr><td>${escapeHtml(getLabel(k))}</td><td>:</td><td>${escapeHtml(v)}</td></tr>`;
                   }).join("")}
                 </table>
               `;
@@ -189,7 +216,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
             if (t.includes("pengantar")) footerDesc = "<p>Demikian surat pengantar ini diberikan untuk dapat dipergunakan sebagaimana mestinya.</p>";
             else if (t.includes("domisili")) footerDesc = `
               <div style="margin-top: 20px; line-height: 1.4;">
-                <p>Menerangkan bahwa yang bersangkutan benar berdomisili dilingkungan ${identity.rt_name} ${identity.rw_name} ${identity.wilayah_name} Bekasi Timur.</p>
+                <p>Menerangkan bahwa yang bersangkutan benar berdomisili dilingkungan ${escapeHtml(inlineWilayah)}.</p>
                 <p>Surat keterangan domisili ini berlaku selama 3 (tiga) bulan sejak surat ini diterbitkan.</p>
                 <p>Demikian surat keterangan ini dibuat dengan sebenarnya.</p>
               </div>
@@ -204,7 +231,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
         </div>
         
         <div style="text-align: right; margin-bottom: 20px; margin-right: 40px;">
-          ${surat.type.toLowerCase().includes("usaha") || surat.type.toLowerCase().includes("pindah") ? "Bekasi, ............................................ 20" : `Bekasi, ${dateStr}`}
+          ${surat.type.toLowerCase().includes("usaha") || surat.type.toLowerCase().includes("pindah") ? `${cityName ? `${escapeHtml(cityName)}, ` : ""}............................................ 20` : `${cityName ? `${escapeHtml(cityName)}, ` : ""}${escapeHtml(dateStr)}`}
         </div>
         
         ${(() => {
@@ -217,19 +244,19 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                     <div class="sign-box">
                       <p>Pemohon,</p>
                       <div style="height: 50px;"></div>
-                      <p class="bold-under" style="white-space: nowrap;">( ${surat.pemohon} )</p>
+                      <p class="bold-under" style="white-space: nowrap;">( ${escapeHtml(surat.pemohon)} )</p>
                     </div>
                   </td>
                   <td style="width: 33.33%;">
                     <div class="sign-box">
-                      <p>Ketua ${identity.rt_name}</p>
+                      <p>Ketua ${escapeHtml(identity.rt_name)}</p>
                       <div style="height: 50px;"></div>
                       <p class="bold-under" style="white-space: nowrap;">( ........................... )</p>
                     </div>
                   </td>
                   <td style="width: 33.33%;">
                     <div class="sign-box">
-                      <p>Ketua ${identity.rw_name}</p>
+                      <p>Ketua ${escapeHtml(identity.rw_name)}</p>
                       <div style="height: 50px;"></div>
                       <p class="bold-under" style="white-space: nowrap;">( ........................... )</p>
                     </div>
@@ -244,7 +271,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                   <td style="width: 50%;"></td>
                   <td style="width: 50%; text-align: right; padding-right: 40px;">
                     <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 50px;">
-                      <p>Ketua ${identity.rt_name} / ${identity.rw_name}</p>
+                      <p>Ketua ${escapeHtml(identity.rt_name)} / ${escapeHtml(identity.rw_name)}</p>
                       <p class="bold-under" style="white-space: nowrap;">( ........................... )</p>
                     </div>
                   </td>
@@ -409,26 +436,43 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
             <div className="flex-1 bg-gray-200 overflow-y-auto p-8 flex justify-center">
               <div className={`w-full max-w-[800px] h-fit bg-white text-black shadow-2xl p-12 scale-[0.85] origin-top ${surat.type.toLowerCase().includes("usaha") ? "font-sans" : "font-serif"}`}>
                 {/* Header */}
-                <div className={`relative border-b-2 ${surat.type.toLowerCase().includes("kematian") || surat.type.toLowerCase().includes("tidak mampu") || surat.type.toLowerCase().includes("domisili") || surat.type.toLowerCase().includes("usaha") ? "border-blue-400" : "border-black"} pb-4 mb-6`}>
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2">
-                    <img src="/logo-kota-patriot.png" className="h-[75px] w-auto object-contain" alt="Logo" />
-                  </div>
-                  <div className="text-center font-bold text-[14pt] leading-tight uppercase w-full">
+                <div className={`flex items-center gap-4 border-b-2 ${surat.type.toLowerCase().includes("kematian") || surat.type.toLowerCase().includes("tidak mampu") || surat.type.toLowerCase().includes("domisili") || surat.type.toLowerCase().includes("usaha") ? "border-blue-400" : "border-black"} pb-4 mb-6`}>
+                  {identity.kop_logo_url && (
+                    <img
+                      src={identity.kop_logo_url}
+                      className="h-[75px] w-[75px] object-contain shrink-0"
+                      alt="Logo Kop Surat"
+                    />
+                  )}
+                  <div className="flex-1 text-center font-bold text-[14pt] leading-tight uppercase">
                     {surat.type.toLowerCase().includes("kematian") || surat.type.toLowerCase().includes("tidak mampu") || surat.type.toLowerCase().includes("domisili") || surat.type.toLowerCase().includes("usaha") ? (
                       <>
-                        <p>PEMERINTAH KOTA BEKASI</p>
+                        {formatKopPemerintah(identity.kota_kabupaten) && (
+                          <p>{formatKopPemerintah(identity.kota_kabupaten)}</p>
+                        )}
                         <p>{identity.rt_name} {identity.rw_name}</p>
-                        <p>{identity.wilayah_name}, BEKASI TIMUR</p>
-                        <p>17113</p>
+                        {formatKopWilayah(identity.wilayah_name, identity.kecamatan) && (
+                          <p>{formatKopWilayah(identity.wilayah_name, identity.kecamatan)}</p>
+                        )}
+                        {identity.kodepos.trim() && <p>{identity.kodepos.trim()}</p>}
                       </>
                     ) : (
                       <>
                         <p>{identity.rt_name} / {identity.rw_name}</p>
-                        <p>KELURAHAN {identity.wilayah_name}</p>
-                        <p>KECAMATAN BEKASI TIMUR KOTA BEKASI 17113</p>
+                        {identity.wilayah_name.trim() && (
+                          <p>
+                            {/^(kelurahan|kel\.|desa)\b/i.test(identity.wilayah_name.trim())
+                              ? identity.wilayah_name
+                              : `KELURAHAN ${identity.wilayah_name}`}
+                          </p>
+                        )}
+                        {formatKopKecamatanKota(identity.kecamatan, identity.kota_kabupaten, identity.kodepos) && (
+                          <p>{formatKopKecamatanKota(identity.kecamatan, identity.kota_kabupaten, identity.kodepos)}</p>
+                        )}
                       </>
                     )}
                   </div>
+                  {identity.kop_logo_url && <div className="w-[75px] shrink-0" />}
                 </div>
 
                 <div className="text-center mb-8">
@@ -438,8 +482,8 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
 
                 <div className="space-y-6 text-base leading-relaxed text-justify">
                   <p>{surat.type.toLowerCase().includes("kematian") || surat.type.toLowerCase().includes("tidak mampu") || surat.type.toLowerCase().includes("domisili") || surat.type.toLowerCase().includes("usaha")
-                    ? `Yang bertanda tangan dibawah ini, pengurus ${identity.rt_name} ${identity.rw_name} Kelurahan ${identity.wilayah_name}, Kecamatan Bekasi Timur, menerangkan bahwa :`
-                    : `Yang bertanda tangan di bawah ini pengurus ${identity.rt_name} / ${identity.rw_name} Kelurahan ${identity.wilayah_name} Kecamatan Bekasi Timur Kota Bekasi, dengan ini menerangkan bahwa:`
+                    ? `Yang bertanda tangan dibawah ini, pengurus ${formatSuratWilayahPhrase(identity)}, menerangkan bahwa :`
+                    : `Yang bertanda tangan di bawah ini pengurus ${formatSuratWilayahPhrase(identity, { separator: " / ", includeKota: true })}, dengan ini menerangkan bahwa:`
                   }</p>
                   
                   {surat.type.toLowerCase().includes("kematian") ? (
@@ -467,7 +511,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                           })}
                         </tbody>
                       </table>
-                      <p>Adalah benar warga kami dilingkungan {identity.rt_name} {identity.rw_name} {identity.wilayah_name} Bekasi Timur, yang telah <b className="italic">meninggal dunia</b> pada :</p>
+                      <p>Adalah benar warga kami dilingkungan {formatSuratWilayahPhrase(identity, { kelurahanPrefix: false })}, yang telah <b className="italic">meninggal dunia</b> pada :</p>
                       <table className="w-full my-4 ml-10">
                         <tbody>
                           {Object.entries(surat.formData).slice(5).map(([k, v]) => {
@@ -597,7 +641,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                     if (t.includes("pengantar")) return <p>Demikian surat pengantar ini diberikan untuk dapat dipergunakan sebagaimana mestinya.</p>;
                     if (t.includes("domisili")) return (
                       <div className="mt-8 space-y-2">
-                        <p>Menerangkan bahwa yang bersangkutan benar berdomisili dilingkungan {identity.rt_name} {identity.rw_name} {identity.wilayah_name} Bekasi Timur.</p>
+                        <p>Menerangkan bahwa yang bersangkutan benar berdomisili dilingkungan {formatSuratWilayahPhrase(identity, { kelurahanPrefix: false })}.</p>
                         <p>Surat keterangan domisili ini berlaku selama 3 (tiga) bulan sejak surat ini diterbitkan.</p>
                         <p>Demikian surat keterangan ini dibuat dengan sebenarnya.</p>
                       </div>
@@ -612,7 +656,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                  {surat.type.toLowerCase().includes("kematian") || surat.type.toLowerCase().includes("tidak mampu") || surat.type.toLowerCase().includes("domisili") || surat.type.toLowerCase().includes("usaha") ? (
                   <div className="mt-12">
                     <p className="text-right mr-10 mb-10">
-                      {surat.type.toLowerCase().includes("usaha") ? "Bekasi, ............................................ 20" : "Bekasi, ............................................ 20"}
+                      {formatSuratCityName(identity.kota_kabupaten) ? `${formatSuratCityName(identity.kota_kabupaten)}, ` : ""}............................................ 20
                     </p>
                     <div className="grid grid-cols-3 text-center text-base">
                       <div className="flex flex-col items-center">
@@ -635,7 +679,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
                 ) : (
                   <div className="flex flex-col items-end mt-12 mr-10 space-y-20">
                     <div className="text-center">
-                      <p>Bekasi, {mounted ? new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : "..."}</p>
+                      <p>{formatSuratCityName(identity.kota_kabupaten) ? `${formatSuratCityName(identity.kota_kabupaten)}, ` : ""}{mounted ? new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : "..."}</p>
                       <p>Ketua {identity.rt_name} / {identity.rw_name}</p>
                     </div>
                     <p className="font-bold underline uppercase">( ............................. )</p>
