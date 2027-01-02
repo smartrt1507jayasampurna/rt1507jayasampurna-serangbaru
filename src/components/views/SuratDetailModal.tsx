@@ -137,7 +137,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
         
         <div class="title">
           <h3>${escapeHtml(surat.type)}</h3>
-          <p>${surat.type.toLowerCase().includes("usaha") || surat.type.toLowerCase().includes("pindah") ? "No :" : "Nomor :"} ${escapeHtml(surat.noSurat || "...........................")}</p>
+          <p>${surat.type.toLowerCase().includes("usaha") || surat.type.toLowerCase().includes("pindah") ? "No :" : "Nomor :"} ${escapeHtml(surat.noSurat || ".........................../20")}</p>
         </div>
         
         <div class="content">
@@ -477,7 +477,7 @@ export default function SuratDetailModal({ surat, isAdmin, onClose, onApprove, o
 
                 <div className="text-center mb-8">
                   <h3 className="text-[14pt] font-bold underline uppercase">{surat.type}</h3>
-                  <p className="mt-1 font-sans text-base">{surat.type.toLowerCase().includes("usaha") ? "No :" : "Nomor :"} {noSurat || "..........................."}</p>
+                  <p className="mt-1 font-sans text-base">{surat.type.toLowerCase().includes("usaha") ? "No :" : "Nomor :"} {noSurat || ".........................../20"}</p>
                 </div>
 
                 <div className="space-y-6 text-base leading-relaxed text-justify">

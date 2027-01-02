@@ -391,7 +391,7 @@ export default function SuratView({ initialType }: { initialType?: string }) {
                     <div className="space-y-4 text-lg leading-relaxed">
                       <div className="text-center mb-6">
                         <h3 className="text-[14pt] font-bold underline uppercase tracking-wide">{selectedType.label}</h3>
-                        <p className="mt-1 font-sans text-base">{["usaha", "pindah"].includes(selectedType.id) ? "No :" : "Nomor :"} ........................................</p>
+                        <p className="mt-1 font-sans text-base">{["usaha", "pindah"].includes(selectedType.id) ? "No :" : "Nomor :"} ......................................../20</p>
                       </div>
 
                       <p>
